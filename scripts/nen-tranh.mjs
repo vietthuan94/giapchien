@@ -10,6 +10,8 @@ const GOC = "public/tranh";
 const NHE = "public/tranh-nhe";
 /** Trong game thẻ rộng tối đa 150 px, ở /quan-ly tối đa 300 px, nên 480 px là đủ nét. */
 const RONG = 480;
+/** Hình nền trong suốt: cắt bỏ phần trống quanh hình rồi thu nhỏ, vì chỉ hiện ở cỡ icon. */
+const HINH = { hoa: 320, bua: 320, goi: 400 };
 
 await rm(NHE, { recursive: true, force: true });
 let truoc = 0;
@@ -20,7 +22,7 @@ for (const nhom of await readdir(GOC)) {
   await Promise.all(ds.map(async (f) => {
     const vao = join(GOC, nhom, f);
     try {
-      const { size } = await sharp(vao).resize({ width: RONG, withoutEnlargement: true }).webp({ quality: 84 }).toFile(join(NHE, nhom, `${parse(f).name}.webp`));
+      const { size } = await (HINH[nhom] ? sharp(vao).trim() : sharp(vao)).resize({ width: HINH[nhom] ?? RONG, withoutEnlargement: true }).webp({ quality: 84 }).toFile(join(NHE, nhom, `${parse(f).name}.webp`));
       const goc = await stat(vao);
       truoc += goc.size;
       sau += size;

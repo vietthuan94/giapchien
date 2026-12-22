@@ -2,17 +2,9 @@ import type { CSSProperties, ReactNode, SyntheticEvent } from "react";
 import { CHUC_NANG, HANH, HOA, LA_NGU_HANH, TEN_HANG, TEN_HANH, tenChi, tenCon, type ChucNangId, type HoaId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
 import { soCua, type La } from "../../lib/giap/cham-diem.ts";
 import { HinhChucNang, HinhHanh, HinhHoa } from "./hinh.tsx";
+import { anh, datGoc, datTranh, moiTranh, tranhCua, type KhoTranh } from "./kho-tranh.ts";
 
-/** Thư mục chứa ảnh. Bản nhúng ở nơi khác thì đổi bằng datGoc. */
-let goc = "/";
-export const datGoc = (g: string) => void (goc = g);
-/** Kèm mã bản ảnh để trình duyệt giữ ảnh lâu dài, xem next.config.ts. */
-export const anh = (duong: string) => `${goc}${duong}?v=${process.env.BAN_ANH}`;
-
-/** Tranh có sẵn trong public/tranh, đọc lúc build. Lá nào chưa có tranh thì dùng icon. */
-export type KhoTranh = Record<string, string>;
-let kho: KhoTranh = {};
-export const datTranh = (k: KhoTranh) => void (kho = k);
+export { anh, datGoc, datTranh, type KhoTranh };
 
 /** Ký hiệu cho biết lá này ghép được bộ gì với lá đang chọn. */
 export type GoiY = "nhi" | "tam" | "xung" | "cung";
@@ -80,13 +72,13 @@ export const TheChucNang = ({ id, tich }: { id: ChucNangId; tich?: number }) => 
   const c = CHUC_NANG[id];
   const cham = c.hang === "thuong" ? 1 : c.hang === "quy" ? 2 : 3;
   return (
-    <TheKhung khung={c.hang} tranh={kho[`chuc-nang/${id}`]} ten={c.ten} goc={tich ? <b>{tich}</b> : <span className="cham" title={TEN_HANG[c.hang]}>{"◆".repeat(cham)}</span>}>
+    <TheKhung khung={c.hang} tranh={tranhCua(`chuc-nang/${id}`)} ten={c.ten} goc={tich ? <b>{tich}</b> : <span className="cham" title={TEN_HANG[c.hang]}>{"◆".repeat(cham)}</span>}>
       <HinhChucNang id={id} />
     </TheKhung>
   );
 };
 export const TheNguHanh = ({ id }: { id: NguHanhId }) => (
-  <TheKhung khung={id} tranh={kho[`ngu-hanh/${id}`]} ten={LA_NGU_HANH[id].ten}><HinhHanh id={id} /></TheKhung>
+  <TheKhung khung={id} tranh={tranhCua(`ngu-hanh/${id}`)} ten={LA_NGU_HANH[id].ten}><HinhHanh id={id} /></TheKhung>
 );
 export const TheHoa = ({ id }: { id: HoaId }) => (
   <TheKhung khung="hoa-sac" ten={HOA[id].ten}><HinhHoa id={id} /></TheKhung>
@@ -98,9 +90,9 @@ export const anhCan = () => [
   ...["mat-sau", "thuong", "quy", "hiem", "hoa-sac", ...Object.keys(LA_NGU_HANH)].map((k) => anh(`khung/${k}.webp`)),
 ];
 export const anhThe = (loai: "chucNang" | "nguHanh" | "hoa", id: string) => {
-  const t = kho[`${loai === "chucNang" ? "chuc-nang" : "ngu-hanh"}/${id}`];
+  const t = tranhCua(`${{ chucNang: "chuc-nang", nguHanh: "ngu-hanh", hoa: "hoa" }[loai]}/${id}`);
   return t ? [anh(t)] : [];
 };
 export const anhCon = (so: number) => anh(`con/${so}.webp`);
 /** Tranh các thẻ còn lại và 12 con gác đêm, tải ngầm trong lúc chơi. */
-export const anhSau = () => [...Object.values(kho).map(anh), ...Array.from({ length: 12 }, (_, i) => anhCon(i + 1))];
+export const anhSau = () => [...moiTranh().map(anh), ...Array.from({ length: 12 }, (_, i) => anhCon(i + 1))];

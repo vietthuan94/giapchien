@@ -1,6 +1,7 @@
 /** Icon vẽ tay bằng SVG: 12 hoa, 5 hành và Thái Cực, hình tạm cho 20 lá chức năng. Khung 64 × 64. */
 import type { ReactNode } from "react";
 import type { BuaId, ChucNangId, GoiId, HoaId, NguHanhId } from "../../lib/giap/du-lieu.ts";
+import { anh, tranhCua } from "./kho-tranh.ts";
 
 const M = "#1a120c"; // mực
 const DO = "#a3161f", CAM = "#c97f0a", VANG = "#eab02c", XANH = "#4c6b2a", NGOC = "#6a9c8b", KEM = "#e3c48b", TRANG = "#f6f0e4", NAU = "#6b3a1a", HONG = "#e08a94", TIM = "#8662a8", LAM = "#47717f";
@@ -12,6 +13,19 @@ function Svg({ children, co }: { children: ReactNode; co?: string }) {
     </svg>
   );
 }
+
+/** Hình trong public/tranh nếu có, bọc trong svg để cỡ hiện giống hệt icon vẽ sẵn. */
+function Tranh({ duong, rong, cao, co }: { duong: string; rong: number; cao: number; co?: string }) {
+  return (
+    <svg viewBox={`0 0 ${rong} ${cao}`} className={co} aria-hidden="true">
+      <image href={anh(duong)} width={rong} height={cao} />
+    </svg>
+  );
+}
+const IconHoacTranh = ({ ma, co, children }: { ma: string; co?: string; children: ReactNode }) => {
+  const duong = tranhCua(ma);
+  return duong ? <Tranh duong={duong} rong={64} cao={64} co={co} /> : <Svg co={co}>{children}</Svg>;
+};
 
 /** Xếp một hình quanh tâm (32, 32). */
 const vong = (n: number, hinh: ReactNode, lech = 0, tam = "32 32") =>
@@ -122,7 +136,7 @@ const HOA_VE: Record<HoaId, ReactNode> = {
     </>
   ),
 };
-export const HinhHoa = ({ id, co }: { id: HoaId; co?: string }) => <Svg co={co}>{HOA_VE[id]}</Svg>;
+export const HinhHoa = ({ id, co }: { id: HoaId; co?: string }) => <IconHoacTranh ma={`hoa/${id}`} co={co}>{HOA_VE[id]}</IconHoacTranh>;
 
 const HANH_VE: Record<NguHanhId, ReactNode> = {
   hoa: (
@@ -377,13 +391,15 @@ const BUA_VE: Record<BuaId, ReactNode> = {
   "non-quai-thao": <><path d="M4 24c0-8 56-8 56 0 0 10-56 10-56 0Z" fill={KEM} /><path d="M22 23c0-5 20-5 20 0s-20 5-20 0Z" fill={CAM} /><path d="M12 30c4 14 10 20 20 21 10-1 16-7 20-21" stroke={DO} strokeWidth="3" /><path d="M13 32v17M51 32v17" strokeWidth="5.500" /><path d="M13 32v17M51 32v17" strokeWidth="2.400" stroke={VANG} /></>,
   "loa-phuong": <><path d="M10 27h10L48 10v42L20 37H10Z" fill="#8b9698" /><path d="M48 10c8 6 8 36 0 42" fill={LAM} /><path d="M17 38l4 16h8l-5-15" fill={NAU} /><path d="M56 22l5-4M58 31h5M56 40l5 4" /></>,
 };
-export const HinhBua = ({ id, co }: { id: BuaId; co?: string }) => <Svg co={co}>{BUA_VE[id]}</Svg>;
+export const HinhBua = ({ id, co }: { id: BuaId; co?: string }) => <IconHoacTranh ma={`bua/${id}`} co={co}>{BUA_VE[id]}</IconHoacTranh>;
 
 export const HinhLoc = ({ co }: { co?: string }) => <Svg co={co}>{HANH_VE.kim}</Svg>;
 
 /** Bao lì xì cho các gói. */
 const MAU_GOI: Record<GoiId, string> = { "goi-hoa": "#b5495b", "goi-hanh": LAM, "goi-khach": "#6b4a86", "goi-giap": "#a3421c" };
 export function HinhGoi({ id, co }: { id: GoiId; co?: string }) {
+  const duong = tranhCua(`goi/${id}`);
+  if (duong) return <Tranh duong={duong} rong={73} cao={103} co={co} />;
   return (
     <svg viewBox="0 0 73 103" className={co} aria-hidden="true" stroke={M} strokeWidth="2" strokeLinejoin="round" fill="none">
       <rect x="2" y="2" width="69" height="99" rx="5" fill={MAU_GOI[id]} />
