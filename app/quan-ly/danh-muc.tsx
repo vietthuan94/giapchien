@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import {
   BOSS, BUA, CHUC_NANG, COMBO, CON_GIAP, DS_BUA, DS_CHUC_NANG, DS_HOA, DS_NGU_HANH, DS_QUA, GIA_HANG, GOI, HANH, HOA,
-  LA_NGU_HANH, NHOM_TAM_HOP, NHOM_TU_XUNG, QUA, TEN_HANG, TEN_HANH, THU_TU_COMBO, TI_LE_GOI, TI_LE_HANG, VAN, giaMua, nhiHopVoi, tenChi, tenCon,
+  LA_NGU_HANH, NHOM_TAM_HOP, NHOM_TU_XUNG, QUA, TEN_HANG, TEN_HANH, THU_TU_COMBO, TI_LE_GOI, TI_LE_HANG, VAN, giaMua, khiTheoLa, nhiHopVoi, tenChi, tenCon,
   type Combo, type GoiId, type Hang,
 } from "../../lib/giap/du-lieu.ts";
 import { giaBanLai } from "../../lib/giap/van-choi.ts";
@@ -31,7 +31,7 @@ const nangBoi = (c: Combo) => DS_NGU_HANH.filter((n) => LA_NGU_HANH[n].nang.incl
 const goiCo = (id: GoiId) => `${GOI[id].ten} (${loc(giaMua("goi", id))})`;
 
 const luongLuc = (c: Combo) => `${COMBO[c].luc}`;
-const luongKhi = (c: Combo) => (COMBO[c].khi ? `${COMBO[c].khi}` : "số lá cùng hành");
+const luongKhi = (c: Combo) => (khiTheoLa(c) ? `số lá cùng hành${COMBO[c].khi ? ` +${COMBO[c].khi}` : ""}` : `${COMBO[c].khi}`);
 const moiCap = (c: Combo) => `+${COMBO[c].capLuc} Lực, +${COMBO[c].capKhi} Khí`;
 
 const HANG: Hang[] = ["thuong", "quy", "hiem"];

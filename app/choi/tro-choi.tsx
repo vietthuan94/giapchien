@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   BO_BAI, BOSS, BUA, CHUC_NANG, COMBO, DS_HOA, GOI, HANH, HOA, LA_NGU_HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG,
-  QUA, TEN_HANG, TEN_HANH, TEN_MAN, THU_TU_COMBO, VAN, nhiHopVoi, giaMua, tenChi, tenCon, type NguHanhId,
+  QUA, TEN_HANG, TEN_HANH, TEN_MAN, THU_TU_COMBO, VAN, nhiHopVoi, giaMua, khiTheoLa, tenChi, tenCon, type NguHanhId,
 } from "../../lib/giap/du-lieu.ts";
 import { apDung, type BanChinh } from "../../lib/giap/chinh-sua.ts";
 import { cacBo, tenBo, type Buoc, type KetQua, type La } from "../../lib/giap/cham-diem.ts";
@@ -705,7 +705,7 @@ function BangCombo({ van }: { van: Van }) {
             const cap = van.cap[c] ?? 0;
             const x = COMBO[c];
             const khi = x.khi + cap * x.capKhi;
-            return <tr key={c}><td><b>{x.ten}</b><span>{x.mota}</span></td><td>{cap + 1}</td><td>{x.luc + cap * x.capLuc}</td><td>{x.khi ? khi : khi ? `số lá +${khi}` : "số lá"}</td><td>{van.soLan[c] ?? 0}</td></tr>;
+            return <tr key={c}><td><b>{x.ten}</b><span>{x.mota}</span></td><td>{cap + 1}</td><td>{x.luc + cap * x.capLuc}</td><td>{!khiTheoLa(c) ? khi : khi ? `số lá +${khi}` : "số lá"}</td><td>{van.soLan[c] ?? 0}</td></tr>;
           })}
         </tbody>
       </table>
@@ -735,7 +735,7 @@ function Luat() {
       <p><b>Điểm = Lực × Khí.</b> Lực là điểm của combo cộng số in trên các lá ăn điểm. Khí là số lá cùng hành. Màu nền cho biết hành: vàng là Kim, xanh lá là Mộc, xanh xám là Thủy, đỏ gạch là Hỏa, nâu là Thổ.</p>
       <h3>Combo con giáp</h3>
       <ul>
-        <li><i className="nhi" /><span><b>{COMBO.nhiHop.ten}:</b> {nhom(NHOM_NHI_HOP)}.</span></li>
+        <li><i className="nhi" /><span><b>{COMBO.nhiHop.ten}:</b> {nhom(NHOM_NHI_HOP)}. Hai cặp cùng lúc là <b>{COMBO.songNhi.ten}</b>, cả 4 lá ăn điểm và +{COMBO.songNhi.khi} Khí.</span></li>
         <li><i className="tam" /><span><b>{COMBO.tamHop.ten}:</b> {nhom(NHOM_TAM_HOP)}.</span></li>
         <li><i className="xung" /><span><b>{COMBO.tuXung.ten}:</b> {nhom(NHOM_TU_XUNG)}.</span></li>
         <li><i className="cung" /><span><b>Cùng con vật:</b> 2, 3, 4 hoặc 5 lá cùng một con. Từ 2 đến 4 lá thì điểm thấp hơn bộ hợp, xung có cùng số lá. Đủ 5 lá là đủ 5 hành nên được tính kèm {COMBO.tuongSinh.ten}.</span></li>

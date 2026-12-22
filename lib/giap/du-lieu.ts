@@ -42,7 +42,7 @@ export const nhiHopVoi = (so: number) => NHOM_NHI_HOP.find((n) => n.includes(so)
 // ---------- Combo ----------
 
 export type ComboCungCon = "capDoi" | "boBa" | "tuQuy" | "nguQuy";
-export type ComboGiap = "docHanh" | ComboCungCon | "nhiHop" | "tamHop" | "tuXung" | "nhiTam";
+export type ComboGiap = "docHanh" | ComboCungCon | "nhiHop" | "songNhi" | "tamHop" | "tuXung" | "nhiTam";
 export type ComboHanh = "bo_kim" | "bo_moc" | "bo_thuy" | "bo_hoa" | "bo_tho" | "nguHanh" | "tuongSinh";
 export type Combo = ComboGiap | ComboHanh;
 
@@ -54,6 +54,8 @@ export const COMBO: Record<Combo, { ten: string; luc: number; khi: number; capLu
   tuQuy: { ten: "Tứ Quý", luc: 30, khi: 0, capLuc: 15, capKhi: 1, mota: "4 lá cùng con vật" },
   nguQuy: { ten: "Ngũ Quý", luc: 50, khi: 0, capLuc: 20, capKhi: 1, mota: "5 lá cùng con vật" },
   nhiHop: { ten: "Nhị Hợp", luc: 15, khi: 0, capLuc: 10, capKhi: 1, mota: "2 con hợp nhau" },
+  // Khoảng 7 trong 10 tay 9 lá có sẵn bộ này, nên Lực gốc thấp, chỉ hơn Nhị Hợp nhờ 4 lá ăn điểm và Khí cộng thêm.
+  songNhi: { ten: "Song Nhị Hợp", luc: 15, khi: 1, capLuc: 15, capKhi: 1, mota: "2 cặp Nhị Hợp, giống nhau cũng được, cộng thêm Khí" },
   tamHop: { ten: "Tam Hợp", luc: 35, khi: 0, capLuc: 15, capKhi: 1, mota: "3 con cùng nhóm tam hợp" },
   tuXung: { ten: "Tứ Hành Xung", luc: 60, khi: 0, capLuc: 20, capKhi: 1, mota: "4 con cùng nhóm xung" },
   nhiTam: { ten: "Nhị Tam Hợp", luc: 70, khi: 0, capLuc: 25, capKhi: 1, mota: "Một Nhị Hợp và một Tam Hợp" },
@@ -66,8 +68,11 @@ export const COMBO: Record<Combo, { ten: string; luc: number; khi: number; capLu
   bo_tho: { ten: "Thành Đầu Thổ", luc: 90, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá Thổ" },
 };
 export const THU_TU_COMBO: Combo[] = [
-  "tuongSinh", "bo_hoa", "bo_tho", "bo_kim", "bo_moc", "bo_thuy", "nguHanh", "nhiTam", "tuXung", "tamHop", "nhiHop", "nguQuy", "tuQuy", "boBa", "capDoi", "docHanh",
+  "tuongSinh", "bo_hoa", "bo_tho", "bo_kim", "bo_moc", "bo_thuy", "nguHanh", "nhiTam", "tuXung", "tamHop", "songNhi", "nhiHop", "nguQuy", "tuQuy", "boBa", "capDoi", "docHanh",
 ];
+
+/** Combo con giáp lấy Khí từ số lá cùng hành rồi cộng `khi`. Combo ngũ hành có Khí riêng. */
+export const khiTheoLa = (c: Combo) => !(c.startsWith("bo_") || c === "nguHanh" || c === "tuongSinh");
 
 // ---------- Khung một ván ----------
 
@@ -152,7 +157,7 @@ const nang = (ds: Combo[]) => {
 export const LA_NGU_HANH: Record<NguHanhId, { ten: string; nang: Combo[]; readonly mota: string }> = {
   kim: { ten: "Kim", nang: ["bo_kim", "tuXung", "tuQuy"], get mota() { return nang(this.nang); } },
   moc: { ten: "Mộc", nang: ["bo_moc", "tamHop", "boBa"], get mota() { return nang(this.nang); } },
-  thuy: { ten: "Thủy", nang: ["bo_thuy", "nhiHop"], get mota() { return nang(this.nang); } },
+  thuy: { ten: "Thủy", nang: ["bo_thuy", "nhiHop", "songNhi"], get mota() { return nang(this.nang); } },
   hoa: { ten: "Hỏa", nang: ["bo_hoa", "nhiTam", "nguQuy"], get mota() { return nang(this.nang); } },
   tho: { ten: "Thổ", nang: ["bo_tho", "docHanh", "capDoi"], get mota() { return nang(this.nang); } },
   "thai-cuc": { ten: "Thái Cực", nang: ["nguHanh", "tuongSinh"], get mota() { return nang(this.nang); } },
