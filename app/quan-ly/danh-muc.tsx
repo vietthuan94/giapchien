@@ -1,0 +1,117 @@
+/** Gom mọi thẻ của game thành một danh mục để xem. Tên, tác dụng, giá đều đọc từ lib/giap, không chép lại ở đây. */
+import type { ReactNode } from "react";
+import {
+  BOSS, BUA, CHUC_NANG, COMBO, CON_GIAP, DS_BUA, DS_CHUC_NANG, DS_HOA, DS_NGU_HANH, DS_QUA, GIA_BUA, GIA_HANG, GIA_LE, GOI, HANH, HOA,
+  LA_NGU_HANH, NHOM_TAM_HOP, NHOM_TU_XUNG, QUA, TEN_HANG, TEN_HANH, THU_TU_COMBO, TI_LE_GOI, TI_LE_HANG, VAN, nhiHopVoi, tenChi, tenCon,
+  type Combo, type GoiId, type Hang,
+} from "../../lib/giap/du-lieu.ts";
+import { giaBanLai } from "../../lib/giap/van-choi.ts";
+import { HinhBua, HinhGoi } from "../choi/hinh.tsx";
+import { LaBai, TheChucNang, TheHoa, TheNguHanh, anh } from "../choi/the-bai.tsx";
+
+export type Muc = {
+  ma: string; // duy nhất trong cả trang
+  ten: string;
+  mota: string;
+  gia?: number;
+  /** Nhóm nhỏ bên trong nhóm lớn, ví dụ hạng của lá chức năng. */
+  phan?: string;
+  hinh?: ReactNode;
+  /** Hình dùng khi mở to, nếu khác hình nhỏ. */
+  hinhTo?: ReactNode;
+  chiTiet: [string, string][];
+};
+export type Nhom = { id: string; ten: string; donVi: string; gioiThieu: string; kieu: "the" | "bo" | "combo" | "chu"; muc: Muc[] };
+
+const con = (so: number) => `${tenChi(so)} (${tenCon(so)})`;
+const nhomCua = (ds: number[][], so: number) => ds.find((n) => n.includes(so))!.filter((x) => x !== so).map(con).join(", ");
+const phanTram = (n: number, tong: Record<string, number>) => `${Math.round((n / Object.values(tong).reduce((a, b) => a + b, 0)) * 100)}%`;
+const loc = (n: number) => `${n} Lộc`;
+const nangBoi = (c: Combo) => DS_NGU_HANH.filter((n) => LA_NGU_HANH[n].nang.includes(c)).map((n) => LA_NGU_HANH[n].ten).join(", ");
+const goiCo = (id: GoiId) => `${GOI[id].ten} (${loc(GOI[id].gia)})`;
+
+export const luongLuc = (c: Combo) => `${COMBO[c].luc}`;
+export const luongKhi = (c: Combo) => (COMBO[c].khi ? `${COMBO[c].khi}` : "số lá cùng hành");
+export const moiCap = (c: Combo) => `+${COMBO[c].capLuc} Lực, +${COMBO[c].capKhi} Khí`;
+
+const HANG: Hang[] = ["thuong", "quy", "hiem"];
+export const TEN_PHAN: Record<string, string> = Object.fromEntries(HANG.map((h) => [h, `Hạng ${TEN_HANG[h]}`]));
+export const PHU_PHAN: Record<string, string> = Object.fromEntries(
+  HANG.map((h) => [h, `Giá ${loc(GIA_HANG[h])}. Khoảng ${phanTram(TI_LE_HANG[h], TI_LE_HANG)} số lá chức năng chợ bày ra.`]),
+);
+
+export const DANH_MUC: Nhom[] = [
+  {
+    id: "chuc-nang", ten: "Lá chức năng", donVi: "lá", kieu: "the",
+    gioiThieu: `Ngồi trên chiếu và có tác dụng suốt ván. Chiếu có ${VAN.choChieu} chỗ.`,
+    muc: HANG.flatMap((h) => DS_CHUC_NANG.filter((id) => CHUC_NANG[id].hang === h)).map((id) => {
+      const c = CHUC_NANG[id];
+      return {
+        ma: `chuc-nang/${id}`, ten: c.ten, mota: c.mota, gia: GIA_HANG[c.hang], phan: c.hang, hinh: <TheChucNang id={id} />,
+        chiTiet: [["Hạng", TEN_HANG[c.hang]], ["Giá mua", loc(GIA_HANG[c.hang])], ["Bán lại", loc(giaBanLai(GIA_HANG[c.hang]))], ["Có ở", `Chợ phiên, ${goiCo("goi-khach")}`]],
+      };
+    }),
+  },
+  {
+    id: "ngu-hanh", ten: "Lá ngũ hành", donVi: "lá", kieu: "the",
+    gioiThieu: "Dùng một lần để nâng cấp các combo ghi trên lá, giữ đến hết ván.",
+    muc: DS_NGU_HANH.map((id) => ({
+      ma: `ngu-hanh/${id}`, ten: LA_NGU_HANH[id].ten, mota: LA_NGU_HANH[id].mota, gia: GIA_LE.nguHanh, hinh: <TheNguHanh id={id} />,
+      chiTiet: [...LA_NGU_HANH[id].nang.map((c): [string, string] => [COMBO[c].ten, moiCap(c)]), ["Giá mua", loc(GIA_LE.nguHanh)], ["Có ở", `Chợ phiên, ${goiCo("goi-hanh")}`]],
+    })),
+  },
+  {
+    id: "hoa", ten: "Lá hoa", donVi: "lá", kieu: "the",
+    gioiThieu: "Gắn lên một lá con giáp, theo lá đó đến hết ván. Mỗi lá mang được một hoa.",
+    muc: DS_HOA.map((id) => ({
+      ma: `la-hoa/${id}`, ten: HOA[id].ten, mota: HOA[id].mota, gia: GIA_LE.hoa, hinh: <TheHoa id={id} />,
+      chiTiet: [["Giá mua", loc(GIA_LE.hoa)], ["Có ở", `Chợ phiên, ${goiCo("goi-hoa")}, hoặc mang sẵn trên lá trong ${GOI["goi-giap"].ten}`]],
+    })),
+  },
+  {
+    id: "bua", ten: "Bùa", donVi: "bùa", kieu: "the",
+    gioiThieu: "Mua một lần, có tác dụng đến hết ván và không chiếm chỗ trên chiếu.",
+    muc: DS_BUA.map((id) => ({
+      ma: `bua/${id}`, ten: BUA[id].ten, mota: BUA[id].mota, gia: GIA_BUA, hinh: <HinhBua id={id} />,
+      chiTiet: [["Giá mua", loc(GIA_BUA)], ["Có ở", "Chợ phiên, mỗi chặng bày 1 bùa"]],
+    })),
+  },
+  {
+    id: "goi", ten: "Gói", donVi: "gói", kieu: "the",
+    gioiThieu: "Mỗi phiên chợ bày 2 gói. Mở ra xem vài lá rồi lấy một.",
+    muc: (Object.keys(GOI) as GoiId[]).map((id) => ({
+      ma: `goi/${id}`, ten: GOI[id].ten, mota: GOI[id].mota, gia: GOI[id].gia, hinh: <HinhGoi id={id} />,
+      chiTiet: [["Giá mua", loc(GOI[id].gia)], ["Số lá mở ra", `${GOI[id].xem}`], ["Tỉ lệ gặp", `${phanTram(TI_LE_GOI[id], TI_LE_GOI)} số gói chợ bày ra`]],
+    })),
+  },
+  {
+    id: "boss", ten: "Boss gác đêm", donVi: "boss", kieu: "the",
+    gioiThieu: `Màn Đêm mỗi chặng có một con giáp gác với luật riêng. Chặng ${VAN.soChang} có hai con cùng gác.`,
+    muc: CON_GIAP.map((c, i) => ({
+      ma: `boss/${i + 1}`, ten: `${c.chi} gác đêm`, mota: BOSS[i + 1].luat, hinh: <img src={anh(`con/${i + 1}.webp`)} alt="" loading="lazy" />,
+      chiTiet: [["Con vật", c.con], ["Cách giải", `Đánh kèm ${con(nhiHopVoi(i + 1))}, lần đánh đó không bị luật này`]],
+    })),
+  },
+  {
+    id: "con-giap", ten: "Lá con giáp", donVi: "lá", kieu: "bo",
+    gioiThieu: "Bộ bài lúc bắt đầu ván: 12 con giáp, mỗi con đủ 5 hành, mỗi lá một bản.",
+    muc: HANH.flatMap((hanh) => CON_GIAP.map((c, i) => {
+      const so = i + 1;
+      return {
+        ma: `con-giap/${hanh}-${so}`, ten: `${c.chi} ${TEN_HANH[hanh]}`, mota: `Con ${c.con}, hành ${TEN_HANH[hanh]}, số ${so}.`, phan: TEN_HANH[hanh],
+        hinh: <LaBai la={{ id: so, so, hanh, cong: 0 }} />, hinhTo: <img src={anh(`the/${hanh}-${so}.webp`)} alt="" />,
+        chiTiet: [["Ăn điểm", `+${so} Lực`], ["Nhị Hợp với", con(nhiHopVoi(so))], ["Tam Hợp với", nhomCua(NHOM_TAM_HOP, so)], ["Tứ Hành Xung với", nhomCua(NHOM_TU_XUNG, so)]] as [string, string][],
+      };
+    })),
+  },
+  {
+    id: "combo", ten: "Combo", donVi: "combo", kieu: "combo",
+    gioiThieu: "Điểm bằng Lực nhân Khí. Bảng ghi mức ở cấp 1 và phần được thêm mỗi khi nâng một cấp.",
+    muc: THU_TU_COMBO.map((c) => ({ ma: c, ten: COMBO[c].ten, mota: COMBO[c].mota, chiTiet: [["Lực", luongLuc(c)], ["Khí", luongKhi(c)], ["Mỗi cấp thêm", moiCap(c)], ["Nâng bằng lá", nangBoi(c)]] })),
+  },
+  {
+    id: "qua", ten: "Quà bỏ màn", donVi: "quà", kieu: "chu",
+    gioiThieu: "Bỏ qua màn Sáng hoặc Chiều thì nhận một món.",
+    muc: DS_QUA.map((id) => ({ ma: `qua/${id}`, ten: QUA[id].ten, mota: QUA[id].mota, chiTiet: [] })),
+  },
+];
