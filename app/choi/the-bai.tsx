@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { CHUC_NANG, HOA, LA_NGU_HANH, TEN_HANG, TEN_HANH, tenChi, tenCon, type ChucNangId, type HoaId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
 import { soCua, type La } from "../../lib/giap/cham-diem.ts";
 import { HinhChucNang, HinhHanh, HinhHoa } from "./hinh.tsx";
@@ -18,8 +18,8 @@ export type GoiY = "nhi" | "tam" | "xung" | "cung";
 
 export const tenLa = (l: La) => `${tenChi(l.so)} ${TEN_HANH[l.hanh]}`;
 
-export function LaBai({ la, chon, goiY, bay, onClick, chu, tat }: {
-  la: La; chon?: boolean; goiY?: GoiY[]; bay?: string; chu?: string; tat?: boolean; onClick?: () => void;
+export function LaBai({ la, chon, goiY, bay, onClick, chu, tat, kieu }: {
+  la: La; chon?: boolean; goiY?: GoiY[]; bay?: string; chu?: string; tat?: boolean; onClick?: () => void; kieu?: CSSProperties;
 }) {
   const mota = la.up ? "Lá úp" : `${tenLa(la)}, con ${tenCon(la.so)}, số ${soCua(la)}${la.hoa ? `, ${HOA[la.hoa].ten}` : ""}`;
   const trong = la.up ? (
@@ -35,16 +35,28 @@ export function LaBai({ la, chon, goiY, bay, onClick, chu, tat }: {
   );
   const lop = `la-bai${chon ? " chon" : ""}${bay ? ` ${bay}` : ""}`;
   return (
-    <span className="cho-la">
+    <span className="cho-la" style={kieu}>
       {onClick ? (
         <button type="button" className={lop} aria-pressed={!!chon} aria-label={mota} title={mota} onClick={onClick} disabled={tat}>{trong}</button>
       ) : (
         <span className={lop} role="img" aria-label={mota}>{trong}</span>
       )}
-      {chu && <b className="noi" key={chu}>{chu}</b>}
+      {chu && <Noi chu={chu} />}
     </span>
   );
 }
+
+const MAU: Record<string, string> = { Lực: "mau-luc", Khí: "mau-khi", Lộc: "mau-loc" };
+
+/** Số điểm bật lên cạnh lá đang ăn điểm, mỗi loại một màu. */
+export const Noi = ({ chu }: { chu: string }) => (
+  <span className="noi" key={chu}>{chu.split(", ").map((c) => <b key={c} className={MAU[c.split(" ").at(-1)!] ?? ""}>{c}</b>)}</span>
+);
+
+/** Tô đậm các chỗ "+3 Khí", "15 Lực", "2 Lộc" trong câu mô tả. */
+export const ToMau = ({ chu }: { chu: string }) => (
+  <>{chu.split(/([+]?\d+ (?:Lực|Khí|Lộc))/).map((c, i) => (i % 2 ? <b key={i} className={`to ${MAU[c.split(" ")[1]]}`}>{c}</b> : c))}</>
+);
 
 /** Thẻ dùng khung của bộ bài gốc: lá chức năng, lá ngũ hành, lá hoa. */
 function TheKhung({ khung, tranh, ten, goc: g, children }: { khung: string; tranh?: string; ten: string; goc?: ReactNode; children: ReactNode }) {
