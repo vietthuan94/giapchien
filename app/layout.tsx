@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Phudu, Podkova } from "next/font/google";
+import { Phudu } from "next/font/google";
+import { noiDung } from "./font/noi-dung.ts";
 import "./globals.css";
 
 const tieuDe = Phudu({ subsets: ["vietnamese", "latin"], variable: "--font-tieu-de" });
-const noiDung = Podkova({ subsets: ["vietnamese", "latin"], variable: "--font-noi-dung" });
 
 // Vercel tự cấp biến này; trên máy cá nhân thì dùng localhost.
 const mien = process.env.VERCEL_PROJECT_PRODUCTION_URL;
