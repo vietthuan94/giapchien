@@ -13,7 +13,7 @@ import {
 } from "../../lib/giap/van-choi.ts";
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not } from "./am-thanh.ts";
 import { HinhGoi, HinhLoc, HinhNapAm } from "./hinh.tsx";
-import { type GoiY, LaBai, Noi, TheChucNang, TheHoa, TheNguHanh, ToMau, anh, anhCan, anhCon, anhSau, anhThe, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
+import { DauNhom, type GoiY, LaBai, Noi, TheChucNang, TheHoa, TheNguHanh, ToMau, anh, anhCan, anhCon, anhSau, anhThe, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
 import { useBanMoi } from "./ban-moi.ts";
 import { useTaiAnh } from "./tai-anh.ts";
 
@@ -768,7 +768,9 @@ function BangBo({ van }: { van: Van }) {
 }
 
 function Luat() {
-  const nhom = (ds: number[][]) => ds.map((n) => n.map(tenCon).join(", ")).join("; ");
+  const nhom = (loai: GoiY, ds: number[][]) => (
+    <span className="cac-nhom">{ds.map((n) => <span key={n[0]}><DauNhom loai={loai} so={n[0]} />{n.map(tenCon).join(", ")}</span>)}</span>
+  );
   return (
     <div className="luat">
       <p><b>Mục tiêu:</b> trong 4 lần đánh, gom đủ điểm của màn. Đủ điểm là qua màn ngay. Thiếu điểm thì ván kết thúc.</p>
@@ -776,11 +778,11 @@ function Luat() {
       <p><b>Điểm = Lực × Khí.</b> Lực là điểm của combo cộng số in trên các lá ăn điểm. Khí là số lá cùng hành. Màu nền cho biết hành: vàng là Kim, xanh lá là Mộc, xanh xám là Thủy, đỏ gạch là Hỏa, nâu là Thổ.</p>
       <h3>Combo con giáp</h3>
       <ul>
-        <li><i className="nhi" /><span><b>{COMBO.nhiHop.ten}:</b> {nhom(NHOM_NHI_HOP)}. Hai cặp cùng lúc là <b>{COMBO.songNhi.ten}</b>, cả 4 lá ăn điểm và +{COMBO.songNhi.khi} Khí.</span></li>
-        <li><i className="tam" /><span><b>{COMBO.tamHop.ten}:</b> {nhom(NHOM_TAM_HOP)}.</span></li>
-        <li><i className="xung" /><span><b>{COMBO.tuXung.ten}:</b> {nhom(NHOM_TU_XUNG)}.</span></li>
+        <li><b>{COMBO.nhiHop.ten}</b>, ký hiệu tròn. Hai cặp cùng lúc là <b>{COMBO.songNhi.ten}</b>, cả 4 lá ăn điểm và +{COMBO.songNhi.khi} Khí.{nhom("nhi", NHOM_NHI_HOP)}</li>
+        <li><b>{COMBO.tamHop.ten}</b>, ký hiệu tam giác.{nhom("tam", NHOM_TAM_HOP)}</li>
+        <li><b>{COMBO.tuXung.ten}</b>, ký hiệu vuông.{nhom("xung", NHOM_TU_XUNG)}</li>
       </ul>
-      <p>Ba ký hiệu tròn, tam giác, vuông giống ký hiệu in trên lá. Khi bạn chọn một lá, các lá ghép được với nó sẽ hiện ký hiệu tương ứng.</p>
+      <p>Các ký hiệu này đúng hình và màu in trên lá. Khi bạn chọn một lá, các lá ghép được với nó sẽ hiện ký hiệu của nhóm đó ở mép dưới.</p>
       <p>Không ghép được bộ nào thì là <b>{COMBO.docHanh.ten}</b>, chỉ một lá ăn điểm. Nếu các lá ghép được nhiều bộ, game tính bộ đứng cao hơn trong bảng Combo.</p>
       <h3>{COMBO.dongHanh.ten} và {COMBO.nguQuy.ten}</h3>
       <p><b>{COMBO.dongHanh.ten}:</b> 5 lá cùng hành, hành nào cũng được, có sẵn {COMBO.dongHanh.khi} Khí. Nếu trong 5 lá đó có combo con giáp thì được tính cả hai.</p>
