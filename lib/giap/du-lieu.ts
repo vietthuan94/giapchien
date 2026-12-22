@@ -58,8 +58,12 @@ export const COMBO: Record<Combo, { ten: string; luc: number; khi: number; capLu
   nguQuy: { ten: "Ngũ Quý", luc: 65, khi: 9, capLuc: 25, capKhi: 1, mota: "5 lá cùng con vật, rất hiếm, cộng thêm nhiều Khí" },
   dongHanh: { ten: "Đồng Hành", luc: 60, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá cùng hành, tính kèm được một combo con giáp" },
 };
+/**
+ * Thứ hạng từ cao xuống thấp. Các lá ghép được nhiều combo con giáp thì tính combo đứng trước, không so điểm.
+ * Song Nhị Hợp đứng trên Tam Hợp vì có 4 lá ăn điểm, khi có cả hai thì thường cao điểm hơn.
+ */
 export const THU_TU_COMBO: Combo[] = [
-  "nguQuy", "dongHanh", "nhiTam", "tuXung", "tamHop", "songNhi", "nhiHop", "docHanh",
+  "nguQuy", "dongHanh", "nhiTam", "tuXung", "songNhi", "tamHop", "nhiHop", "docHanh",
 ];
 
 /** Combo con giáp lấy Khí từ số lá cùng hành rồi cộng `khi`. Đồng Hành có Khí riêng. */
@@ -111,8 +115,8 @@ export const CHUC_NANG: Record<ChucNangId, { ten: string; hang: Hang; readonly m
   "dot-kich": { ten: "Đột Kích", hang: "thuong", get mota() { return `Lần đánh đầu tiên của mỗi màn +${S.dotKichKhi} Khí.`; } },
   "tay-tran": { ten: "Tẩy Trận", hang: "thuong", get mota() { return `Thêm ${S.tayTranDoi} lần đổi mỗi màn.`; } },
   "xoay-can-khon": { ten: "Xoay Càn Khôn", hang: "quy", mota: "Trước mỗi lần đánh, được xoay 1 lá sang hành mà nó sinh ra, đến hết màn." },
-  "hoa-than": { ten: "Hóa Thân Linh Thú", hang: "hiem", mota: "Lần đánh đầu tiên của mỗi màn, 1 lá trong bộ được coi là con giáp bất kỳ. Game tự chọn cách có lợi nhất." },
-  "chu-cuoi": { ten: "Chú Cuội", hang: "thuong", get mota() { return `${COMBO.docHanh.ten} +${S.cuoiKhi} Khí.`; } },
+  "hoa-than": { ten: "Hóa Thân Linh Thú", hang: "hiem", mota: "Lần đánh đầu tiên của mỗi màn, 1 lá được coi là con giáp bất kỳ để ghép thành combo cao nhất." },
+  "chu-cuoi": { ten: "Chú Cuội", hang: "thuong", get mota() { return `Đánh ${COMBO.docHanh.ten} (không ghép được bộ nào) thì +${S.cuoiKhi} Khí.`; } },
   "dam-cuoi-chuot": { ten: "Đám Cưới Chuột", hang: "thuong", get mota() { return `Bộ ăn điểm có Tý hoặc Sửu thì +${S.chuotKhi} Khí.`; } },
   "trang-quynh": { ten: "Trạng Quỳnh", hang: "thuong", get mota() { return `Đánh đúng 3 lá thì +${S.quynhLuc} Lực và +${S.quynhKhi} Khí.`; } },
   "co-tam": { ten: "Cô Tấm", hang: "thuong", get mota() { return `Qua màn, mỗi lần đổi chưa dùng cho ${S.tamLoc} Lộc.`; } },
@@ -132,7 +136,7 @@ export const DS_CHUC_NANG = Object.keys(CHUC_NANG) as ChucNangId[];
 
 /** Con số của từng lá chức năng, để chung một chỗ cho dễ chỉnh. Câu mô tả phía trên tự đổi theo. */
 export const SO_CHUC_NANG = {
-  tienTriXem: 3, tienTriKhi: 1, tayTranDoi: 1, dotKichKhi: 3, cuoiKhi: 6, chuotKhi: 3, quynhLuc: 20, quynhKhi: 2, tamLoc: 2, thachSanhLuc: 8,
+  tienTriXem: 3, tienTriKhi: 1, tayTranDoi: 1, dotKichKhi: 3, cuoiKhi: 10, chuotKhi: 3, quynhLuc: 20, quynhKhi: 2, tamLoc: 2, thachSanhLuc: 8,
   tiemLuc: 5, taoKhi: 1, sonTinhLuc: 15, thuyTinhLuc: 5, renKhi: 1, cocPhanTram: 75, giongKhi: 1, rongNhan: 2,
 };
 const S = SO_CHUC_NANG;

@@ -21,9 +21,9 @@ test("sửa số thì điểm, câu mô tả và giá cùng đổi, bỏ bản s
   const la: La[] = [{ id: 1, so: 1, hanh: "kim", cong: 0 }];
   const khach = [{ ma: 9, id: "chu-cuoi" as const, tich: 0, gia: 4 }];
   const truoc = chamDiem(la, bc({ khach })).khi;
-  apDung({ "chuc-nang/chu-cuoi": { ten: "Cuội", gia: 7, so: { cuoiKhi: 10 } }, "combo/docHanh": { ten: "Đơn Độc" }, "chuc-nang/tien-tri": { hang: "hiem" } });
+  apDung({ "chuc-nang/chu-cuoi": { ten: "Cuội", gia: 7, so: { cuoiKhi: 14 } }, "combo/docHanh": { ten: "Đơn Độc" }, "chuc-nang/tien-tri": { hang: "hiem" } });
   assert.equal(chamDiem(la, bc({ khach })).khi, truoc + 4);
-  assert.equal(CHUC_NANG["chu-cuoi"].mota, "Đơn Độc +10 Khí.");
+  assert.equal(CHUC_NANG["chu-cuoi"].mota, "Đánh Đơn Độc (không ghép được bộ nào) thì +14 Khí.");
   assert.equal(giaMua("chuc-nang", "chu-cuoi"), 7);
   assert.equal(giaMua("chuc-nang", "tien-tri"), 8);
   apDung({});

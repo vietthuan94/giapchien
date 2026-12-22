@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, SyntheticEvent } from "react";
+import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent } from "react";
 import { CHUC_NANG, HANH, HOA, LA_NGU_HANH, TEN_HANG, TEN_HANH, tenChi, tenCon, type ChucNangId, type HoaId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
 import { soCua, type La } from "../../lib/giap/cham-diem.ts";
 import { HinhChucNang, HinhHanh, HinhHoa } from "./hinh.tsx";
@@ -14,9 +14,38 @@ const anHinh = (e: SyntheticEvent<HTMLImageElement>) => void (e.currentTarget.st
 
 export const tenLa = (l: La) => `${tenChi(l.so)} ${TEN_HANH[l.hanh]}`;
 
-export function LaBai({ la, chon, goiY, bay, onClick, chu, tat, kieu }: {
-  la: La; chon?: boolean; goiY?: GoiY[]; bay?: string; chu?: string; tat?: boolean; onClick?: () => void; kieu?: CSSProperties;
+export function LaBai({ la, chon, goiY, bay, onClick, onGiu, chu, tat, kieu }: {
+  la: La; chon?: boolean; goiY?: GoiY[]; bay?: string; chu?: string; tat?: boolean; onClick?: () => void; onGiu?: () => void; kieu?: CSSProperties;
 }) {
+  // Nhấn giữ để xem lá. Buông tay sau khi giữ thì không tính là bấm chọn.
+  const den = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const daGiu = useRef(false);
+  const tu = useRef([0, 0]);
+  const thoi = () => clearTimeout(den.current);
+  useEffect(() => thoi, []);
+  const giu = onGiu && {
+    onPointerDown: (e: PointerEvent) => {
+      thoi();
+      daGiu.current = false;
+      tu.current = [e.clientX, e.clientY];
+      den.current = setTimeout(() => {
+        daGiu.current = true;
+        onGiu();
+      }, 400);
+    },
+    onPointerMove: (e: PointerEvent) => {
+      if (Math.hypot(e.clientX - tu.current[0], e.clientY - tu.current[1]) > 10) thoi();
+    },
+    onPointerUp: thoi,
+    onPointerLeave: thoi,
+    onPointerCancel: thoi,
+    onContextMenu: (e: MouseEvent) => e.preventDefault(),
+  };
+  const bam = (e: MouseEvent) => {
+    const boQua = daGiu.current && e.detail > 0;
+    daGiu.current = false;
+    if (!boQua) onClick?.();
+  };
   const mota = la.up ? "Lá úp" : `${tenLa(la)}, con ${tenCon(la.so)}, số ${soCua(la)}${la.hoa ? `, ${HOA[la.hoa].ten}` : ""}`;
   const trong = la.up ? (
     <img src={anh("khung/mat-sau.webp")} alt="" decoding="sync" onError={anHinh} draggable={false} />
@@ -33,7 +62,7 @@ export function LaBai({ la, chon, goiY, bay, onClick, chu, tat, kieu }: {
   return (
     <span className="cho-la" style={kieu}>
       {onClick ? (
-        <button type="button" className={lop} aria-pressed={!!chon} aria-label={mota} title={mota} onClick={onClick} disabled={tat}>{trong}</button>
+        <button type="button" className={lop} aria-pressed={!!chon} aria-label={mota} title={mota} onClick={bam} {...giu} disabled={tat}>{trong}</button>
       ) : (
         <span className={lop} role="img" aria-label={mota}>{trong}</span>
       )}
