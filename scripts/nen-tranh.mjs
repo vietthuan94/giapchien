@@ -1,0 +1,33 @@
+/**
+ * Nén tranh trong public/tranh thành WebP nhỏ ở public/tranh-nhe để game tải nhanh.
+ * Tự chạy trước mỗi lần dev và build. Bản gốc giữ nguyên.
+ */
+import { mkdir, readdir, rm, stat } from "node:fs/promises";
+import { join, parse } from "node:path";
+import sharp from "sharp";
+
+const GOC = "public/tranh";
+const NHE = "public/tranh-nhe";
+/** Chỗ hiện to nhất là 150 px, nên 640 px vẫn nét trên màn hình mật độ cao. */
+const RONG = 640;
+
+await rm(NHE, { recursive: true, force: true });
+let truoc = 0;
+let sau = 0;
+for (const nhom of await readdir(GOC)) {
+  await mkdir(join(NHE, nhom), { recursive: true });
+  const ds = (await readdir(join(GOC, nhom))).filter((f) => /^[a-z-]+\.(webp|png|jpe?g)$/.test(f));
+  await Promise.all(ds.map(async (f) => {
+    const vao = join(GOC, nhom, f);
+    try {
+      const { size } = await sharp(vao).resize({ width: RONG, withoutEnlargement: true }).webp({ quality: 84 }).toFile(join(NHE, nhom, `${parse(f).name}.webp`));
+      const goc = await stat(vao);
+      truoc += goc.size;
+      sau += size;
+    } catch (loi) {
+      // Ảnh hỏng thì bỏ qua: game dùng file gốc của ảnh đó.
+      console.warn(`Không nén được ${vao}: ${loi.message}`);
+    }
+  }));
+}
+console.log(`Nén tranh: ${(truoc / 1e6).toFixed(1)} MB còn ${(sau / 1e6).toFixed(1)} MB`);
