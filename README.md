@@ -33,4 +33,4 @@ npm run do-kho   # cho máy chơi thử nhiều ván, xem tỉ lệ thắng
 Cần hai biến môi trường, thiếu thì trang chỉ xem được và game dùng số gốc:
 
 - `DATABASE_URL`: Vercel tự cấp khi nối Neon với dự án.
-- `MAT_KHAU_QUAN_LY`: mật khẩu quản lý, từ 12 ký tự trở lên.
+- `MAT_KHAU_QUAN_LY`: mật khẩu quản lý, từ 8 ký tự trở lên.
