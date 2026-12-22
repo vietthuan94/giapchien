@@ -69,7 +69,7 @@ export function buocMay(v: Van): HanhDong {
           if ((THICH[kem.id] ?? 0) + 1 < diem && v.loc >= m.gia) return { t: "banKhach", ma: kem.ma };
         } else if (diem >= 4 && duoc({ t: "mua", ma: m.ma })) return { t: "mua", ma: m.ma };
       }
-      if (v.loc >= 14 && duoc({ t: "muaBua" })) return { t: "muaBua" };
+      if (v.loc >= 14 && duoc({ t: "muaNapAm" })) return { t: "muaNapAm" };
       for (const m of c.mon) {
         if (m.ban || m.loai === "chucNang" || v.loc < 5 || (m.loai === "hoa" && !HOA_THICH.includes(m.id))) continue;
         if (duoc({ t: "mua", ma: m.ma })) return { t: "mua", ma: m.ma };

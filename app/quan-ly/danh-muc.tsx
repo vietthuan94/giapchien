@@ -1,12 +1,12 @@
 /** Gom mọi thẻ của game thành một danh mục để xem. Tên, tác dụng, giá đều đọc từ lib/giap lúc gọi, sau khi apDung bản đã sửa. */
 import type { ReactNode } from "react";
 import {
-  BOSS, BUA, CHUC_NANG, COMBO, CON_GIAP, DS_BUA, DS_CHUC_NANG, DS_HOA, DS_NGU_HANH, DS_QUA, GIA_HANG, GOI, HANH, HOA,
-  LA_NGU_HANH, NHOM_TAM_HOP, NHOM_TU_XUNG, QUA, TEN_HANG, TEN_HANH, THU_TU_COMBO, TI_LE_GOI, TI_LE_HANG, VAN, giaMua, khiTheoLa, nhiHopVoi, tenChi, tenCon,
+  BOSS, CHUC_NANG, COMBO, CON_GIAP, DS_CHUC_NANG, DS_HOA, DS_NAP_AM, DS_NGU_HANH, DS_QUA, GIA_HANG, GOI, HANH, HOA,
+  LA_NGU_HANH, NAP_AM, NHOM_TAM_HOP, NHOM_TU_XUNG, QUA, TEN_HANG, TEN_HANH, THU_TU_COMBO, TI_LE_GOI, TI_LE_HANG, VAN, giaMua, khiTheoLa, nhiHopVoi, tenChi, tenCon,
   type Combo, type GoiId, type Hang,
 } from "../../lib/giap/du-lieu.ts";
 import { giaBanLai } from "../../lib/giap/van-choi.ts";
-import { HinhBua, HinhGoi } from "../choi/hinh.tsx";
+import { HinhGoi, HinhNapAm } from "../choi/hinh.tsx";
 import { LaBai, TheChucNang, TheHoa, TheNguHanh, anh } from "../choi/the-bai.tsx";
 
 export type Muc = {
@@ -69,12 +69,16 @@ export const danhMuc = (): Nhom[] => [
     })),
   },
   {
-    id: "bua", ten: "Bùa", donVi: "bùa", kieu: "the",
-    gioiThieu: "Mua một lần, có tác dụng đến hết ván và không chiếm chỗ trên chiếu.",
-    muc: DS_BUA.map((id) => ({
-      ma: `bua/${id}`, ten: BUA[id].ten, mota: BUA[id].mota, gia: giaMua("bua", id), hinh: <HinhBua id={id} />,
-      chiTiet: [["Giá mua", loc(giaMua("bua", id))], ["Có ở", "Chợ phiên, mỗi chặng bày 1 bùa"]],
-    })),
+    id: "nap-am", ten: "Nạp âm", donVi: "nạp âm", kieu: "the",
+    gioiThieu: "Mua một lần, có tác dụng đến hết ván và không chiếm chỗ trên chiếu. Mua nhiều nạp âm cùng tác dụng thì cộng dồn.",
+    muc: HANH.flatMap((h) => DS_NAP_AM.filter((id) => NAP_AM[id].hanh === h)).map((id) => {
+      const n = NAP_AM[id];
+      const cung = DS_NAP_AM.filter((x) => x !== id && NAP_AM[x].tacDung === n.tacDung).map((x) => NAP_AM[x].ten).join(", ");
+      return {
+        ma: `nap-am/${id}`, ten: n.ten, mota: n.mota, gia: giaMua("nap-am", id), phan: TEN_HANH[n.hanh], hinh: <HinhNapAm id={id} />,
+        chiTiet: [["Nghĩa", n.nghia], ["Năm sinh", n.nam.join(", ")], ...(cung ? [["Cùng kiểu với", cung] as [string, string]] : []), ["Giá mua", loc(giaMua("nap-am", id))], ["Có ở", "Chợ phiên, mỗi chặng bày 1 nạp âm"]],
+      };
+    }),
   },
   {
     id: "goi", ten: "Gói", donVi: "gói", kieu: "the",

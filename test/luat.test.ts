@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chamDiem, type BoiCanh, type La } from "../lib/giap/cham-diem.ts";
-import { giaThat, laTheoId, lam, mocDiem, sangVanMoi, vanMoi, viSaoKhong, type Van } from "../lib/giap/van-choi.ts";
-import { LA_NGU_HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, THU_TU_COMBO, type ChucNangId, type Hanh, type HoaId } from "../lib/giap/du-lieu.ts";
+import { giaThat, laTheoId, lam, mocDiem, mocMan, sangVanMoi, vanMoi, viSaoKhong, type Van } from "../lib/giap/van-choi.ts";
+import { DS_NAP_AM, LA_NGU_HANH, NAP_AM, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, THU_TU_COMBO, type ChucNangId, type Hanh, type HoaId, type NapAmId } from "../lib/giap/du-lieu.ts";
 import { choiHet } from "./may-choi.ts";
 
 let ke = 1;
 const la = (so: number, hanh: Hanh, hoa?: HoaId): La => ({ id: ke++, so, hanh, cong: 0, hoa });
 const khach = (id: ChucNangId, tich = 0) => ({ ma: ke++, id, tich, gia: 4 });
-const bc = (x: Partial<BoiCanh> = {}): BoiCanh => ({ tay: [], khach: [], cap: {}, boss: [], dem: false, lanThu: 1, comboDaDanh: [], ...x });
+const bc = (x: Partial<BoiCanh> = {}): BoiCanh => ({ tay: [], khach: [], napAm: [], cap: {}, boss: [], dem: false, lanThu: 1, lanCuoi: false, comboDaDanh: [], ...x });
 const cham = (bo: La[], x: Partial<BoiCanh> = {}) => {
   const k = chamDiem(bo, bc(x));
   return { luc: k.luc, khi: k.khi, diem: k.diem, giap: k.giap, hanh: k.hanh };
@@ -238,4 +238,61 @@ test("đi được trọn 24 màn tới lúc thắng", () => {
     }
   }
   assert.equal(new Set(man).size, 24);
+});
+
+test("30 nạp âm: mỗi hành 6, đủ 60 năm can chi, mỗi tác dụng dùng cho 1 đến 3 nạp âm", () => {
+  const ds = DS_NAP_AM.map((id) => NAP_AM[id]);
+  assert.equal(new Set(ds.map((n) => n.ten)).size, 30);
+  assert.equal(new Set(ds.flatMap((n) => n.nam)).size, 60);
+  for (const h of ["hoa", "kim", "tho", "thuy", "moc"]) assert.deepEqual(ds.filter((n) => n.hanh === h).flatMap((n) => n.con).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  assert.deepEqual(NAP_AM["son-dau-hoa"].nam, ["Giáp Tuất", "Ất Hợi"]);
+  assert.deepEqual(NAP_AM["dai-hai-thuy"].nam, ["Nhâm Tuất", "Quý Hợi"]);
+  const dem = Map.groupBy(ds, (n) => n.tacDung);
+  for (const [t, x] of dem) assert.ok(x.length <= 3, t);
+});
+
+test("nạp âm cộng Lực, Khí khi đánh", () => {
+  const napAm = (...x: NapAmId[]) => ({ napAm: x });
+  const doi = () => [la(9, "hoa"), la(6, "kim")];
+  const goc = cham(doi());
+  const hon = (x: Partial<BoiCanh>) => { const k = cham(doi(), x); return [k.luc - goc.luc, k.khi - goc.khi]; };
+  assert.deepEqual(hon(napAm("lu-trung-hoa")), [0, 1]);
+  assert.deepEqual(hon(napAm("kiem-phong-kim", "dai-lam-moc")), [10, 0]);
+  assert.deepEqual(hon(napAm("son-ha-hoa", "tung-bach-moc")), [0, 2]);
+  assert.deepEqual(hon(napAm("lo-bang-tho", "binh-dia-moc")), [40, 0]);
+  assert.deepEqual(hon(napAm("phuc-dang-hoa", "tich-lich-hoa")), [0, 0]);
+  assert.deepEqual(hon({ ...napAm("phuc-dang-hoa"), dem: true }), [0, 4]);
+  assert.deepEqual(hon({ ...napAm("tich-lich-hoa"), lanCuoi: true }), [0, 5]);
+  const nhan = cham([la(5, "kim"), la(10, "moc")], { ...napAm("lo-bang-tho", "phuc-dang-hoa"), dem: true, khach: [khach("rong-tien")] });
+  assert.equal(nhan.khi, 10, "Khí của nạp âm được lá chức năng nhân lên");
+});
+
+test("nạp âm cùng tác dụng thì cộng dồn", () => {
+  const goc = vanMoi(5);
+  const v: Van = { ...goc, loc: 100, napAm: ["son-dau-hoa", "thien-thuong-hoa", "truong-luu-thuy", "dai-hai-thuy", "duong-lieu-moc", "hai-trung-kim", "sa-trung-kim", "oc-thuong-tho", "sa-trung-tho", "thoa-xuyen-kim", "bach-lap-kim", "tang-do-moc", "thach-luu-moc"] };
+  assert.equal(giaThat(v, 16, "goi"), 9);
+  assert.deepEqual([0, 1, 2].map((m) => mocMan(v, m)), [250, 380, 400]);
+  let c = lam(v, { t: "vaoMan" }).van;
+  assert.deepEqual([c.conDanh, c.conDoi, c.tay.length], [6, 4, 11]);
+  c.diem = 9999;
+  c = lam(c, { t: "danh", la: [c.tay[0]] }).van;
+  assert.deepEqual([c.ketMan!.lai, c.ketMan!.napAm], [10, 4]);
+  c = lam(c, { t: "nhanThuong" }).van;
+  c = lam(c, { t: "muaGoi", ma: c.cho!.goi[0].ma }).van;
+  assert.ok([3, 4].includes(c.goi!.mon.length + c.goi!.la.length));
+});
+
+test("ván lưu từ trước có bùa cũ thì đổi sang nạp âm cùng tác dụng", () => {
+  const { napAm: _, ...goc } = vanMoi(5);
+  const cu = {
+    ...goc, pha: "cho", bua: ["trong-dong", "chieu-cap"], ketMan: { thuong: 3, danhDu: 0, lai: 0, tam: 0, cocCuu: false },
+    cho: { mon: [], goi: [], bua: { id: "ong-heo" }, doiHang: 0, daMua: false }, chinh: { "bua/ong-heo": { gia: 5 } },
+  } as unknown as Van;
+  const v = sangVanMoi(cu);
+  assert.deepEqual(v.napAm, ["son-dau-hoa", "thanh-dau-tho"]);
+  assert.deepEqual(v.cho!.napAm, { id: "thoa-xuyen-kim" });
+  assert.equal(v.ketMan!.napAm, 0);
+  assert.ok(!("bua" in v) && !("bua" in v.cho!));
+  assert.deepEqual(sangVanMoi(v), v);
+  assert.equal(lam(v, { t: "roiCho" }).loi, undefined);
 });

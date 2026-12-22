@@ -2,17 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
-  BO_BAI, BOSS, BUA, CHUC_NANG, COMBO, DS_HOA, GOI, HANH, HOA, LA_NGU_HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG,
-  QUA, TEN_HANG, TEN_HANH, TEN_MAN, THU_TU_COMBO, VAN, nhiHopVoi, giaMua, khiTheoLa, tenChi, tenCon, type NguHanhId,
+  BO_BAI, BOSS, CHUC_NANG, COMBO, DS_HOA, DS_NAP_AM, GOI, HANH, HOA, LA_NGU_HANH, NAP_AM, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG,
+  QUA, TEN_HANG, TEN_HANH, TEN_MAN, THU_TU_COMBO, VAN, nhiHopVoi, giaMua, khiTheoLa, tenChi, tenCon, type GoiId, type NguHanhId,
 } from "../../lib/giap/du-lieu.ts";
 import { apDung, type BanChinh } from "../../lib/giap/chinh-sua.ts";
 import { cacBo, tenBo, type Buoc, type KetQua, type La } from "../../lib/giap/cham-diem.ts";
 import {
-  baLaSapRut, bossChang, choChieu, choTui, giaBanLai, giaDoiHang, giaThat, laDem, laTheoId, lam, mocDiem, mocHienTai, sangVanMoi, vanMoi, viSaoKhong, xemTruoc,
+  baLaSapRut, bossChang, choChieu, choTui, congNapAm, giaBanLai, giaDoiHang, giaThat, laDem, laTheoId, lam, mocHienTai, mocMan, sangVanMoi, vanMoi, viSaoKhong, xemTruoc,
   type HanhDong, type Mon, type Van,
 } from "../../lib/giap/van-choi.ts";
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not } from "./am-thanh.ts";
-import { HinhBua, HinhGoi, HinhLoc } from "./hinh.tsx";
+import { HinhGoi, HinhLoc, HinhNapAm } from "./hinh.tsx";
 import { type GoiY, LaBai, Noi, TheChucNang, TheHoa, TheNguHanh, ToMau, anh, anhCan, anhCon, anhSau, anhThe, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
 import { useBanMoi } from "./ban-moi.ts";
 import { useTaiAnh } from "./tai-anh.ts";
@@ -23,7 +23,7 @@ const so = (n: number) => n.toLocaleString("vi-VN");
 
 type Xep = "so" | "hanh";
 type Dien = { kq: KetQua; la: La[]; i: number; sau: Van };
-type Mo = "combo" | "bo" | "luat" | "boVan";
+type Mo = "combo" | "bo" | "napAm" | "luat" | "boVan";
 /** Lá trên chiếu hoặc trong túi đang mở bong bóng mô tả. */
 type Soi = { loai: "khach" | "tui"; ma: number };
 
@@ -117,7 +117,7 @@ export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; 
       setSoi(undefined);
       return true;
     }
-    if (["mua", "muaBua", "muaGoi", "banKhach", "banTui", "nhanThuong"].includes(h.t)) keuTien();
+    if (["mua", "muaNapAm", "muaGoi", "banKhach", "banTui", "nhanThuong"].includes(h.t)) keuTien();
     if (h.t === "doi") not(1);
     if (h.t === "dungTui" || h.t === "chonGoi") [3, 5, 7].forEach((b, i) => not(b, i * 0.07));
     // Gắn hoa, xoay hành, xếp chiếu thì giữ nguyên các lá đang chọn để đánh tiếp luôn.
@@ -181,6 +181,7 @@ export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; 
       <BangBen van={van} dien={dien} tinh={tinh} moBang={setMo} tieng={cai.tieng} doiTieng={() => setCai({ ...cai, tieng: !cai.tieng })} />
       {mo === "combo" && <Bang ten="Các combo" dong={() => setMo(undefined)}><BangCombo van={van} /></Bang>}
       {mo === "bo" && <Bang ten={`Bộ bài, ${van.bo.length} lá`} dong={() => setMo(undefined)}><BangBo van={van} /></Bang>}
+      {mo === "napAm" && <Bang ten="Nạp âm đã mua" dong={() => setMo(undefined)}><BangNapAm van={van} /></Bang>}
       {mo === "luat" && <Bang ten="Cách chơi" dong={() => setMo(undefined)}><Luat /></Bang>}
       {mo === "boVan" && (
         <Bang ten="Bỏ ván này?" dong={() => setMo(undefined)}>
@@ -321,7 +322,14 @@ function BangBen({ van, dien, tinh, moBang, tieng, doiTieng }: { van: Van; dien?
         <p><b>{van.pha === "choi" ? van.conDoi : "–"}</b>lần đổi</p>
         <p className="o-loc"><b><HinhLoc />{van.loc}</b><span>Lộc</span></p>
       </div>
-      {van.bua.length > 0 && <div className="ds-bua">{van.bua.map((b) => <span key={b} title={`${BUA[b].ten}: ${BUA[b].mota}`}><HinhBua id={b} /></span>)}</div>}
+      {van.napAm.length > 0 && (
+        <button type="button" className="ds-nap-am" onClick={() => moBang("napAm")} aria-label={`Xem ${van.napAm.length} nạp âm đã mua`}>
+          {van.napAm.map((id) => {
+            const nay = !xong && buoc?.nap === id;
+            return <span key={id} className={nay ? "nay" : undefined} title={`${NAP_AM[id].ten}: ${NAP_AM[id].mota}`}><HinhNapAm id={id} />{nay && <Noi chu={buoc.chu} />}</span>;
+          })}
+        </button>
+      )}
       {banMoi && <button className="ban-moi" onClick={() => location.reload()}>Game có bản mới, bấm để tải lại</button>}
       <nav>
         <ChongBai van={van} mo={() => moBang("bo")} />
@@ -359,7 +367,7 @@ function ChonMan({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
         return (
           <article key={ten} className={`man m${i}${nay ? " nay" : ""}${i < van.man ? " qua" : ""}`}>
             <h2>Màn {ten}</h2>
-            <p className="moc-man"><b>{so(mocDiem(van.chang, i))}</b> điểm</p>
+            <p className="moc-man"><b>{so(mocMan(van, i))}</b> điểm</p>
             <p className="thuong">Thưởng {VAN.thuongMan[i]} Lộc</p>
             {i === 2 && (
               <div className="gac">
@@ -604,7 +612,7 @@ function NangCap({ van, id }: { van: Van; id: NguHanhId }) {
 
 function TongKet({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
   const k = van.ketMan!;
-  const dong: [string, number][] = [["Thưởng qua màn", k.thuong], [`Còn dư ${k.danhDu} lần đánh`, k.danhDu], [`Tiền lãi, cứ ${VAN.laiMoi} Lộc để dành được 1`, k.lai], [CHUC_NANG["co-tam"].ten, k.tam]];
+  const dong: [string, number][] = [["Thưởng qua màn", k.thuong], [`Còn dư ${k.danhDu} lần đánh`, k.danhDu], [`Tiền lãi, cứ ${VAN.laiMoi} Lộc để dành được 1`, k.lai], [CHUC_NANG["co-tam"].ten, k.tam], ["Nạp âm thưởng thêm", k.napAm]];
   return (
     <section className="tong-ket">
       <h2>Qua màn {TEN_MAN[van.man]}</h2>
@@ -620,6 +628,11 @@ type Vat = Mon | Van["tui"][number];
 const moTaMon = (van: Van, m: Vat): ReactNode => (m.loai === "chucNang" ? <ToMau chu={CHUC_NANG[m.id].mota} /> : m.loai === "hoa" ? <ToMau chu={HOA[m.id].mota} /> : <NangCap van={van} id={m.id} />);
 const tenMon = (m: Vat) => (m.loai === "chucNang" ? CHUC_NANG[m.id].ten : m.loai === "hoa" ? HOA[m.id].ten : `Lá ${LA_NGU_HANH[m.id].ten}`);
 const TheMon = ({ m }: { m: Vat }) => (m.loai === "chucNang" ? <TheChucNang id={m.id} /> : m.loai === "hoa" ? <TheHoa id={m.id} /> : <TheNguHanh id={m.id} />);
+
+const moTaGoi = (van: Van, id: GoiId) => {
+  const them = congNapAm(van, "goi");
+  return them ? `${GOI[id].mota} Thêm ${them} lá nhờ nạp âm.` : GOI[id].mota;
+};
 
 function HangBan({ hinh, ten, mota, gia, goc, ban, loi, mua }: { hinh: ReactNode; ten: string; mota: ReactNode; gia: number; goc: number; ban?: boolean; loi?: string; mua: () => void }) {
   return (
@@ -646,8 +659,8 @@ function Cho({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
       </div>
       <div className="quay">
         {c.mon.map((m) => <HangBan key={m.ma} hinh={<TheMon m={m} />} ten={tenMon(m)} mota={moTaMon(van, m)} gia={giaThat(van, m.gia, m.loai)} goc={m.gia} ban={m.ban} loi={viSaoKhong(van, { t: "mua", ma: m.ma })} mua={() => gui({ t: "mua", ma: m.ma })} />)}
-        {c.goi.map((g) => <HangBan key={g.ma} hinh={<HinhGoi id={g.id} co="hinh-goi" />} ten={GOI[g.id].ten} mota={GOI[g.id].mota} gia={giaThat(van, g.gia, "goi")} goc={g.gia} ban={g.ban} loi={viSaoKhong(van, { t: "muaGoi", ma: g.ma })} mua={() => gui({ t: "muaGoi", ma: g.ma })} />)}
-        {c.bua && <HangBan hinh={<span className="hinh-bua"><HinhBua id={c.bua.id} /></span>} ten={BUA[c.bua.id].ten} mota={`${BUA[c.bua.id].mota} Giữ đến hết ván.`} gia={giaThat(van, giaMua("bua", c.bua.id), "bua")} goc={giaMua("bua", c.bua.id)} ban={c.bua.ban} loi={viSaoKhong(van, { t: "muaBua" })} mua={() => gui({ t: "muaBua" })} />}
+        {c.goi.map((g) => <HangBan key={g.ma} hinh={<HinhGoi id={g.id} co="hinh-goi" />} ten={GOI[g.id].ten} mota={moTaGoi(van, g.id)} gia={giaThat(van, g.gia, "goi")} goc={g.gia} ban={g.ban} loi={viSaoKhong(van, { t: "muaGoi", ma: g.ma })} mua={() => gui({ t: "muaGoi", ma: g.ma })} />)}
+        {c.napAm && <HangBan hinh={<span className="hinh-nap-am"><HinhNapAm id={c.napAm.id} /></span>} ten={NAP_AM[c.napAm.id].ten} mota={<><ToMau chu={NAP_AM[c.napAm.id].mota} /> Nạp âm giữ đến hết ván.</>} gia={giaThat(van, giaMua("nap-am", c.napAm.id), "napAm")} goc={giaMua("nap-am", c.napAm.id)} ban={c.napAm.ban} loi={viSaoKhong(van, { t: "muaNapAm" })} mua={() => gui({ t: "muaNapAm" })} />}
       </div>
     </section>
   );
@@ -730,6 +743,17 @@ function BangCombo({ van }: { van: Van }) {
   );
 }
 
+function BangNapAm({ van }: { van: Van }) {
+  return (
+    <>
+      <p>Có tác dụng đến hết ván, không chiếm chỗ trên chiếu. Các nạp âm cùng tác dụng thì cộng dồn.</p>
+      <ul className="bang-nap-am">
+        {van.napAm.map((id) => <li key={id}><HinhNapAm id={id} /><div><h3>{NAP_AM[id].ten}</h3><p className="phu">{NAP_AM[id].nghia}</p><p><ToMau chu={NAP_AM[id].mota} /></p></div></li>)}
+      </ul>
+    </>
+  );
+}
+
 function BangBo({ van }: { van: Van }) {
   const con = new Set(van.pha === "choi" ? van.rut : van.bo.map((l) => l.id));
   return (
@@ -764,6 +788,7 @@ function Luat() {
       <h3>Giữa các màn</h3>
       <p>Dùng Lộc mua lá chức năng để ngồi lên chiếu, lá ngũ hành để nâng combo, lá hoa để gắn lên lá bài. Có {DS_HOA.length} loại hoa, mỗi loại một tác dụng.</p>
       <p>Hoa mua về nằm trong Túi. Vào màn, chọn 1 lá trên tay, bấm vào hoa rồi bấm Gắn. Hoa theo lá đó đến hết ván. Nhấn giữ một lá để xem lại tác dụng của hoa.</p>
+      <p>Mỗi chặng chợ bày một nạp âm, mua một lần rồi có tác dụng đến hết ván. Có {DS_NAP_AM.length} nạp âm. Bấm vào hàng hình tròn để xem lại các nạp âm đã mua.</p>
       <p>Lá trên chiếu tính từ trái sang phải. Kéo thả để đổi chỗ.</p>
       <p>Màn Đêm có con giáp đứng gác với luật riêng. Đánh kèm con Nhị Hợp với nó thì lần đánh đó không bị luật ấy.</p>
     </div>

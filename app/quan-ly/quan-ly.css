@@ -56,7 +56,7 @@ html:has(.quan-ly) { scroll-behavior: smooth; }
 .ql-the .chu > b { font-size: 21px; line-height: 1.15; }
 .ql-the .gia { margin-top: 3px; padding: 1px 10px 2px; border-radius: 6px; background: var(--go-dam); color: #ffe08a; font: 700 15px/1.5 var(--font-tieu-de), sans-serif; }
 @media (hover: hover) { .ql-the:hover { background: rgb(206 175 115 / 0.3); } }
-.l-bua, .l-goi, .l-boss { --w: 104px; }
+.l-nap-am, .l-goi, .l-boss { --w: 104px; }
 
 .ql-bo { --w: 100%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; }
 .ql-bo button { padding: 0; border: 0; border-radius: 6px; background: none; transition: transform 0.15s; }
@@ -74,7 +74,7 @@ html:has(.quan-ly) { scroll-behavior: smooth; }
 .ql-to .than { grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: center; }
 .ql-to .hinh { --w: min(300px, 40vw); width: var(--w); }
 .ql-to .hinh > img, .ql-to .hinh > svg { display: block; width: 100%; height: auto; border-radius: 12px; }
-.ql-to .h-bua, .ql-to .h-goi, .ql-to .h-boss { --w: min(220px, 36vw); }
+.ql-to .h-nap-am, .ql-to .h-goi, .ql-to .h-boss { --w: min(220px, 36vw); }
 .ql-to .chu { display: grid; gap: 20px; font-size: 18px; }
 .ql-to .chu > p { font-size: 21px; line-height: 1.4; }
 .ql-to dl > div { display: grid; grid-template-columns: minmax(96px, 0.7fr) 1fr; gap: 14px; padding: 8px 0; border-top: 1.5px solid rgb(43 26 18 / 0.2); }
@@ -91,7 +91,7 @@ html:has(.quan-ly) { scroll-behavior: smooth; }
   .ql-nhom { scroll-margin-top: 176px; }
   .ql-phan h3 span { display: block; margin: 0; }
   .ql-luoi { --w: 118px; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .l-bua, .l-goi, .l-boss { --w: 88px; }
+  .l-nap-am, .l-goi, .l-boss { --w: 88px; }
   .ql-the { padding-inline: 0; }
   .ql-bo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .ql-combo .dau-bang { display: none; }

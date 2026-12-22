@@ -197,22 +197,90 @@ export const BOSS: Record<number, { luat: string }> = {
   12: { luat: "Mỗi lá đánh ra tốn 1 Lộc, hết Lộc thì thôi." },
 };
 
-// ---------- Bùa (mua một lần, dùng cả ván) ----------
+// ---------- Nạp âm (mua một lần, dùng cả ván) ----------
 
-export type BuaId = "trong-dong" | "quat-mo" | "chieu-cap" | "tay-nai" | "don-ganh" | "ong-heo" | "non-quai-thao" | "loa-phuong";
-export const BUA: Record<BuaId, { ten: string; readonly mota: string }> = {
-  "trong-dong": { ten: "Trống Đồng", get mota() { return `Thêm ${SO_BUA.trongDanh} lần đánh mỗi màn.`; } },
-  "quat-mo": { ten: "Quạt Mo", get mota() { return `Thêm ${SO_BUA.quatDoi} lần đổi mỗi màn.`; } },
-  "chieu-cap": { ten: "Chiếu Cạp Điều", get mota() { return `Thêm ${SO_BUA.chieuCho} chỗ ngồi trên chiếu.`; } },
-  "tay-nai": { ten: "Tay Nải", get mota() { return `Thêm ${SO_BUA.tuiCho} chỗ trong túi.`; } },
-  "don-ganh": { ten: "Đòn Gánh", get mota() { return `Mọi thứ trong chợ giảm ${SO_BUA.ganhGiam}% giá.`; } },
-  "ong-heo": { ten: "Ống Heo", get mota() { return `Tiền lãi tối đa tăng từ ${VAN.laiToiDa} lên ${SO_BUA.heoLai} Lộc.`; } },
-  "non-quai-thao": { ten: "Nón Quai Thao", get mota() { return `Cầm thêm ${SO_BUA.nonTay} lá trên tay.`; } },
-  "loa-phuong": { ten: "Loa Phường", get mota() { return `Đổi hàng ở chợ rẻ hơn ${SO_BUA.loaGiam} Lộc.`; } },
+/** Tác dụng của nạp âm. Một tác dụng có thể dùng chung cho 1 đến 3 nạp âm, mua nhiều lá cùng tác dụng thì cộng dồn. */
+export type TacDung =
+  | "danh" | "doi" | "tay" | "chieu" | "tui" | "giam" | "lai" | "doiHang" | "thuong" | "goi" | "mocDem"
+  | "lucHanh" | "khiHanh" | "khiCon" | "lucDanh" | "khiDem" | "khiCuoi";
+export type NapAmId =
+  | "hai-trung-kim" | "lu-trung-hoa" | "dai-lam-moc" | "lo-bang-tho" | "kiem-phong-kim" | "son-dau-hoa"
+  | "gian-ha-thuy" | "thanh-dau-tho" | "bach-lap-kim" | "duong-lieu-moc" | "tuyen-trung-thuy" | "oc-thuong-tho"
+  | "tich-lich-hoa" | "tung-bach-moc" | "truong-luu-thuy" | "sa-trung-kim" | "son-ha-hoa" | "binh-dia-moc"
+  | "bich-thuong-tho" | "kim-bach-kim" | "phuc-dang-hoa" | "thien-ha-thuy" | "dai-trach-tho" | "thoa-xuyen-kim"
+  | "tang-do-moc" | "dai-khe-thuy" | "sa-trung-tho" | "thien-thuong-hoa" | "thach-luu-moc" | "dai-hai-thuy";
+export type NapAm = {
+  ten: string; nghia: string; hanh: Hanh; tacDung: TacDung; so: number;
+  /** Hai con giáp và hai năm can chi mang nạp âm này. */
+  readonly con: [number, number]; readonly nam: [string, string]; readonly mota: string;
 };
-export const SO_BUA = { trongDanh: 1, quatDoi: 1, chieuCho: 1, tuiCho: 1, ganhGiam: 25, heoLai: 10, nonTay: 1, loaGiam: 2 };
-export const DS_BUA = Object.keys(BUA) as BuaId[];
-export const GIA_BUA = 10;
+
+/** Câu mô tả của từng tác dụng, cùng tên và giới hạn của con số khi sửa trên /quan-ly. */
+export const TAC_DUNG: Record<TacDung, { nhan: string; max: number; mota: (n: NapAm) => string }> = {
+  danh: { nhan: "Số lần đánh thêm", max: 9, mota: (n) => `Thêm ${n.so} lần đánh mỗi màn.` },
+  doi: { nhan: "Số lần đổi thêm", max: 9, mota: (n) => `Thêm ${n.so} lần đổi mỗi màn.` },
+  tay: { nhan: "Số lá cầm thêm", max: 3, mota: (n) => `Cầm thêm ${n.so} lá trên tay.` },
+  chieu: { nhan: "Số chỗ thêm trên chiếu", max: 3, mota: (n) => `Thêm ${n.so} chỗ ngồi trên chiếu.` },
+  tui: { nhan: "Số chỗ thêm trong túi", max: 3, mota: (n) => `Thêm ${n.so} chỗ trong túi.` },
+  giam: { nhan: "Phần trăm giảm giá", max: 90, mota: (n) => `Mọi thứ trong chợ giảm ${n.so}% giá.` },
+  lai: { nhan: "Lãi tối đa thêm (Lộc)", max: 50, mota: (n) => `Tiền lãi tối đa mỗi màn tăng thêm ${n.so} Lộc.` },
+  doiHang: { nhan: "Lộc được bớt", max: 9, mota: (n) => `Đổi hàng ở chợ rẻ hơn ${n.so} Lộc.` },
+  thuong: { nhan: "Lộc mỗi màn", max: 20, mota: (n) => `Mỗi màn vượt qua thưởng thêm ${n.so} Lộc.` },
+  goi: { nhan: "Số lá xem thêm", max: 2, mota: (n) => `Mỗi gói mở ra thêm ${n.so} lá để chọn.` },
+  mocDem: { nhan: "Phần trăm giảm mốc", max: 45, mota: (n) => `Mốc điểm màn Đêm giảm ${n.so}%.` },
+  lucHanh: { nhan: "Lực mỗi lá", max: 200, mota: (n) => `Mỗi lá ${TEN_HANH[n.hanh]} ăn điểm +${n.so} Lực.` },
+  khiHanh: { nhan: "Khí mỗi lá", max: 20, mota: (n) => `Mỗi lá ${TEN_HANH[n.hanh]} ăn điểm +${n.so} Khí.` },
+  khiCon: { nhan: "Khí mỗi lá", max: 20, mota: (n) => `Mỗi lá ${n.con.map(tenChi).join(" hoặc ")} ăn điểm +${n.so} Khí.` },
+  lucDanh: { nhan: "Lực mỗi lần đánh", max: 500, mota: (n) => `Mỗi lần đánh +${n.so} Lực.` },
+  khiDem: { nhan: "Khí ở màn Đêm", max: 50, mota: (n) => `Ở màn Đêm, mỗi lần đánh +${n.so} Khí.` },
+  khiCuoi: { nhan: "Khí ở lần đánh cuối", max: 50, mota: (n) => `Lần đánh cuối cùng của mỗi màn +${n.so} Khí.` },
+};
+
+/** Đúng thứ tự lục thập hoa giáp: dòng đầu là Giáp Tý, Ất Sửu, mỗi dòng sau tiến hai năm. */
+const BANG_NAP_AM: [NapAmId, string, string, Hanh, TacDung, number][] = [
+  ["hai-trung-kim", "Hải Trung Kim", "Vàng dưới biển", "kim", "giam", 25],
+  ["lu-trung-hoa", "Lư Trung Hỏa", "Lửa trong lò", "hoa", "khiHanh", 1],
+  ["dai-lam-moc", "Đại Lâm Mộc", "Cây trong rừng lớn", "moc", "lucHanh", 10],
+  ["lo-bang-tho", "Lộ Bàng Thổ", "Đất ven đường", "tho", "lucDanh", 20],
+  ["kiem-phong-kim", "Kiếm Phong Kim", "Vàng ở mũi kiếm", "kim", "lucHanh", 10],
+  ["son-dau-hoa", "Sơn Đầu Hỏa", "Lửa trên đỉnh núi", "hoa", "danh", 1],
+  ["gian-ha-thuy", "Giản Hạ Thủy", "Nước dưới khe", "thuy", "doiHang", 2],
+  ["thanh-dau-tho", "Thành Đầu Thổ", "Đất trên mặt thành", "tho", "chieu", 1],
+  ["bach-lap-kim", "Bạch Lạp Kim", "Vàng trong nến trắng", "kim", "thuong", 2],
+  ["duong-lieu-moc", "Dương Liễu Mộc", "Gỗ cây dương liễu", "moc", "tay", 1],
+  ["tuyen-trung-thuy", "Tuyền Trung Thủy", "Nước trong suối", "thuy", "doiHang", 2],
+  ["oc-thuong-tho", "Ốc Thượng Thổ", "Đất trên mái nhà", "tho", "mocDem", 10],
+  ["tich-lich-hoa", "Tích Lịch Hỏa", "Lửa sấm sét", "hoa", "khiCuoi", 5],
+  ["tung-bach-moc", "Tùng Bách Mộc", "Gỗ cây tùng bách", "moc", "khiCon", 2],
+  ["truong-luu-thuy", "Trường Lưu Thủy", "Nước chảy dài", "thuy", "doi", 1],
+  ["sa-trung-kim", "Sa Trung Kim", "Vàng trong cát", "kim", "giam", 25],
+  ["son-ha-hoa", "Sơn Hạ Hỏa", "Lửa dưới chân núi", "hoa", "khiCon", 2],
+  ["binh-dia-moc", "Bình Địa Mộc", "Cây ở đồng bằng", "moc", "lucDanh", 20],
+  ["bich-thuong-tho", "Bích Thượng Thổ", "Đất trên vách", "tho", "lucHanh", 10],
+  ["kim-bach-kim", "Kim Bạch Kim", "Vàng dát mỏng", "kim", "lai", 5],
+  ["phuc-dang-hoa", "Phúc Đăng Hỏa", "Lửa ngọn đèn", "hoa", "khiDem", 4],
+  ["thien-ha-thuy", "Thiên Hà Thủy", "Nước sông Ngân", "thuy", "khiHanh", 1],
+  ["dai-trach-tho", "Đại Trạch Thổ", "Đất bãi lớn", "tho", "tui", 1],
+  ["thoa-xuyen-kim", "Thoa Xuyến Kim", "Vàng trâm vòng", "kim", "lai", 5],
+  ["tang-do-moc", "Tang Đố Mộc", "Gỗ cây dâu", "moc", "thuong", 2],
+  ["dai-khe-thuy", "Đại Khê Thủy", "Nước khe lớn", "thuy", "doi", 1],
+  ["sa-trung-tho", "Sa Trung Thổ", "Đất trong cát", "tho", "mocDem", 10],
+  ["thien-thuong-hoa", "Thiên Thượng Hỏa", "Lửa trên trời", "hoa", "danh", 1],
+  ["thach-luu-moc", "Thạch Lựu Mộc", "Gỗ cây thạch lựu", "moc", "goi", 1],
+  ["dai-hai-thuy", "Đại Hải Thủy", "Nước biển lớn", "thuy", "tay", 1],
+];
+const CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+
+export const NAP_AM = Object.fromEntries(BANG_NAP_AM.map(([id, ten, nghia, hanh, tacDung, so], i) => {
+  const con: [number, number] = [((2 * i) % 12) + 1, ((2 * i) % 12) + 2];
+  const can = (2 * i) % 10;
+  return [id, {
+    ten, nghia, hanh, tacDung, so, con, nam: [`${CAN[can]} ${tenChi(con[0])}`, `${CAN[can + 1]} ${tenChi(con[1])}`],
+    get mota() { return TAC_DUNG[this.tacDung].mota(this); },
+  } satisfies NapAm];
+})) as Record<NapAmId, NapAm>;
+export const DS_NAP_AM = BANG_NAP_AM.map(([id]) => id);
+export const GIA_NAP_AM = 10;
 
 // ---------- Gói ----------
 
@@ -243,7 +311,7 @@ export const QUA_LOC = 8;
 
 // ---------- Giá và bật tắt từng thẻ ----------
 
-export type LoaiThe = "chuc-nang" | "ngu-hanh" | "hoa" | "bua" | "goi";
+export type LoaiThe = "chuc-nang" | "ngu-hanh" | "hoa" | "nap-am" | "goi";
 /** Giá riêng của từng thẻ, khóa là "loại/mã". Thẻ không có ở đây thì theo giá chung của loại hoặc của hạng. */
 export const GIA_RIENG = new Map<string, number>();
 /** Thẻ đang tắt: chợ và gói không đưa ra nữa. */
@@ -256,7 +324,7 @@ export function giaMua(loai: LoaiThe, id: string): number {
     case "chuc-nang": return GIA_HANG[CHUC_NANG[id as ChucNangId].hang];
     case "ngu-hanh": return GIA_LE.nguHanh;
     case "hoa": return GIA_LE.hoa;
-    case "bua": return GIA_BUA;
+    case "nap-am": return GIA_NAP_AM;
     case "goi": return GOI[id as GoiId].gia;
   }
 }
