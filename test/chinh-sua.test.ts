@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { apDung, donBan, ghepSua, locSua, theGoc, theNay, type BanChinh } from "../lib/giap/chinh-sua.ts";
 import { chamDiem, type BoiCanh, type La } from "../lib/giap/cham-diem.ts";
-import { BUA, CHUC_NANG, COMBO, DS_HOA, GOI, HOA, LA_NGU_HANH, giaMua } from "../lib/giap/du-lieu.ts";
+import { CHUC_NANG, COMBO, DS_HOA, GOI, HOA, LA_NGU_HANH, NAP_AM, giaMua } from "../lib/giap/du-lieu.ts";
 import { lam, vanMoi, type Van } from "../lib/giap/van-choi.ts";
 
 const day = (ma: string, x: object = {}) => ({ ...theGoc(ma)!, ...x });
-const bc = (x: Partial<BoiCanh> = {}): BoiCanh => ({ tay: [], khach: [], cap: {}, boss: [], dem: false, lanThu: 1, comboDaDanh: [], ...x });
+const bc = (x: Partial<BoiCanh> = {}): BoiCanh => ({ tay: [], khach: [], napAm: [], cap: {}, boss: [], dem: false, lanThu: 1, lanCuoi: false, comboDaDanh: [], ...x });
 
 test("chưa sửa gì thì câu mô tả đúng như số gốc", () => {
   apDung({});
@@ -14,7 +14,7 @@ test("chưa sửa gì thì câu mô tả đúng như số gốc", () => {
   assert.equal(CHUC_NANG["rong-tien"].mota, "Bộ ăn điểm có Thìn hoặc Dậu thì nhân đôi Khí.");
   assert.equal(LA_NGU_HANH.kim.mota, "Nâng 1 cấp Tứ Hành Xung.");
   assert.equal(GOI["goi-khach"].mota, "Mở ra 2 lá chức năng, lấy 1.");
-  assert.equal(BUA["ong-heo"].mota, "Tiền lãi tối đa tăng từ 5 lên 10 Lộc.");
+  assert.equal(NAP_AM["thoa-xuyen-kim"].mota, "Tiền lãi tối đa mỗi màn tăng thêm 5 Lộc.");
 });
 
 test("sửa số thì điểm, câu mô tả và giá cùng đổi, bỏ bản sửa thì về số gốc", () => {
@@ -60,14 +60,14 @@ test("không cho tắt gần hết một loại", () => {
 });
 
 test("thẻ đã tắt không ra ở chợ và gói, ván giữ số liệu lúc mở", () => {
-  const tat: BanChinh = Object.fromEntries([...["sen", "dao", "mai", "lan"].map((x) => `hoa/${x}`), "chuc-nang/tien-tri", "bua/trong-dong", "goi/goi-hoa"].map((ma) => [ma, { tat: true }]));
+  const tat: BanChinh = Object.fromEntries([...["sen", "dao", "mai", "lan"].map((x) => `hoa/${x}`), "chuc-nang/tien-tri", "nap-am/son-dau-hoa", "goi/goi-hoa"].map((ma) => [ma, { tat: true }]));
   apDung(tat);
   const v0 = vanMoi(5);
   assert.deepEqual(v0.chinh, tat);
   for (let hat = 1; hat <= 150; hat++) {
-    let v: Van = { ...vanMoi(hat), loc: 999, pha: "tongKet", ketMan: { thuong: 3, danhDu: 0, lai: 0, tam: 0, cocCuu: false } };
+    let v: Van = { ...vanMoi(hat), loc: 999, pha: "tongKet", ketMan: { thuong: 3, danhDu: 0, lai: 0, tam: 0, napAm: 0, cocCuu: false } };
     v = lam(v, { t: "nhanThuong" }).van;
-    assert.notEqual(v.cho!.bua?.id, "trong-dong");
+    assert.notEqual(v.cho!.napAm?.id, "son-dau-hoa");
     for (let i = 0; i < 4; i++) {
       for (const m of v.cho!.mon) assert.ok(!tat[`${{ chucNang: "chuc-nang", nguHanh: "ngu-hanh", hoa: "hoa" }[m.loai]}/${m.id}`]);
       assert.ok(v.cho!.goi.every((g) => g.id !== "goi-hoa"));

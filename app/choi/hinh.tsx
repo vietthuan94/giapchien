@@ -1,6 +1,6 @@
 /** Icon vẽ tay bằng SVG: 12 hoa, 5 hành và Thái Cực, hình tạm cho 20 lá chức năng. Khung 64 × 64. */
-import type { ReactNode } from "react";
-import type { BuaId, ChucNangId, GoiId, HoaId, NguHanhId } from "../../lib/giap/du-lieu.ts";
+import { useId, type ReactNode } from "react";
+import { NAP_AM, type ChucNangId, type GoiId, type Hanh, type HoaId, type NapAmId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
 import { anh, tranhCua } from "./kho-tranh.ts";
 
 const M = "#1a120c"; // mực
@@ -375,23 +375,26 @@ const CHUC_NANG_VE: Record<ChucNangId, ReactNode> = {
 };
 export const HinhChucNang = ({ id, co }: { id: ChucNangId; co?: string }) => <Svg co={co}>{CHUC_NANG_VE[id]}</Svg>;
 
-const BUA_VE: Record<BuaId, ReactNode> = {
-  "trong-dong": (
-    <>
-      <circle cx="32" cy="32" r="27" fill="#9a6a2c" /><circle cx="32" cy="32" r="20" fill="#b98338" strokeWidth="1.500" />
-      {vong(12, <path d="M32 14l3 8h-6Z" fill={KEM} strokeWidth="1" />)}
-      {vong(8, <path d="M32 32l-3-7 3-6 3 6Z" fill={VANG} strokeWidth="1.200" />)}
-    </>
-  ),
-  "quat-mo": <><path d="M28 40C10 38 5 18 16 9c10-8 33-3 40 9 4 12-10 22-28 22Z" fill={KEM} /><path d="M28 40C24 28 25 16 33 8M28 40c4-11 13-19 25-22M28 40C18 32 14 22 16 10" strokeWidth="1.500" /><path d="M29 39l-8 20" strokeWidth="6" /><path d="M29 39l-8 20" stroke={CAM} strokeWidth="2.400" /></>,
-  "chieu-cap": <><path d="M6 16h52v32H6Z" fill={KEM} /><path d="M6 16h52v6H6ZM6 42h52v6H6Z" fill={DO} /><path d="M14 22v20M22 22v20M30 22v20M38 22v20M46 22v20" strokeWidth="1.300" /><path d="M32 25l6 7-6 7-6-7Z" fill={CAM} /></>,
-  "tay-nai": <><path d="M10 34c0-10 10-14 22-14s22 4 22 14c2 14-6 23-22 23S8 48 10 34Z" fill={NAU} /><path d="M24 21C10 18 10 6 20 7c7 1 10 7 12 13 2-6 5-12 12-13 10-1 10 11-4 14Z" fill={CAM} /><path d="M20 34c8 5 16 5 24 0" stroke={KEM} /></>,
-  "don-ganh": <><path d="M4 17c18-8 38-8 56 0" strokeWidth="6" /><path d="M4 17c18-8 38-8 56 0" strokeWidth="2.400" stroke={KEM} /><path d="M12 15 5 38h16ZM52 15l-7 23h16Z" strokeWidth="1.600" /><path d="M3 38h20c0 9-3 13-10 13S3 47 3 38ZM41 38h20c0 9-3 13-10 13s-10-4-10-13Z" fill={CAM} /><path d="M6 38c2-6 12-6 14 0M44 38c2-6 12-6 14 0" fill={XANH} /></>,
-  "ong-heo": <><path d="M8 36c0-12 10-18 23-18 4-5 8-6 11-5v7c5 3 8 7 9 11h6v11h-6c-2 4-5 6-8 8v7h-8v-5H23v5h-8v-8c-5-3-7-8-7-13Z" fill="#c9544a" /><path d="M23 24h11" strokeWidth="3.400" /><circle cx="43" cy="30" r="1.800" fill={M} /><path d="M8 34c-4 0-5-4-3-6" /></>,
-  "non-quai-thao": <><path d="M4 24c0-8 56-8 56 0 0 10-56 10-56 0Z" fill={KEM} /><path d="M22 23c0-5 20-5 20 0s-20 5-20 0Z" fill={CAM} /><path d="M12 30c4 14 10 20 20 21 10-1 16-7 20-21" stroke={DO} strokeWidth="3" /><path d="M13 32v17M51 32v17" strokeWidth="5.500" /><path d="M13 32v17M51 32v17" strokeWidth="2.400" stroke={VANG} /></>,
-  "loa-phuong": <><path d="M10 27h10L48 10v42L20 37H10Z" fill="#8b9698" /><path d="M48 10c8 6 8 36 0 42" fill={LAM} /><path d="M17 38l4 16h8l-5-15" fill={NAU} /><path d="M56 22l5-4M58 31h5M56 40l5 4" /></>,
+const MAU_NAP_AM: Record<Hanh, [vien: string, nen: string]> = {
+  kim: [VANG, "#fbeec4"], moc: [XANH, "#dfe6bf"], thuy: [LAM, "#d6e6e6"], hoa: ["#c2281f", "#f7d3b5"], tho: [NAU, "#ecd2ab"],
 };
-export const HinhBua = ({ id, co }: { id: BuaId; co?: string }) => <IconHoacTranh ma={`bua/${id}`} co={co}>{BUA_VE[id]}</IconHoacTranh>;
+/** Tranh nạp âm cắt tròn, viền theo màu hành do game vẽ. Chưa có tranh thì hiện hình của hành. */
+export function HinhNapAm({ id }: { id: NapAmId }) {
+  const cat = useId();
+  const { hanh } = NAP_AM[id];
+  const [vien, nen] = MAU_NAP_AM[hanh];
+  const duong = tranhCua(`nap-am/${id}`);
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <clipPath id={cat}><circle cx="32" cy="32" r="27" /></clipPath>
+      <circle cx="32" cy="32" r="31.500" fill={M} />
+      <circle cx="32" cy="32" r="30" fill={vien} />
+      <circle cx="32" cy="32" r="27" fill={nen} stroke={M} strokeWidth="1.500" />
+      {duong ? <image href={anh(duong)} x="5" y="5" width="54" height="54" clipPath={`url(#${cat})`} />
+        : <svg x="14" y="13" width="36" height="36" viewBox="0 0 64 64" fill="none" stroke={M} strokeWidth="2.400" strokeLinejoin="round" strokeLinecap="round">{HANH_VE[hanh]}</svg>}
+    </svg>
+  );
+}
 
 export const HinhLoc = ({ co }: { co?: string }) => <Svg co={co}>{HANH_VE.kim}</Svg>;
 
@@ -407,7 +410,7 @@ export function HinhGoi({ id, co }: { id: GoiId; co?: string }) {
       <path d="M8 95h57V30M8 95V30" stroke={VANG} strokeWidth="1.500" />
       <circle cx="36.500" cy="53" r="21" fill={KEM} />
       <svg x="20.500" y="37" width="32" height="32" viewBox="0 0 64 64" strokeWidth="2.400" strokeLinecap="round">
-        {id === "goi-hoa" ? HOA_VE.dao : id === "goi-hanh" ? HANH_VE["thai-cuc"] : id === "goi-khach" ? CHUC_NANG_VE["hoa-than"] : BUA_VE["chieu-cap"]}
+        {id === "goi-hoa" ? HOA_VE.dao : id === "goi-hanh" ? HANH_VE["thai-cuc"] : id === "goi-khach" ? CHUC_NANG_VE["hoa-than"] : CHUC_NANG_VE["rong-tien"]}
       </svg>
       <path d="M28 82h17M31 87h11" stroke={VANG} />
     </svg>

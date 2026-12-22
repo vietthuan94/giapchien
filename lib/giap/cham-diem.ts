@@ -1,6 +1,6 @@
 import {
-  COMBO, HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, SO_CHUC_NANG as S, SO_HOA, THU_TU_COMBO, nhiHopVoi,
-  type ChucNangId, type Combo, type ComboGiap, type ComboHanh, type Hanh, type HoaId,
+  COMBO, HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, NAP_AM, SO_CHUC_NANG as S, SO_HOA, THU_TU_COMBO, nhiHopVoi,
+  type ChucNangId, type Combo, type ComboGiap, type ComboHanh, type Hanh, type HoaId, type NapAmId,
 } from "./du-lieu.ts";
 
 export type La = {
@@ -21,17 +21,20 @@ export type KhachNgoi = { ma: number; id: ChucNangId; tich: number; gia: number 
 export type BoiCanh = {
   tay: La[]; // các lá còn giữ trên tay
   khach: KhachNgoi[];
+  napAm: NapAmId[];
   cap: Partial<Record<Combo, number>>;
   boss: number[]; // rỗng nếu không phải màn Đêm
   dem: boolean;
   lanThu: number; // lần đánh thứ mấy trong màn, bắt đầu từ 0
+  lanCuoi: boolean; // đây là lần đánh cuối của màn
   comboDaDanh: Combo[];
   hanhCam?: Hanh;
 };
 
 export type Buoc = {
-  loai: "combo" | "la" | "tay" | "khach" | "boss";
+  loai: "combo" | "la" | "tay" | "napAm" | "khach" | "boss";
   ma?: number; // id lá hoặc mã khách
+  nap?: NapAmId;
   chu: string;
   luc: number;
   khi: number;
@@ -139,12 +142,12 @@ function tinh(uv: UngVien, hanh: ComboHanh | undefined, danh: La[], bc: BoiCanh,
     khi += Math.max(1, Math.max(...Object.values(dem)) + tuDo);
   }
   if (co(10) && bc.lanThu === 0) khi = 1;
-  const them = (loai: Buoc["loai"], ma: number | undefined, dl: number, dk: number, chu?: string) => {
+  const them = (loai: Buoc["loai"], ma: number | undefined, dl: number, dk: number, nap?: NapAmId) => {
     luc += dl;
     khi += dk;
-    if (ghi && (dl || dk || chu)) {
+    if (ghi && (dl || dk)) {
       const c = [dl ? `+${dl} Lực` : "", dk ? `+${dk} Khí` : ""].filter(Boolean).join(", ");
-      buoc.push({ loai, ma, chu: chu ?? c, luc, khi });
+      buoc.push({ loai, ma, nap, chu: c, luc, khi });
     }
   };
   if (ghi) buoc.push({ loai: "combo", chu: "", luc, khi });
@@ -166,7 +169,23 @@ function tinh(uv: UngVien, hanh: ComboHanh | undefined, danh: La[], bc: BoiCanh,
   // 3. Lá còn giữ trên tay
   if (!hoaTat) for (const l of bc.tay) if (l.hoa === "sung") them("tay", l.id, 0, SO_HOA.sungKhi);
 
-  // 4. Lá chức năng, từ đầu chiếu đến cuối chiếu
+  // 4. Nạp âm. Tính trước lá chức năng để Khí thêm vào được nhân cùng.
+  for (const id of bc.napAm) {
+    const { tacDung, hanh: h, con, so } = NAP_AM[id];
+    let dl = 0;
+    let dk = 0;
+    switch (tacDung) {
+      case "lucHanh": dl = so * an.filter((l) => l.hanh === h).length; break;
+      case "khiHanh": dk = so * an.filter((l) => l.hanh === h).length; break;
+      case "khiCon": dk = so * an.filter((l) => con.includes(l.so)).length; break;
+      case "lucDanh": dl = so; break;
+      case "khiDem": if (bc.dem) dk = so; break;
+      case "khiCuoi": if (bc.lanCuoi) dk = so; break;
+    }
+    them("napAm", undefined, dl, dk, id);
+  }
+
+  // 5. Lá chức năng, từ đầu chiếu đến cuối chiếu
   const doi = bc.khach.some((k) => k.id === "son-tinh") && bc.khach.some((k) => k.id === "thuy-tinh") ? 2 : 1;
   const demAn = (h: Hanh) => an.filter((l) => l.hanh === h).length;
   const coCon = (...so: number[]) => an.some((l) => so.includes(l.so));

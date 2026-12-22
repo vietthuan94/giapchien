@@ -104,8 +104,15 @@
 .o-so b { display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 28px; line-height: 1.15; color: #fff2d8; }
 .o-loc b { color: #ffcf5c; }
 .o-loc svg { width: 24px; }
-.ds-bua { display: flex; flex-wrap: wrap; gap: 6px; }
-.ds-bua svg { display: block; width: 32px; }
+/* Một ván mua được nhiều nhất 8 nạp âm, luôn nằm gọn một hàng. */
+.ds-nap-am { display: flex; gap: 5px; padding: 0; border: 0; background: none; }
+.ds-nap-am > span { position: relative; flex: 0 1 32px; min-width: 0; }
+.ds-nap-am > .nay { z-index: 21; animation: nay 0.26s; }
+.ds-nap-am svg { display: block; width: 100%; }
+.ds-nap-am .noi { left: 0; translate: 0; }
+.bang-nap-am { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.bang-nap-am li { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; }
+.bang-nap-am svg { display: block; width: 100%; }
 .ben nav { margin-top: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
 .pha-choi .ben .chong { display: none; }
 .ben nav .chong { grid-column: 1 / -1; justify-self: center; min-height: 0; margin-bottom: 8px; border: 0; }
@@ -285,8 +292,8 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
 .hang .nut { margin-top: auto; }
 .hang.da-ban { opacity: 0.45; }
 .hinh-goi { width: var(--w); display: block; }
-.hinh-bua { width: var(--w); align-self: center; }
-.hinh-bua svg { display: block; width: 100%; }
+.hinh-nap-am { width: var(--w); align-self: center; }
+.hinh-nap-am svg { display: block; width: 100%; }
 .dong { display: block; }
 .mo-goi { justify-items: center; }
 .mo-goi h2 { margin: 0; }
@@ -352,7 +359,7 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
 @media (max-width: 899px) {
   .ban-lon {
     grid-template:
-      "man diem loc" auto "nav nav nav" auto "chieu chieu chieu" auto "bua bua bua" auto "boss boss boss" auto "tinh tinh tinh" auto "san san san" minmax(0, 1fr)
+      "man diem loc" auto "nav nav nav" auto "chieu chieu chieu" auto "napam napam napam" auto "boss boss boss" auto "tinh tinh tinh" auto "san san san" minmax(0, 1fr)
       / auto minmax(0, 1fr) auto;
   }
   .ben { display: contents; }
@@ -374,8 +381,8 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
   .o-so b { font-size: 22px; }
   .ben nav { grid-area: nav; display: flex; justify-content: space-between; gap: 0; margin: 0; padding: 0 4px; background: var(--go-dam); }
   .ben nav button { min-height: 36px; padding: 0 8px; border: 0; font-size: 14px; }
-  .ds-bua { grid-area: bua; padding: 4px 10px; background: var(--go-dam); }
-  .ds-bua svg { width: 24px; }
+  .ds-nap-am { grid-area: napam; padding: 4px 10px; background: var(--go-dam); }
+  .ds-nap-am > span { flex-basis: 24px; }
   .o-boss { grid-area: boss; gap: 0; }
   .ben .o-boss div, .ben .o-boss.hai div { color: var(--muc); grid-template-columns: 40px 1fr; padding: 4px 12px; border-radius: 0; border-bottom: 1.5px solid var(--be); }
   .o-boss img { max-height: 38px; }
@@ -486,7 +493,7 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
   .nhac { height: 3.6em; font-size: 14px; line-height: 1.2; }
   .o-so p { padding-block: 2px 4px; font-size: 14px; }
   .o-so b { font-size: 22px; }
-  .ds-bua svg { width: 24px; }
+  .ds-nap-am > span { flex-basis: 24px; }
   .ban-moi { position: fixed; z-index: 11; right: 14px; bottom: 12px; width: 150px; line-height: 1.2; }
   .ban-moi + nav { margin-top: auto; }
   .ben nav { gap: 5px; grid-template-columns: repeat(4, auto); }

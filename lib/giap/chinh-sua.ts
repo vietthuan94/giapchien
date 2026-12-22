@@ -3,8 +3,8 @@
  * Chỉ lưu phần khác với số gốc trong du-lieu.ts, rồi chép đè lên các bảng của du-lieu.ts lúc chạy.
  */
 import {
-  BUA, CHUC_NANG, COMBO, DA_TAT, DS_BUA, DS_CHUC_NANG, DS_HOA, DS_NGU_HANH, GIA_RIENG, GOI, HOA, LA_NGU_HANH, SO_BUA, SO_CHUC_NANG, SO_HOA,
-  TEN_HANG, THU_TU_COMBO, giaMua, khiTheoLa, type ChucNangId, type Combo, type GoiId, type Hang, type LoaiThe,
+  CHUC_NANG, COMBO, DA_TAT, DS_CHUC_NANG, DS_HOA, DS_NAP_AM, DS_NGU_HANH, GIA_RIENG, GOI, HOA, LA_NGU_HANH, NAP_AM, SO_CHUC_NANG, SO_HOA,
+  TAC_DUNG, TEN_HANG, THU_TU_COMBO, giaMua, khiTheoLa, type ChucNangId, type Combo, type GoiId, type Hang, type LoaiThe, type NapAmId,
 } from "./du-lieu.ts";
 
 export type SuaThe = { ten?: string; gia?: number; hang?: Hang; tat?: boolean; so?: Record<string, number> };
@@ -18,7 +18,6 @@ const kho = (k: object) => k as Record<string, number>;
 const o = (k: object, khoa: string, nhan: string, max: number, min = 1) => ({ kho: kho(k), khoa, nhan, min, max });
 const S = (khoa: string, nhan: string, max: number, min?: number) => o(SO_CHUC_NANG, khoa, nhan, max, min);
 const H = (khoa: string, nhan: string, max: number, min?: number) => o(SO_HOA, khoa, nhan, max, min);
-const B = (khoa: string, nhan: string, max: number, min?: number) => o(SO_BUA, khoa, nhan, max, min);
 
 /** Con số sửa được của từng thẻ. Thẻ không có ở đây thì tác dụng không có con số nào để chỉnh. */
 const O_SO: Record<string, TheSua["o"]> = {
@@ -46,14 +45,6 @@ const O_SO: Record<string, TheSua["o"]> = {
   "hoa/phuong": [H("phuongLuc", "Lực", 500), H("phuongLan", "Số lần trước khi rụng", 20)],
   "hoa/sung": [H("sungKhi", "Khí", 50)],
   "hoa/sim": [H("simRut", "Số lá rút thêm", 9)],
-  "bua/trong-dong": [B("trongDanh", "Số lần đánh thêm", 9)],
-  "bua/quat-mo": [B("quatDoi", "Số lần đổi thêm", 9)],
-  "bua/chieu-cap": [B("chieuCho", "Số chỗ thêm trên chiếu", 3)],
-  "bua/tay-nai": [B("tuiCho", "Số chỗ thêm trong túi", 3)],
-  "bua/don-ganh": [B("ganhGiam", "Phần trăm giảm giá", 90)],
-  "bua/ong-heo": [B("heoLai", "Lãi tối đa (Lộc)", 50)],
-  "bua/non-quai-thao": [B("nonTay", "Số lá cầm thêm", 3)],
-  "bua/loa-phuong": [B("loaGiam", "Lộc được bớt", 9)],
 };
 
 const MOI_THE = new Map<string, TheSua>();
@@ -64,7 +55,10 @@ const theoBang = (ma: string) => O_SO[ma] ?? [];
 them("chuc-nang", DS_CHUC_NANG, CHUC_NANG, theoBang);
 them("ngu-hanh", DS_NGU_HANH, LA_NGU_HANH, theoBang);
 them("hoa", DS_HOA, HOA, theoBang);
-them("bua", DS_BUA, BUA, theoBang);
+them("nap-am", DS_NAP_AM, NAP_AM, (_, id) => {
+  const n = NAP_AM[id as NapAmId];
+  return [o(n, "so", TAC_DUNG[n.tacDung].nhan, TAC_DUNG[n.tacDung].max)];
+});
 them("goi", Object.keys(GOI), GOI, (_, id) => [o(GOI[id as GoiId], "xem", "Số lá mở ra", 5)]);
 them("combo", THU_TU_COMBO, COMBO, (_, id) => {
   const c = COMBO[id as keyof typeof COMBO];
