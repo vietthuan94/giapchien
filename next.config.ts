@@ -22,7 +22,7 @@ function banAnh() {
 const ANH = "/:thuMuc(the|khung|con|tranh|tranh-nhe)/:duong*";
 
 const cauHinh: NextConfig = {
-  env: { BAN_ANH: banAnh() },
+  env: { BAN_ANH: banAnh(), BAN_GAME: process.env.VERCEL_GIT_COMMIT_SHA ?? "may-nha" },
   // Mặc định ảnh trong public bị hỏi lại máy chủ mỗi lần hiện ra. Ảnh có ?v= thì giữ hẳn trong máy người chơi.
   headers: async () => [
     { source: ANH, missing: [{ type: "query", key: "v" }], headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },

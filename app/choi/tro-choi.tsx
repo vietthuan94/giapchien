@@ -6,7 +6,7 @@ import {
   QUA, TEN_HANG, TEN_HANH, TEN_MAN, THU_TU_COMBO, VAN, nhiHopVoi, giaMua, tenChi, tenCon, type NguHanhId,
 } from "../../lib/giap/du-lieu.ts";
 import { apDung, type BanChinh } from "../../lib/giap/chinh-sua.ts";
-import { tenBo, type Buoc, type KetQua, type La } from "../../lib/giap/cham-diem.ts";
+import { cacBo, tenBo, type Buoc, type KetQua, type La } from "../../lib/giap/cham-diem.ts";
 import {
   baLaSapRut, bossChang, choChieu, choTui, giaBanLai, giaDoiHang, giaThat, laDem, laTheoId, lam, mocDiem, mocHienTai, vanMoi, viSaoKhong, xemTruoc,
   type HanhDong, type Mon, type Van,
@@ -14,6 +14,7 @@ import {
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not } from "./am-thanh.ts";
 import { HinhBua, HinhGoi, HinhLoc } from "./hinh.tsx";
 import { type GoiY, LaBai, Noi, TheChucNang, TheHoa, TheNguHanh, ToMau, anh, anhCan, anhCon, anhSau, anhThe, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
+import { useBanMoi } from "./ban-moi.ts";
 import { useTaiAnh } from "./tai-anh.ts";
 
 const KHOA = "giap-van-1";
@@ -171,7 +172,7 @@ export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; 
       <Chieu van={van} dien={dien} chon={chon} soi={soi} setSoi={setSoi} gui={gui} />
       <div className="san">
         {van.pha === "chonMan" && <ChonMan van={van} gui={gui} />}
-        {van.pha === "choi" && <BanChoi van={van} dien={dien} tinh={tinh} chon={chon} setChon={setChon} gui={gui} nhan={nhan} xep={cai.xep} xepLai={xepLai} />}
+        {van.pha === "choi" && <BanChoi van={van} dien={dien} tinh={tinh} chon={chon} setChon={setChon} gui={gui} nhan={nhan} xep={cai.xep} xepLai={xepLai} moBo={() => setMo("bo")} />}
         {van.pha === "tongKet" && <TongKet van={van} gui={gui} />}
         {van.pha === "cho" && <Cho van={van} gui={gui} />}
         {van.pha === "goi" && <MoGoi van={van} gui={gui} />}
@@ -196,7 +197,7 @@ export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; 
 
 type Tinh = { laChon: La[]; coUp: boolean; kq?: KetQua; buoc?: Buoc; xong: boolean; nhac: ReactNode };
 
-/** Bộ đang chọn hoặc đang chấm điểm. Bàn chơi và bảng bên phải cùng đọc từ đây. */
+/** Bộ đang chọn hoặc đang chấm điểm. Bàn chơi và bảng bên trái cùng đọc từ đây. */
 function tinhHinh(van: Van, dien: Dien | undefined, chon: number[]): Tinh {
   if (van.pha !== "choi") return { laChon: [], coUp: false, xong: false, nhac: "" };
   const laChon = dien ? [] : van.tay.filter((id) => chon.includes(id)).map((id) => laTheoId(van, id));
@@ -268,10 +269,11 @@ function ManMo({ van, batDau, tiep }: { van?: Van; batDau: () => void; tiep: () 
   );
 }
 
-// ---------- Bảng bên phải: chặng, điểm, Lực và Khí ----------
+// ---------- Bảng bên trái: chặng, điểm, Lực và Khí ----------
 
 function BangBen({ van, dien, tinh, moBang, tieng, doiTieng }: { van: Van; dien?: Dien; tinh: Tinh; moBang: (l: Mo) => void; tieng: boolean; doiTieng: () => void }) {
   const { kq, buoc, xong, coUp } = tinh;
+  const banMoi = useBanMoi();
   const moc = mocHienTai(van);
   const trongMan = van.pha === "choi" || van.pha === "tongKet";
   const diem = trongMan ? van.diem + (xong ? dien!.kq.diem : 0) : 0;
@@ -283,7 +285,10 @@ function BangBen({ van, dien, tinh, moBang, tieng, doiTieng }: { van: Van; dien?
     <aside className="ben">
       <div className={`o-man m${van.man}`}>
         <b>Chặng {van.chang + 1}<small>/{VAN.soChang}</small></b>
-        <span>Màn {TEN_MAN[van.man]}</span>
+        <span className="ba-man">
+          Màn {TEN_MAN[van.man]}
+          <span className="cham-man" role="img" aria-label={`Màn ${van.man + 1} trong ${TEN_MAN.length}`}>{TEN_MAN.map((t, i) => <i key={t} className={i < van.man ? "qua" : i === van.man ? "nay" : ""} />)}</span>
+        </span>
       </div>
       <div className="o-diem">
         <p><b>{so(diem)}</b> <span>/ {so(moc)} điểm</span></p>
@@ -300,7 +305,10 @@ function BangBen({ van, dien, tinh, moBang, tieng, doiTieng }: { van: Van; dien?
         </div>
       )}
       <div className="o-tinh" aria-live="polite">
-        <h2>{coUp ? "Lá úp" : kq ? tenBo(kq) : van.pha === "choi" ? "Chọn bài" : "Lực × Khí"}</h2>
+        <h2 className={kq && !coUp && cacBo(kq).length > 1 ? "hai" : undefined}>
+          {coUp ? "Lá úp" : kq ? tenBo(kq) : van.pha === "choi" ? "Chọn bài" : "Lực × Khí"}
+          {kq && !coUp && <small>{cacBo(kq).map((c) => `cấp ${(van.cap[c] ?? 0) + 1}`).join(" + ")}</small>}
+        </h2>
         <div className="phep">
           <span className={`o-luc ${dai(luc)}`} key={`l${buoc?.luc}`}><b>{so(luc)}</b>Lực</span>
           <span className="nhan">×</span>
@@ -315,14 +323,26 @@ function BangBen({ van, dien, tinh, moBang, tieng, doiTieng }: { van: Van; dien?
         <p className="o-loc"><b><HinhLoc />{van.loc}</b><span>Lộc</span></p>
       </div>
       {van.bua.length > 0 && <div className="ds-bua">{van.bua.map((b) => <span key={b} title={`${BUA[b].ten}: ${BUA[b].mota}`}><HinhBua id={b} /></span>)}</div>}
+      {banMoi && <button className="ban-moi" onClick={() => location.reload()}>Game có bản mới, bấm để tải lại</button>}
       <nav>
+        <ChongBai van={van} mo={() => moBang("bo")} />
         <button onClick={() => moBang("combo")}>Combo</button>
-        <button onClick={() => moBang("bo")}>Bộ bài</button>
         <button onClick={() => moBang("luat")}>Cách chơi</button>
         <button onClick={doiTieng} aria-pressed={tieng}>{tieng ? "Tắt tiếng" : "Bật tiếng"}</button>
         <button onClick={() => moBang("boVan")}>Ván mới</button>
       </nav>
     </aside>
+  );
+}
+
+/** Chồng bài úp. Bấm vào để xem cả bộ, lá nào đã ra khỏi chồng thì mờ đi. */
+function ChongBai({ van, mo }: { van: Van; mo: () => void }) {
+  const con = van.pha === "choi" ? van.rut.length : van.bo.length;
+  return (
+    <button type="button" className="chong" onClick={mo} aria-label={`Xem bộ bài, còn ${con} trên ${van.bo.length} lá`} title="Xem bộ bài">
+      <img src={anh("khung/mat-sau.webp")} alt="" draggable={false} />
+      <span>{con}/{van.bo.length}</span>
+    </button>
   );
 }
 
@@ -366,8 +386,8 @@ function ChonMan({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
 
 // ---------- Bàn chơi ----------
 
-function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai }: {
-  van: Van; dien?: Dien; tinh: Tinh; chon: number[]; setChon: (c: number[]) => void; gui: (h: HanhDong) => void; nhan: (s: string) => void; xep: Xep; xepLai: (x: Xep) => void;
+function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai, moBo }: {
+  van: Van; dien?: Dien; tinh: Tinh; chon: number[]; setChon: (c: number[]) => void; gui: (h: HanhDong) => void; nhan: (s: string) => void; xep: Xep; xepLai: (x: Xep) => void; moBo: () => void;
 }) {
   const { laChon, coUp, buoc, xong } = tinh;
   const sap = baLaSapRut(van);
@@ -400,7 +420,7 @@ function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai }: {
         </div>
         <div className="rut">
           {sap.length > 0 && <div className="sap"><span>Sắp rút</span>{sap.map((l) => <LaBai key={l.id} la={{ ...l, up: false }} />)}</div>}
-          <div className="chong"><img src={anh("khung/mat-sau.webp")} alt="" /><span>{van.rut.length} lá</span></div>
+          <ChongBai van={van} mo={moBo} />
         </div>
       </div>
       <div className="tay-bai" style={{ "--n": van.tay.length } as CSSProperties}>
