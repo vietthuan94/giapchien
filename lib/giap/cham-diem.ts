@@ -239,7 +239,10 @@ export function chamDiem(danh: La[], bc: BoiCanh): KetQua {
   return kq;
 }
 
-export function tenBo(k: Pick<KetQua, "giap" | "hanh">): string {
-  if (!k.hanh) return COMBO[k.giap].ten;
-  return k.giap === "docHanh" ? COMBO[k.hanh].ten : `${COMBO[k.giap].ten} + ${COMBO[k.hanh].ten}`;
+/** Các combo hiện ra với người chơi. Độc Hành chỉ kể đến khi không có combo ngũ hành. */
+export function cacBo(k: Pick<KetQua, "giap" | "hanh">): Combo[] {
+  if (!k.hanh) return [k.giap];
+  return k.giap === "docHanh" ? [k.hanh] : [k.giap, k.hanh];
 }
+
+export const tenBo = (k: Pick<KetQua, "giap" | "hanh">) => cacBo(k).map((c) => COMBO[c].ten).join(" + ");
