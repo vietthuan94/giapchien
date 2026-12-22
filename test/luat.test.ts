@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chamDiem, type BoiCanh, type La } from "../lib/giap/cham-diem.ts";
 import { giaThat, laTheoId, lam, mocDiem, vanMoi, viSaoKhong, type Van } from "../lib/giap/van-choi.ts";
-import { NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, type ChucNangId, type Hanh, type HoaId } from "../lib/giap/du-lieu.ts";
+import { LA_NGU_HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, type ChucNangId, type Hanh, type HoaId } from "../lib/giap/du-lieu.ts";
 import { choiHet } from "./may-choi.ts";
 
 let ke = 1;
@@ -49,6 +49,29 @@ test("bộ cùng con vật: đánh được, càng nhiều lá càng cao, luôn 
   assert.deepEqual([thua.giap, thua.diem], ["capDoi", 19]);
   const than = cham([la(7, "kim"), la(7, "moc"), la(1, "tho")], { khach: [khach("hoa-than")], lanThu: 0 });
   assert.equal(than.giap, "boBa");
+});
+
+test("song nhị hợp: hai cặp cùng ăn điểm và thêm Khí", () => {
+  const d = (b: [number, Hanh][], them = {}) => cham(b.map(([s, h]) => la(s, h)), them);
+  // Đúng 4 lá người chơi báo lỗi: Thìn Thủy, Ngọ Hỏa, Mùi Hỏa, Dậu Mộc.
+  const hai: [number, Hanh][] = [[5, "thuy"], [7, "hoa"], [8, "hoa"], [10, "moc"]];
+  assert.deepEqual(d(hai), { luc: 45, khi: 3, diem: 135, giap: "songNhi", hanh: undefined });
+  assert.equal(chamDiem(hai.map(([s, h]) => la(s, h)), bc()).anDiem.length, 4);
+  // Hai cặp giống hệt nhau cũng được, nhưng 7, 7, 8 và 7, 7, 7, 8 thì chỉ có một cặp.
+  assert.equal(d([[7, "kim"], [8, "kim"], [7, "moc"], [8, "moc"]]).giap, "songNhi");
+  assert.equal(d([[7, "kim"], [7, "moc"], [8, "tho"]]).giap, "nhiHop");
+  assert.notEqual(d([[7, "kim"], [7, "moc"], [7, "tho"], [8, "tho"]]).giap, "songNhi");
+  // Lá thứ năm là lá thừa.
+  const nam = chamDiem([...hai.map(([s, h]) => la(s, h)), la(1, "hoa")], bc());
+  assert.deepEqual([nam.giap, nam.anDiem.length], ["songNhi", 4]);
+  // Đi chung với combo ngũ hành thì cộng Khí của cả hai.
+  const cungThuy = d([[5, "thuy"], [7, "thuy"], [8, "thuy"], [10, "thuy"], [1, "thuy"]]);
+  assert.deepEqual([cungThuy.giap, cungThuy.hanh, cungThuy.khi], ["songNhi", "bo_thuy", 6]);
+  // Hóa Thân thay được một lá còn thiếu.
+  assert.equal(d([[5, "thuy"], [10, "hoa"], [8, "hoa"], [8, "moc"]], { khach: [khach("hoa-than")], lanThu: 0 }).giap, "songNhi");
+  // Cùng cấp thì luôn hơn một cặp Nhị Hợp lẻ; nâng bằng lá Thủy.
+  for (const cap of [0, 1, 5]) assert.equal(d(hai, { cap: { nhiHop: cap, songNhi: cap } }).giap, "songNhi");
+  assert.ok(LA_NGU_HANH.thuy.nang.includes("songNhi"));
 });
 
 test("bộ được tính là cách cao điểm nhất, và cho biết bộ bị bỏ qua", () => {

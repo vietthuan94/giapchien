@@ -110,6 +110,9 @@ function ungVienGiap(la: La[], choThan: boolean): UngVien[] {
     if (than.some(dung)) ra.push({ giap, la: bo });
   };
   for (const b of tapCon(la, 2)) them("nhiHop", b, (t) => khop(b, NHOM_NHI_HOP, t));
+  const songNhi = (b: La[], t: number) =>
+    b.slice(1).some((l) => khop([b[0], l], NHOM_NHI_HOP, t) && khop(b.slice(1).filter((x) => x !== l), NHOM_NHI_HOP, t));
+  for (const b of tapCon(la, 4)) them("songNhi", b, (t) => songNhi(b, t));
   for (const b of tapCon(la, 3)) them("tamHop", b, (t) => khop(b, NHOM_TAM_HOP, t));
   for (const b of tapCon(la, 4)) them("tuXung", b, (t) => khop(b, NHOM_TU_XUNG, t));
   for (const k of [2, 3, 4, 5] as const) for (const b of tapCon(la, k)) them(TEN_CUNG_CON[k], b, (t) => cungCon(b, t));
@@ -131,7 +134,7 @@ function tinh(uv: UngVien, hanh: ComboHanh | undefined, danh: La[], bc: BoiCanh,
 
   // 1. Combo
   let luc = 0;
-  let khi = 0;
+  let khi = COMBO[uv.giap].khi;
   for (const c of [uv.giap, hanh]) {
     // Độc Hành chỉ tính khi không có combo ngũ hành đi kèm.
     if (!c || (c === "docHanh" && hanh)) continue;

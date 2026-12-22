@@ -4,7 +4,7 @@
  */
 import {
   BUA, CHUC_NANG, COMBO, DA_TAT, DS_BUA, DS_CHUC_NANG, DS_HOA, DS_NGU_HANH, GIA_RIENG, GOI, HOA, LA_NGU_HANH, SO_BUA, SO_CHUC_NANG, SO_HOA,
-  TEN_HANG, THU_TU_COMBO, giaMua, type ChucNangId, type GoiId, type Hang, type LoaiThe,
+  TEN_HANG, THU_TU_COMBO, giaMua, khiTheoLa, type ChucNangId, type Combo, type GoiId, type Hang, type LoaiThe,
 } from "./du-lieu.ts";
 
 export type SuaThe = { ten?: string; gia?: number; hang?: Hang; tat?: boolean; so?: Record<string, number> };
@@ -68,8 +68,8 @@ them("bua", DS_BUA, BUA, theoBang);
 them("goi", Object.keys(GOI), GOI, (_, id) => [o(GOI[id as GoiId], "xem", "Số lá mở ra", 5)]);
 them("combo", THU_TU_COMBO, COMBO, (_, id) => {
   const c = COMBO[id as keyof typeof COMBO];
-  // Combo con giáp lấy Khí từ số lá cùng hành nên không có Khí gốc để sửa.
-  return [o(c, "luc", "Lực ở cấp 1", 2000), ...(c.khi ? [o(c, "khi", "Khí ở cấp 1", 100)] : []), o(c, "capLuc", "Lực thêm mỗi cấp", 500, 0), o(c, "capKhi", "Khí thêm mỗi cấp", 50, 0)];
+  // Hầu hết combo con giáp chỉ lấy Khí từ số lá cùng hành nên không có Khí để sửa.
+  return [o(c, "luc", "Lực ở cấp 1", 2000), ...(c.khi ? [o(c, "khi", khiTheoLa(id as Combo) ? "Khí cộng thêm" : "Khí ở cấp 1", 100)] : []), o(c, "capLuc", "Lực thêm mỗi cấp", 500, 0), o(c, "capKhi", "Khí thêm mỗi cấp", 50, 0)];
 });
 
 const hangCua = (t: TheSua) => (t.loai === "chuc-nang" ? CHUC_NANG[t.id as ChucNangId].hang : undefined);
