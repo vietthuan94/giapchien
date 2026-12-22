@@ -13,10 +13,13 @@ export type KhoTranh = Record<string, string>;
 let kho: KhoTranh = {};
 export const datTranh = (k: KhoTranh) => void (kho = k);
 
+/** Ký hiệu cho biết lá này ghép được bộ gì với lá đang chọn. */
+export type GoiY = "nhi" | "tam" | "xung" | "cung";
+
 export const tenLa = (l: La) => `${tenChi(l.so)} ${TEN_HANH[l.hanh]}`;
 
 export function LaBai({ la, chon, goiY, bay, onClick, chu, tat }: {
-  la: La; chon?: boolean; goiY?: ("nhi" | "tam" | "xung")[]; bay?: string; chu?: string; tat?: boolean; onClick?: () => void;
+  la: La; chon?: boolean; goiY?: GoiY[]; bay?: string; chu?: string; tat?: boolean; onClick?: () => void;
 }) {
   const mota = la.up ? "Lá úp" : `${tenLa(la)}, con ${tenCon(la.so)}, số ${soCua(la)}${la.hoa ? `, ${HOA[la.hoa].ten}` : ""}`;
   const trong = la.up ? (

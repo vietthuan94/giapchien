@@ -33,6 +33,24 @@ test("điểm các bộ trong bản ý tưởng", () => {
   assert.equal(ts.diem, 1150);
 });
 
+test("bộ cùng con vật: đánh được, càng nhiều lá càng cao, luôn thua bộ hợp xung có chính con đó", () => {
+  const hanh: Hanh[] = ["kim", "moc", "thuy", "hoa", "tho"];
+  const cung = (so: number, n: number) => cham(hanh.slice(0, n).map((h) => la(so, h)));
+  assert.deepEqual([2, 3, 4, 5].map((n) => cung(7, n).giap), ["capDoi", "boBa", "tuQuy", "nguQuy"]);
+  assert.equal(cung(7, 2).diem, 19);
+  assert.equal(cung(7, 4).diem, 58);
+  assert.deepEqual([cung(7, 5).hanh, cung(7, 5).diem], ["tuongSinh", 1000]);
+  for (let so = 1; so <= 12; so++) {
+    const hop = [NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG].map((ds) => ds.find((n) => n.includes(so))!.map((s, i) => la(s, hanh[i])));
+    hop.forEach((bo, i) => assert.ok(cung(so, i + 2).diem < cham(bo).diem, `con ${so}, ${i + 2} lá`));
+    assert.ok(cung(so, 2).diem < cung(so, 3).diem && cung(so, 3).diem < cung(so, 4).diem);
+  }
+  const thua = cham([la(7, "kim"), la(7, "moc"), la(12, "tho")]);
+  assert.deepEqual([thua.giap, thua.diem], ["capDoi", 19]);
+  const than = cham([la(7, "kim"), la(7, "moc"), la(1, "tho")], { khach: [khach("hoa-than")], lanThu: 0 });
+  assert.equal(than.giap, "boBa");
+});
+
 test("độc hành lấy lá lớn nhất, lá thừa không ăn điểm", () => {
   const k = cham([la(1, "kim"), la(12, "moc")]);
   assert.deepEqual([k.giap, k.luc, k.khi], ["docHanh", 17, 1]);

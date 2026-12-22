@@ -65,6 +65,10 @@ function khopNhom(la: La[], nhom: number[], than: number): boolean {
 }
 const khop = (la: La[], ds: number[][], than: number) => ds.some((n) => khopNhom(la, n, than));
 
+/** Mọi lá cùng một con vật, không kể lá đang hóa thân. */
+const cungCon = (la: La[], than: number) => new Set(la.filter((l) => l.id !== than).map((l) => l.so)).size === 1;
+const TEN_CUNG_CON = { 2: "capDoi", 3: "boBa", 4: "tuQuy", 5: "nguQuy" } as const;
+
 function tapCon<T>(a: T[], k: number): T[][] {
   const ra: T[][] = [];
   const di = (i: number, dang: T[]) => {
@@ -106,6 +110,7 @@ function ungVienGiap(la: La[], choThan: boolean): UngVien[] {
   for (const b of tapCon(la, 2)) them("nhiHop", b, (t) => khop(b, NHOM_NHI_HOP, t));
   for (const b of tapCon(la, 3)) them("tamHop", b, (t) => khop(b, NHOM_TAM_HOP, t));
   for (const b of tapCon(la, 4)) them("tuXung", b, (t) => khop(b, NHOM_TU_XUNG, t));
+  for (const k of [2, 3, 4, 5] as const) for (const b of tapCon(la, k)) them(TEN_CUNG_CON[k], b, (t) => cungCon(b, t));
   if (la.length === 5) {
     them("nhiTam", la, (t) =>
       tapCon(la, 2).some((c) => khop(c, NHOM_NHI_HOP, t) && khop(la.filter((l) => !c.includes(l)), NHOM_TAM_HOP, t)),
