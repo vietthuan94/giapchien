@@ -126,6 +126,32 @@ test("gắn hoa, xoay hành rồi trả lại hành cũ khi hết màn", () => {
   assert.equal(laTheoId(v, id).hanh, cu);
 });
 
+test("hoa mua về nằm trong túi, vào màn mới gắn lên lá trên tay", () => {
+  let v = vanMoi(9);
+  v.tui.push({ ma: 900, loai: "hoa", id: "sen" });
+  assert.ok(viSaoKhong(v, { t: "dungTui", ma: 900, laGan: v.bo[0].id }), "chưa vào màn");
+  v = lam(v, { t: "vaoMan" }).van;
+  assert.ok(viSaoKhong(v, { t: "dungTui", ma: 900, laGan: v.rut[0] }), "lá không ở trên tay");
+  v = lam(v, { t: "dungTui", ma: 900, laGan: v.tay[0] }).van;
+  assert.equal(laTheoId(v, v.tay[0]).hoa, "sen");
+  assert.equal(v.tui.length, 0);
+  // Lấy hoa từ gói cũng vào túi, túi đầy thì không lấy được.
+  v.pha = "goi";
+  v.goi = { id: "goi-hoa", mon: [{ ma: 901, loai: "hoa", id: "dao", gia: 3 }], la: [], veLai: "cho" };
+  const day = structuredClone(v);
+  day.tui = [1, 2].map((ma) => ({ ma, loai: "hoa" as const, id: "mai" as const }));
+  assert.ok(viSaoKhong(day, { t: "chonGoi", ma: 901 }));
+  assert.deepEqual(lam(v, { t: "chonGoi", ma: 901 }).van.tui.map((d) => d.id), ["dao"]);
+});
+
+test("xếp lại lá trên chiếu", () => {
+  const v = vanMoi(9);
+  v.khach.push(khach("tien-tri"), khach("co-tam"), khach("ly-thong"));
+  const [a, b, c] = v.khach.map((k) => k.ma);
+  assert.deepEqual(lam(v, { t: "xepKhach", ma: [c, a, b] }).van.khach.map((k) => k.id), ["ly-thong", "tien-tri", "co-tam"]);
+  assert.ok(viSaoKhong(v, { t: "xepKhach", ma: [a, b] }));
+});
+
 test("máy chơi nhiều ván không gặp lỗi, số lá luôn khớp", () => {
   const kiem = (v: Van) => {
     if (v.pha === "choi") assert.equal(new Set([...v.tay, ...v.rut, ...v.phe]).size, v.bo.length);

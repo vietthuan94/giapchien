@@ -36,12 +36,14 @@ const THICH: Partial<Record<ChucNangId, number>> = {
 const HOA_THICH: HoaId[] = ["dao", "quynh", "phuong", "huong-duong", "sen", "lan", "sung"];
 
 export function buocMay(v: Van): HanhDong {
-  const laGan = [...v.bo].filter((l) => !l.hoa).sort((a, b) => b.so + b.cong - a.so - a.cong)[0]?.id;
+  // Hoa chỉ gắn được trong màn, lên lá đang có trên tay.
+  const laGan = v.tay.map((id) => laTheoId(v, id)).filter((l) => !l.hoa && !l.up).sort((a, b) => b.so + b.cong - a.so - a.cong)[0]?.id;
   const duoc = (h: HanhDong) => !viSaoKhong(v, h);
   switch (v.pha) {
     case "chonMan": return { t: "vaoMan" };
     case "tongKet": return { t: "nhanThuong" };
     case "choi": {
+      for (const d of v.tui) if (duoc({ t: "dungTui", ma: d.ma, laGan })) return { t: "dungTui", ma: d.ma, laGan };
       const b = boNhat(v);
       const can = mocHienTai(v) - v.diem;
       if (b.diem < can && v.conDoi > 0 && b.diem * v.conDanh < can * 2.2) {
@@ -52,13 +54,13 @@ export function buocMay(v: Van): HanhDong {
     }
     case "goi": {
       const g = v.goi!;
-      for (const m of g.mon) if (duoc({ t: "chonGoi", ma: m.ma, laGan })) return { t: "chonGoi", ma: m.ma, laGan };
+      for (const m of g.mon) if (duoc({ t: "chonGoi", ma: m.ma })) return { t: "chonGoi", ma: m.ma };
       const l = g.la.find((x) => x.hoa) ?? g.la[0];
       return l ? { t: "chonGoi", ma: l.id } : { t: "boGoi" };
     }
     case "cho": {
       const c = v.cho!;
-      for (const d of v.tui) if (duoc({ t: "dungTui", ma: d.ma, laGan })) return { t: "dungTui", ma: d.ma, laGan };
+      for (const d of v.tui) if (duoc({ t: "dungTui", ma: d.ma })) return { t: "dungTui", ma: d.ma };
       for (const m of c.mon) {
         if (m.loai !== "chucNang" || m.ban) continue;
         const diem = THICH[m.id] ?? 0;

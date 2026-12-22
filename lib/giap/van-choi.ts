@@ -395,12 +395,13 @@ export type HanhDong =
   | { t: "muaGoi"; ma: number }
   | { t: "doiHang" }
   | { t: "roiCho" }
-  | { t: "chonGoi"; ma: number; laGan?: number }
+  | { t: "chonGoi"; ma: number }
   | { t: "boGoi" }
   | { t: "dungTui"; ma: number; laGan?: number }
   | { t: "banKhach"; ma: number }
   | { t: "banTui"; ma: number }
-  | { t: "chuyenKhach"; ma: number; huong: -1 | 1 };
+  | { t: "chuyenKhach"; ma: number; huong: -1 | 1 }
+  | { t: "xepKhach"; ma: number[] };
 
 /** Lý do không làm được, hoặc undefined nếu làm được. Giao diện dùng để khóa nút và báo cho người chơi. */
 export function viSaoKhong(v: Van, h: HanhDong): string | undefined {
@@ -437,16 +438,17 @@ export function viSaoKhong(v: Van, h: HanhDong): string | undefined {
       const m = v.goi.mon.find((x) => x.ma === h.ma);
       if (!m) return v.goi.la.some((l) => l.id === h.ma) ? undefined : "Không có lá này";
       if (m.loai === "chucNang" && v.khach.length >= choChieu(v)) return "Chiếu hết chỗ, bán bớt 1 lá";
-      if (m.loai === "hoa" && !v.bo.some((l) => l.id === h.laGan)) return "Chọn lá để gắn hoa";
+      if (m.loai === "hoa" && v.tui.length >= choTui(v)) return "Túi đầy, dùng hoặc bán bớt 1 lá";
       return;
     }
     case "dungTui": {
       const d = v.tui.find((x) => x.ma === h.ma);
       if (!d || v.pha === "thua" || v.pha === "thang") return "Không dùng được";
       if (d.loai === "nguHanh") return;
-      return !v.bo.some((l) => l.id === h.laGan) ? "Chọn lá để gắn hoa" : v.pha === "choi" && !v.tay.includes(h.laGan!) ? "Trong màn chỉ gắn được lên lá trên tay" : undefined;
+      return v.pha !== "choi" ? "Vào màn rồi mới gắn được hoa" : !v.tay.includes(h.laGan!) ? "Chọn đúng 1 lá trên tay" : undefined;
     }
     case "banKhach": case "chuyenKhach": return v.khach.some((k) => k.ma === h.ma) ? undefined : "Không có lá này";
+    case "xepKhach": return h.ma.length === v.khach.length && v.khach.every((k) => h.ma.includes(k.ma)) ? undefined : "Không xếp được";
     case "banTui": return v.tui.some((k) => k.ma === h.ma) ? undefined : "Không có lá này";
   }
 }
@@ -523,7 +525,7 @@ export function lam(cu: Van, h: HanhDong): { van: Van; ketQua?: KetQua; loi?: st
       if (!m) v.bo.push(g.la.find((l) => l.id === h.ma)!);
       else if (m.loai === "chucNang") v.khach.push({ ma: m.ma, id: m.id, tich: 0, gia: m.gia });
       else if (m.loai === "nguHanh") nangCap(v, m.id);
-      else ganHoa(laTheoId(v, h.laGan!), m.id);
+      else v.tui.push({ ma: m.ma, loai: "hoa", id: m.id });
       v.pha = g.veLai;
       v.goi = undefined;
       break;
@@ -546,6 +548,7 @@ export function lam(cu: Van, h: HanhDong): { van: Van; ketQua?: KetQua; loi?: st
       v.loc += 1;
       v.tui = v.tui.filter((x) => x.ma !== h.ma);
       break;
+    case "xepKhach": v.khach = h.ma.map((ma) => v.khach.find((k) => k.ma === ma)!); break;
     case "chuyenKhach": {
       const i = v.khach.findIndex((x) => x.ma === h.ma);
       const j = i + h.huong;
