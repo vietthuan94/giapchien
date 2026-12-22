@@ -1,13 +1,16 @@
-import type { CSSProperties, ReactNode } from "react";
-import { CHUC_NANG, HOA, LA_NGU_HANH, TEN_HANG, TEN_HANH, tenChi, tenCon, type ChucNangId, type HoaId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
+import type { CSSProperties, ReactNode, SyntheticEvent } from "react";
+import { CHUC_NANG, HANH, HOA, LA_NGU_HANH, TEN_HANG, TEN_HANH, tenChi, tenCon, type ChucNangId, type HoaId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
 import { soCua, type La } from "../../lib/giap/cham-diem.ts";
 import { HinhChucNang, HinhHanh, HinhHoa } from "./hinh.tsx";
-import { anh, datGoc, datTranh, tranhCua, type KhoTranh } from "./kho-tranh.ts";
+import { anh, datGoc, datTranh, moiTranh, tranhCua, type KhoTranh } from "./kho-tranh.ts";
 
 export { anh, datGoc, datTranh, type KhoTranh };
 
 /** Ký hiệu cho biết lá này ghép được bộ gì với lá đang chọn. */
 export type GoiY = "nhi" | "tam" | "xung" | "cung";
+
+/** Hình hỏng thì ẩn đi để thấy chữ hoặc icon nằm dưới. */
+const anHinh = (e: SyntheticEvent<HTMLImageElement>) => void (e.currentTarget.style.visibility = "hidden");
 
 export const tenLa = (l: La) => `${tenChi(l.so)} ${TEN_HANH[l.hanh]}`;
 
@@ -16,10 +19,11 @@ export function LaBai({ la, chon, goiY, bay, onClick, chu, tat, kieu }: {
 }) {
   const mota = la.up ? "Lá úp" : `${tenLa(la)}, con ${tenCon(la.so)}, số ${soCua(la)}${la.hoa ? `, ${HOA[la.hoa].ten}` : ""}`;
   const trong = la.up ? (
-    <img src={anh("khung/mat-sau.webp")} alt="" draggable={false} />
+    <img src={anh("khung/mat-sau.webp")} alt="" decoding="sync" onError={anHinh} draggable={false} />
   ) : (
     <>
-      <img src={anh(`the/nho/${la.hanh}-${la.so}.webp`)} alt="" draggable={false} />
+      <span className={`chu-nen h-${la.hanh}`} aria-hidden="true"><b>{la.so}</b>{tenChi(la.so)}</span>
+      <img src={anh(`the/nho/${la.hanh}-${la.so}.webp`)} alt="" decoding="sync" onError={anHinh} draggable={false} />
       <span className="dau-hanh"><HinhHanh id={la.hanh} /></span>
       {la.hoa && <span className="dau-hoa"><HinhHoa id={la.hoa} /></span>}
       {la.cong > 0 && <span className="dau-cong">+{la.cong}</span>}
@@ -53,15 +57,11 @@ export const ToMau = ({ chu }: { chu: string }) => (
 
 /** Thẻ dùng khung của bộ bài gốc. Chỉ lá chức năng có ô góc (hạng hoặc số tích), lá ngũ hành và lá hoa phủ kín góc. */
 function TheKhung({ khung, tranh, ten, goc: g, children }: { khung: string; tranh?: string; ten: string; goc?: ReactNode; children: ReactNode }) {
-  const matNa = `url(${anh(`khung/${g ? "mat-na" : "mat-na-day"}.webp`)})`;
   return (
-    <span className="the-khung" role="img" aria-label={ten}>
-      <img src={anh(`khung/${khung}.webp`)} alt="" draggable={false} />
-      {tranh ? (
-        <img className="tranh" src={anh(tranh)} alt="" draggable={false} style={{ maskImage: matNa, WebkitMaskImage: matNa }} />
-      ) : (
-        <span className="ve">{children}</span>
-      )}
+    <span className={`the-khung${g ? "" : " day"}`} role="img" aria-label={ten}>
+      <img src={anh(`khung/${khung}.webp`)} alt="" decoding="sync" onError={anHinh} draggable={false} />
+      <span className="ve">{children}</span>
+      {tranh && <img className="tranh" src={anh(tranh)} alt="" decoding="sync" onError={anHinh} draggable={false} />}
       {g && <span className="goc">{g}</span>}
       <span className="ten-the">{ten}</span>
     </span>
@@ -83,3 +83,16 @@ export const TheNguHanh = ({ id }: { id: NguHanhId }) => (
 export const TheHoa = ({ id }: { id: HoaId }) => (
   <TheKhung khung="hoa-sac" ten={HOA[id].ten}><HinhHoa id={id} /></TheKhung>
 );
+
+/** Ảnh phải có trước khi vào bàn: 60 lá và mọi khung thẻ. */
+export const anhCan = () => [
+  ...HANH.flatMap((h) => Array.from({ length: 12 }, (_, i) => anh(`the/nho/${h}-${i + 1}.webp`))),
+  ...["mat-sau", "thuong", "quy", "hiem", "hoa-sac", ...Object.keys(LA_NGU_HANH)].map((k) => anh(`khung/${k}.webp`)),
+];
+export const anhThe = (loai: "chucNang" | "nguHanh" | "hoa", id: string) => {
+  const t = tranhCua(`${{ chucNang: "chuc-nang", nguHanh: "ngu-hanh", hoa: "hoa" }[loai]}/${id}`);
+  return t ? [anh(t)] : [];
+};
+export const anhCon = (so: number) => anh(`con/${so}.webp`);
+/** Tranh các thẻ còn lại và 12 con gác đêm, tải ngầm trong lúc chơi. */
+export const anhSau = () => [...moiTranh().map(anh), ...Array.from({ length: 12 }, (_, i) => anhCon(i + 1))];

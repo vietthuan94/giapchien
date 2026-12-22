@@ -8,8 +8,8 @@ import sharp from "sharp";
 
 const GOC = "public/tranh";
 const NHE = "public/tranh-nhe";
-/** Chỗ hiện to nhất là 150 px, nên 640 px vẫn nét trên màn hình mật độ cao. */
-const RONG = 640;
+/** Trong game thẻ rộng tối đa 150 px, ở /quan-ly tối đa 300 px, nên 480 px là đủ nét. */
+const RONG = 480;
 /** Hình nền trong suốt: cắt bỏ phần trống quanh hình rồi thu nhỏ, vì chỉ hiện ở cỡ icon. */
 const HINH = { hoa: 320, bua: 320, goi: 400 };
 
