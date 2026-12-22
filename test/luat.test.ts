@@ -51,6 +51,16 @@ test("bộ cùng con vật: đánh được, càng nhiều lá càng cao, luôn 
   assert.equal(than.giap, "boBa");
 });
 
+test("bộ được tính là cách cao điểm nhất, và cho biết bộ bị bỏ qua", () => {
+  const nguoi = { khach: [khach("chu-cuoi"), khach("thach-sanh")] };
+  const xung = () => [la(1, "kim"), la(4, "moc"), la(7, "moc"), la(10, "kim")];
+  const co = chamDiem(xung(), bc(nguoi));
+  assert.deepEqual([co.giap, co.diem, co.boQua], ["docHanh", 357, { giap: "tuXung", hanh: undefined, diem: 164 }]);
+  const khong = chamDiem(xung(), bc());
+  assert.deepEqual([khong.giap, khong.diem, khong.boQua], ["tuXung", 164, undefined]);
+  assert.equal(chamDiem([la(1, "kim"), la(3, "moc")], bc(nguoi)).boQua, undefined);
+});
+
 test("độc hành lấy lá lớn nhất, lá thừa không ăn điểm", () => {
   const k = cham([la(1, "kim"), la(12, "moc")]);
   assert.deepEqual([k.giap, k.luc, k.khi], ["docHanh", 17, 1]);

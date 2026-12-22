@@ -46,6 +46,8 @@ export type KetQua = {
   diem: number;
   buoc: Buoc[];
   giaiHan: number[]; // boss đã được giải trong lần đánh này
+  /** Bộ lớn hơn mà các lá này cũng ghép được, nhưng lần này ít điểm hơn bộ được tính. */
+  boQua?: { giap: ComboGiap; hanh?: ComboHanh; diem: number };
 };
 
 export const soCua = (l: La) => l.so + l.cong;
@@ -221,15 +223,20 @@ export function chamDiem(danh: La[], bc: BoiCanh): KetQua {
   const viTriThan = bc.khach.findIndex((k) => k.id === "hoa-than");
   const choThan = viTriThan >= 0 && bc.lanThu === 0 && !(viTriThan === 0 && luat.includes(3));
   const h = comboHanh(danh, luat.includes(11));
-  let hay: { uv: UngVien; hanh?: ComboHanh; diem: number } | undefined;
+  type Chon = { uv: UngVien; hanh?: ComboHanh; diem: number };
+  let hay: Chon | undefined;
+  let bo: Chon | undefined; // cao nhất trong các cách ghép thành bộ, không kể Độc Hành
   for (const uv of ungVienGiap(danh, choThan)) {
     for (const hanh of h ? [undefined, h] : [undefined]) {
       if (hanh && uv.giap === "docHanh" && uv.la[0] !== danh[0]) continue;
       const { diem } = tinh(uv, hanh, danh, bc, false);
       if (!hay || diem > hay.diem) hay = { uv, hanh, diem };
+      if ((uv.giap !== "docHanh" || hanh) && (!bo || diem > bo.diem)) bo = { uv, hanh, diem };
     }
   }
-  return tinh(hay!.uv, hay!.hanh, danh, bc, true);
+  const kq = tinh(hay!.uv, hay!.hanh, danh, bc, true);
+  if (bo && kq.giap === "docHanh" && !kq.hanh) kq.boQua = { giap: bo.uv.giap, hanh: bo.hanh, diem: bo.diem };
+  return kq;
 }
 
 export function tenBo(k: Pick<KetQua, "giap" | "hanh">): string {
