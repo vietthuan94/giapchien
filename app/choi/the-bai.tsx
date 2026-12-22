@@ -7,7 +7,7 @@ import { anh, datGoc, datTranh, moiTranh, tranhCua, type KhoTranh } from "./kho-
 export { anh, datGoc, datTranh, type KhoTranh };
 
 /** Ký hiệu cho biết lá này ghép được bộ gì với lá đang chọn. */
-export type GoiY = "nhi" | "tam" | "xung" | "cung";
+export type GoiY = "nhi" | "tam" | "xung";
 
 /** Hình hỏng thì ẩn đi để thấy chữ hoặc icon nằm dưới. */
 const anHinh = (e: SyntheticEvent<HTMLImageElement>) => void (e.currentTarget.style.visibility = "hidden");

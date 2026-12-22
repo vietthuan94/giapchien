@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chamDiem, type BoiCanh, type La } from "../lib/giap/cham-diem.ts";
-import { giaThat, laTheoId, lam, mocDiem, vanMoi, viSaoKhong, type Van } from "../lib/giap/van-choi.ts";
-import { LA_NGU_HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, type ChucNangId, type Hanh, type HoaId } from "../lib/giap/du-lieu.ts";
+import { giaThat, laTheoId, lam, mocDiem, sangVanMoi, vanMoi, viSaoKhong, type Van } from "../lib/giap/van-choi.ts";
+import { LA_NGU_HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, THU_TU_COMBO, type ChucNangId, type Hanh, type HoaId } from "../lib/giap/du-lieu.ts";
 import { choiHet } from "./may-choi.ts";
 
 let ke = 1;
@@ -18,7 +18,7 @@ test("mỗi nhóm hợp xung phủ đúng 12 con, mỗi con một lần", () => 
   for (const n of [NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG]) assert.deepEqual(n.flat().sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 });
 
-test("điểm các bộ trong bản ý tưởng", () => {
+test("điểm các bộ", () => {
   const d = (...b: [number, Hanh][]) => cham(b.map(([s, h]) => la(s, h)));
   assert.equal(d([1, "kim"], [2, "thuy"]).diem, 18);
   assert.equal(d([1, "kim"], [2, "kim"]).diem, 36);
@@ -26,29 +26,55 @@ test("điểm các bộ trong bản ý tưởng", () => {
   assert.equal(d([9, "kim"], [1, "kim"], [5, "kim"]).diem, 150);
   assert.equal(d([1, "hoa"], [7, "hoa"], [4, "kim"], [10, "moc"]).diem, 164);
   assert.equal(d([9, "kim"], [1, "kim"], [5, "kim"], [3, "moc"], [12, "tho"]).diem, 300);
-  assert.equal(d([9, "thuy"], [1, "thuy"], [5, "thuy"], [3, "thuy"], [12, "thuy"]).diem, 750);
-  assert.equal(d([9, "thuy"], [1, "hoa"], [5, "kim"], [3, "moc"], [12, "tho"]).diem, 345);
-  const ts = d([1, "moc"], [3, "hoa"], [5, "tho"], [9, "kim"], [12, "thuy"]);
-  assert.equal(ts.hanh, "tuongSinh");
-  assert.equal(ts.diem, 1150);
 });
 
-test("bộ cùng con vật: đánh được, càng nhiều lá càng cao, luôn thua bộ hợp xung có chính con đó", () => {
-  const hanh: Hanh[] = ["kim", "moc", "thuy", "hoa", "tho"];
-  const cung = (so: number, n: number) => cham(hanh.slice(0, n).map((h) => la(so, h)));
-  assert.deepEqual([2, 3, 4, 5].map((n) => cung(7, n).giap), ["capDoi", "boBa", "tuQuy", "nguQuy"]);
-  assert.equal(cung(7, 2).diem, 19);
-  assert.equal(cung(7, 4).diem, 58);
-  assert.deepEqual([cung(7, 5).hanh, cung(7, 5).diem], ["tuongSinh", 1000]);
-  for (let so = 1; so <= 12; so++) {
-    const hop = [NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG].map((ds) => ds.find((n) => n.includes(so))!.map((s, i) => la(s, hanh[i])));
-    hop.forEach((bo, i) => assert.ok(cung(so, i + 2).diem < cham(bo).diem, `con ${so}, ${i + 2} lá`));
-    assert.ok(cung(so, 2).diem < cung(so, 3).diem && cung(so, 3).diem < cung(so, 4).diem);
+test("5 lá khác hành không còn là combo", () => {
+  const k = cham([la(9, "thuy"), la(1, "hoa"), la(5, "kim"), la(3, "moc"), la(12, "tho")]);
+  assert.deepEqual([k.giap, k.hanh, k.diem], ["nhiTam", undefined, 100]);
+  const vong = cham([la(1, "moc"), la(3, "hoa"), la(4, "tho"), la(9, "kim"), la(10, "thuy")]);
+  assert.deepEqual([vong.giap, vong.hanh, vong.khi], ["docHanh", undefined, 1]);
+});
+
+test("5 lá cùng hành là Đồng Hành, hành nào cũng như nhau, tính kèm được combo con giáp", () => {
+  const HANH_: Hanh[] = ["kim", "moc", "thuy", "hoa", "tho"];
+  for (const h of HANH_) {
+    const le = cham([1, 3, 4, 8, 11].map((s) => la(s, h)));
+    assert.equal(le.hanh, "dongHanh", h);
+    const co = cham([1, 3, 5, 9, 12].map((s) => la(s, h)));
+    assert.deepEqual(co, { luc: 70 + 60 + 30, khi: 5, diem: 800, giap: "nhiTam", hanh: "dongHanh" });
   }
-  const thua = cham([la(7, "kim"), la(7, "moc"), la(12, "tho")]);
-  assert.deepEqual([thua.giap, thua.diem], ["capDoi", 19]);
-  const than = cham([la(7, "kim"), la(7, "moc"), la(1, "tho")], { khach: [khach("hoa-than")], lanThu: 0 });
-  assert.equal(than.giap, "boBa");
+  assert.equal(cham([1, 3, 4, 6].map((s) => la(s, "kim"))).hanh, undefined);
+  const cuc = [la(1, "kim"), la(3, "kim"), la(5, "kim"), la(6, "kim"), la(8, "moc", "cuc")];
+  assert.equal(cham(cuc).hanh, "dongHanh");
+  assert.equal(cham(cuc, { boss: [11] }).hanh, undefined, "boss Tuất tắt hoa");
+});
+
+test("cùng con vật: 2 đến 4 lá không thành combo, đủ 5 lá là Ngũ Quý", () => {
+  const cung = (n: number) => (["kim", "moc", "thuy", "hoa", "tho"] as Hanh[]).slice(0, n).map((h) => la(7, h));
+  assert.deepEqual([2, 3, 4].map((n) => cham(cung(n)).giap), ["docHanh", "docHanh", "docHanh"]);
+  assert.deepEqual(cham(cung(5)), { luc: 100, khi: 10, diem: 1000, giap: "nguQuy", hanh: undefined });
+  const than = cham([...cung(4), la(1, "kim")], { khach: [khach("hoa-than")], lanThu: 0 });
+  assert.equal(than.giap, "nguQuy");
+});
+
+test("ván lưu từ trước có combo đã bỏ vẫn chơi tiếp được", () => {
+  const cu = lam(vanMoi(5), { t: "vaoMan" }).van;
+  const v = sangVanMoi({
+    ...cu,
+    cap: { bo_kim: 2, tuongSinh: 1, tuQuy: 3, nhiHop: 1 },
+    soLan: { bo_kim: 2, nguHanh: 5, capDoi: 9, nhiHop: 1 },
+    comboDaDanh: ["bo_hoa", "nguHanh", "boBa", "tamHop"],
+  } as unknown as Van);
+  assert.deepEqual(v.cap, { dongHanh: 2, nhiHop: 1 });
+  assert.deepEqual(v.soLan, { dongHanh: 7, nhiHop: 1 });
+  assert.deepEqual(v.comboDaDanh, ["dongHanh", "tamHop"]);
+  assert.deepEqual(sangVanMoi(v), v);
+  assert.equal(lam(v, { t: "danh", la: v.tay.slice(0, 5) }).loi, undefined);
+});
+
+test("combo nào cũng có đúng một lá ngũ hành nâng được", () => {
+  const nang = Object.values(LA_NGU_HANH).flatMap((x) => x.nang);
+  assert.deepEqual([...nang].sort(), [...THU_TU_COMBO].sort());
 });
 
 test("song nhị hợp: hai cặp cùng ăn điểm và thêm Khí", () => {
@@ -64,9 +90,9 @@ test("song nhị hợp: hai cặp cùng ăn điểm và thêm Khí", () => {
   // Lá thứ năm là lá thừa.
   const nam = chamDiem([...hai.map(([s, h]) => la(s, h)), la(1, "hoa")], bc());
   assert.deepEqual([nam.giap, nam.anDiem.length], ["songNhi", 4]);
-  // Đi chung với combo ngũ hành thì cộng Khí của cả hai.
+  // Đi chung với Đồng Hành thì cộng Khí của cả hai.
   const cungThuy = d([[5, "thuy"], [7, "thuy"], [8, "thuy"], [10, "thuy"], [1, "thuy"]]);
-  assert.deepEqual([cungThuy.giap, cungThuy.hanh, cungThuy.khi], ["songNhi", "bo_thuy", 6]);
+  assert.deepEqual([cungThuy.giap, cungThuy.hanh, cungThuy.khi], ["songNhi", "dongHanh", 6]);
   // Hóa Thân thay được một lá còn thiếu.
   assert.equal(d([[5, "thuy"], [10, "hoa"], [8, "hoa"], [8, "moc"]], { khach: [khach("hoa-than")], lanThu: 0 }).giap, "songNhi");
   // Cùng cấp thì luôn hơn một cặp Nhị Hợp lẻ; nâng bằng lá Thủy.

@@ -1,5 +1,5 @@
 import {
-  COMBO, HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, SO_CHUC_NANG as S, SO_HOA, VONG_SINH, nhiHopVoi,
+  COMBO, HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, SO_CHUC_NANG as S, SO_HOA, nhiHopVoi,
   type ChucNangId, type Combo, type ComboGiap, type ComboHanh, type Hanh, type HoaId,
 } from "./du-lieu.ts";
 
@@ -69,7 +69,6 @@ const khop = (la: La[], ds: number[][], than: number) => ds.some((n) => khopNhom
 
 /** Mọi lá cùng một con vật, không kể lá đang hóa thân. */
 const cungCon = (la: La[], than: number) => new Set(la.filter((l) => l.id !== than).map((l) => l.so)).size === 1;
-const TEN_CUNG_CON = { 2: "capDoi", 3: "boBa", 4: "tuQuy", 5: "nguQuy" } as const;
 
 function tapCon<T>(a: T[], k: number): T[][] {
   const ra: T[][] = [];
@@ -81,24 +80,11 @@ function tapCon<T>(a: T[], k: number): T[][] {
   return ra;
 }
 
-/** Combo ngũ hành của đúng 5 lá. `tuDo` là các lá mang hoa Cúc, nhận hành nào cũng được. */
+/** Đồng Hành: đúng 5 lá cùng một hành. Lá mang hoa Cúc nhận hành nào cũng được. */
 export function comboHanh(la: La[], hoaTat: boolean): ComboHanh | undefined {
   if (la.length !== 5) return;
-  const tuDo = (l: La) => l.hoa === "cuc" && !hoaTat;
-  const chac = la.filter((l) => !tuDo(l));
-  const loai = new Set(chac.map((l) => l.hanh));
-  if (loai.size <= 1) return `bo_${chac[0]?.hanh ?? "hoa"}` as ComboHanh;
-  if (loai.size !== chac.length) return;
-  // Đủ 5 hành. Tương sinh khi xếp theo số tăng dần (số in trên lá) mà hành đi đúng vòng.
-  const du = [...la].sort((a, b) => a.so - b.so);
-  const thu = (con: La[], truoc: number, vt: number, i: number): boolean => {
-    if (i === 5) return true;
-    return con.some((l) => {
-      if (l.so < truoc || !(tuDo(l) || l.hanh === VONG_SINH[(vt + i) % 5])) return false;
-      return thu(con.filter((x) => x !== l), l.so, vt, i + 1);
-    });
-  };
-  return [0, 1, 2, 3, 4].some((vt) => thu(du, 0, vt, 0)) ? "tuongSinh" : "nguHanh";
+  const loai = new Set(la.filter((l) => l.hoa !== "cuc" || hoaTat).map((l) => l.hanh));
+  return loai.size <= 1 ? "dongHanh" : undefined;
 }
 
 type UngVien = { giap: ComboGiap; la: La[] };
@@ -115,8 +101,8 @@ function ungVienGiap(la: La[], choThan: boolean): UngVien[] {
   for (const b of tapCon(la, 4)) them("songNhi", b, (t) => songNhi(b, t));
   for (const b of tapCon(la, 3)) them("tamHop", b, (t) => khop(b, NHOM_TAM_HOP, t));
   for (const b of tapCon(la, 4)) them("tuXung", b, (t) => khop(b, NHOM_TU_XUNG, t));
-  for (const k of [2, 3, 4, 5] as const) for (const b of tapCon(la, k)) them(TEN_CUNG_CON[k], b, (t) => cungCon(b, t));
   if (la.length === 5) {
+    them("nguQuy", la, (t) => cungCon(la, t));
     them("nhiTam", la, (t) =>
       tapCon(la, 2).some((c) => khop(c, NHOM_NHI_HOP, t) && khop(la.filter((l) => !c.includes(l)), NHOM_TAM_HOP, t)),
     );
@@ -136,7 +122,7 @@ function tinh(uv: UngVien, hanh: ComboHanh | undefined, danh: La[], bc: BoiCanh,
   let luc = 0;
   let khi = COMBO[uv.giap].khi;
   for (const c of [uv.giap, hanh]) {
-    // Độc Hành chỉ tính khi không có combo ngũ hành đi kèm.
+    // Độc Hành chỉ tính khi không có Đồng Hành đi kèm.
     if (!c || (c === "docHanh" && hanh)) continue;
     if (!(co(6) && bc.comboDaDanh.includes(c))) luc += COMBO[c].luc + cap(c) * COMBO[c].capLuc;
     khi += cap(c) * COMBO[c].capKhi;
@@ -242,7 +228,7 @@ export function chamDiem(danh: La[], bc: BoiCanh): KetQua {
   return kq;
 }
 
-/** Các combo hiện ra với người chơi. Độc Hành chỉ kể đến khi không có combo ngũ hành. */
+/** Các combo hiện ra với người chơi. Độc Hành chỉ kể đến khi không có Đồng Hành. */
 export function cacBo(k: Pick<KetQua, "giap" | "hanh">): Combo[] {
   if (!k.hanh) return [k.giap];
   return k.giap === "docHanh" ? [k.hanh] : [k.giap, k.hanh];
