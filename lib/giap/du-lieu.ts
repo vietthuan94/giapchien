@@ -41,38 +41,29 @@ export const nhiHopVoi = (so: number) => NHOM_NHI_HOP.find((n) => n.includes(so)
 
 // ---------- Combo ----------
 
-export type ComboCungCon = "capDoi" | "boBa" | "tuQuy" | "nguQuy";
-export type ComboGiap = "docHanh" | ComboCungCon | "nhiHop" | "songNhi" | "tamHop" | "tuXung" | "nhiTam";
-export type ComboHanh = "bo_kim" | "bo_moc" | "bo_thuy" | "bo_hoa" | "bo_tho" | "nguHanh" | "tuongSinh";
+export type ComboGiap = "docHanh" | "nhiHop" | "songNhi" | "tamHop" | "tuXung" | "nhiTam" | "nguQuy";
+/** Combo tính theo hành của lá, đi kèm được với một combo con giáp. */
+export type ComboHanh = "dongHanh";
 export type Combo = ComboGiap | ComboHanh;
 
 export const COMBO: Record<Combo, { ten: string; luc: number; khi: number; capLuc: number; capKhi: number; mota: string }> = {
   docHanh: { ten: "Độc Hành", luc: 5, khi: 0, capLuc: 10, capKhi: 1, mota: "Không ghép được bộ nào, chỉ 1 lá cho điểm cao nhất được tính" },
-  // Cùng con vật. Lực gốc giữ đủ thấp để luôn thua Nhị Hợp, Tam Hợp, Tứ Hành Xung có chính con đó (khi cùng cấp, cùng Khí).
-  capDoi: { ten: "Cặp Đôi", luc: 5, khi: 0, capLuc: 5, capKhi: 1, mota: "2 lá cùng con vật" },
-  boBa: { ten: "Bộ Ba", luc: 15, khi: 0, capLuc: 10, capKhi: 1, mota: "3 lá cùng con vật" },
-  tuQuy: { ten: "Tứ Quý", luc: 30, khi: 0, capLuc: 15, capKhi: 1, mota: "4 lá cùng con vật" },
-  nguQuy: { ten: "Ngũ Quý", luc: 50, khi: 0, capLuc: 20, capKhi: 1, mota: "5 lá cùng con vật" },
   nhiHop: { ten: "Nhị Hợp", luc: 15, khi: 0, capLuc: 10, capKhi: 1, mota: "2 con hợp nhau" },
   // Khoảng 7 trong 10 tay 9 lá có sẵn bộ này, nên Lực gốc thấp, chỉ hơn Nhị Hợp nhờ 4 lá ăn điểm và Khí cộng thêm.
   songNhi: { ten: "Song Nhị Hợp", luc: 15, khi: 1, capLuc: 15, capKhi: 1, mota: "2 cặp Nhị Hợp, giống nhau cũng được, cộng thêm Khí" },
   tamHop: { ten: "Tam Hợp", luc: 35, khi: 0, capLuc: 15, capKhi: 1, mota: "3 con cùng nhóm tam hợp" },
   tuXung: { ten: "Tứ Hành Xung", luc: 60, khi: 0, capLuc: 20, capKhi: 1, mota: "4 con cùng nhóm xung" },
   nhiTam: { ten: "Nhị Tam Hợp", luc: 70, khi: 0, capLuc: 25, capKhi: 1, mota: "Một Nhị Hợp và một Tam Hợp" },
-  nguHanh: { ten: "Ngũ Hành", luc: 15, khi: 3, capLuc: 15, capKhi: 1, mota: "5 lá đủ 5 hành" },
-  tuongSinh: { ten: "Ngũ Hành Tương Sinh", luc: 15, khi: 10, capLuc: 15, capKhi: 1, mota: "Đủ 5 hành, số tăng dần đi đúng vòng Mộc, Hỏa, Thổ, Kim, Thủy" },
-  bo_kim: { ten: "Kiếm Phong Kim", luc: 50, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá Kim, thưởng 3 Lộc" },
-  bo_moc: { ten: "Đại Lâm Mộc", luc: 50, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá Mộc, mỗi lá +1 số vĩnh viễn" },
-  bo_thuy: { ten: "Đại Hải Thủy", luc: 50, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá Thủy, thêm 1 lần đổi" },
-  bo_hoa: { ten: "Tích Lịch Hỏa", luc: 50, khi: 7, capLuc: 25, capKhi: 1, mota: "5 lá Hỏa" },
-  bo_tho: { ten: "Thành Đầu Thổ", luc: 90, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá Thổ" },
+  // Bộ bài gốc chỉ có 5 lá mỗi con, khác hành nhau, nên gần như không có số lá cùng hành: Khí cộng thêm phải cao.
+  nguQuy: { ten: "Ngũ Quý", luc: 65, khi: 9, capLuc: 25, capKhi: 1, mota: "5 lá cùng con vật, rất hiếm, cộng thêm nhiều Khí" },
+  dongHanh: { ten: "Đồng Hành", luc: 60, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá cùng hành, tính kèm được một combo con giáp" },
 };
 export const THU_TU_COMBO: Combo[] = [
-  "tuongSinh", "bo_hoa", "bo_tho", "bo_kim", "bo_moc", "bo_thuy", "nguHanh", "nhiTam", "tuXung", "tamHop", "songNhi", "nhiHop", "nguQuy", "tuQuy", "boBa", "capDoi", "docHanh",
+  "nguQuy", "dongHanh", "nhiTam", "tuXung", "tamHop", "songNhi", "nhiHop", "docHanh",
 ];
 
-/** Combo con giáp lấy Khí từ số lá cùng hành rồi cộng `khi`. Combo ngũ hành có Khí riêng. */
-export const khiTheoLa = (c: Combo) => !(c.startsWith("bo_") || c === "nguHanh" || c === "tuongSinh");
+/** Combo con giáp lấy Khí từ số lá cùng hành rồi cộng `khi`. Đồng Hành có Khí riêng. */
+export const khiTheoLa = (c: Combo) => c !== "dongHanh";
 
 // ---------- Khung một ván ----------
 
@@ -86,7 +77,7 @@ export const VAN = {
   choChieu: 5,
   choTui: 2,
   /** Mốc điểm gốc của từng chặng. Màn Sáng, Chiều, Đêm nhân với heSoMan. */
-  moc: [250, 600, 1200, 2100, 3400, 5200, 7600, 10500],
+  moc: [250, 600, 1100, 1750, 2600, 3800, 5500, 7800],
   heSoMan: [1, 1.5, 2],
   thuongMan: [3, 4, 5],
   /** Mỗi 5 Lộc để dành sinh 1 Lộc, tối đa ngần này. */
@@ -151,16 +142,16 @@ const S = SO_CHUC_NANG;
 export type NguHanhId = Hanh | "thai-cuc";
 const nang = (ds: Combo[]) => {
   const ten = ds.map((c) => COMBO[c].ten);
-  return `Nâng 1 cấp ${ten.slice(0, -1).join(", ")}${ten.length > 1 ? " và " : ""}${ten.at(-1)}.`;
+  return `Nâng 1 cấp ${ten.join(" và ")}.`;
 };
 
 export const LA_NGU_HANH: Record<NguHanhId, { ten: string; nang: Combo[]; readonly mota: string }> = {
-  kim: { ten: "Kim", nang: ["bo_kim", "tuXung", "tuQuy"], get mota() { return nang(this.nang); } },
-  moc: { ten: "Mộc", nang: ["bo_moc", "tamHop", "boBa"], get mota() { return nang(this.nang); } },
-  thuy: { ten: "Thủy", nang: ["bo_thuy", "nhiHop", "songNhi"], get mota() { return nang(this.nang); } },
-  hoa: { ten: "Hỏa", nang: ["bo_hoa", "nhiTam", "nguQuy"], get mota() { return nang(this.nang); } },
-  tho: { ten: "Thổ", nang: ["bo_tho", "docHanh", "capDoi"], get mota() { return nang(this.nang); } },
-  "thai-cuc": { ten: "Thái Cực", nang: ["nguHanh", "tuongSinh"], get mota() { return nang(this.nang); } },
+  kim: { ten: "Kim", nang: ["tuXung"], get mota() { return nang(this.nang); } },
+  moc: { ten: "Mộc", nang: ["tamHop"], get mota() { return nang(this.nang); } },
+  thuy: { ten: "Thủy", nang: ["nhiHop", "songNhi"], get mota() { return nang(this.nang); } },
+  hoa: { ten: "Hỏa", nang: ["nhiTam"], get mota() { return nang(this.nang); } },
+  tho: { ten: "Thổ", nang: ["docHanh", "nguQuy"], get mota() { return nang(this.nang); } },
+  "thai-cuc": { ten: "Thái Cực", nang: ["dongHanh"], get mota() { return nang(this.nang); } },
 };
 export const DS_NGU_HANH = Object.keys(LA_NGU_HANH) as NguHanhId[];
 

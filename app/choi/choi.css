@@ -148,7 +148,6 @@ button.la-bai.chon { transform: translateY(calc(var(--w) * -0.16)); box-shadow: 
 .nhi { border-radius: 50%; background: #17c37b; }
 i.tam { background: linear-gradient(var(--muc), var(--muc)); border: 0 !important; clip-path: polygon(50% 0, 100% 100%, 0 100%); position: relative; }
 i.tam::after { content: ""; position: absolute; inset: 5px 3.5px 2px; background: #4f8bff; clip-path: inherit; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-i.cung { background: #ffc93d; rotate: 45deg; scale: 0.8; }
 .xung { border-radius: 3px; background: #ef4b3f; }
 
 .la-bai.chia { animation: chia-bai 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }

@@ -145,6 +145,26 @@ function vaoChang(v: Van) {
   v.hanhCam = bossChang(v).includes(5) ? chon(v, HANH) : undefined;
 }
 
+/** Ván lưu từ trước có thể mang cấp của combo đã bỏ. Cấp cao nhất của các combo ngũ hành cũ chuyển sang Đồng Hành. */
+export function sangVanMoi(cu: Van): Van {
+  const laHanhCu = (c: string) => c.startsWith("bo_") || c === "nguHanh" || c === "tuongSinh";
+  const con = (c: string): c is Combo => Object.hasOwn(COMBO, c);
+  const gop = (bang: Partial<Record<Combo, number>>, ghep: (a: number, b: number) => number) => {
+    const ra: Partial<Record<Combo, number>> = {};
+    for (const [c, n] of Object.entries(bang)) {
+      const moi = laHanhCu(c) ? "dongHanh" : c;
+      if (con(moi)) ra[moi] = ghep(ra[moi] ?? 0, n);
+    }
+    return ra;
+  };
+  return {
+    ...cu,
+    cap: gop(cu.cap, Math.max),
+    soLan: gop(cu.soLan, (a, b) => a + b),
+    comboDaDanh: [...new Set(cu.comboDaDanh.map((c) => (laHanhCu(c) ? "dongHanh" : c)).filter(con))],
+  };
+}
+
 // ---------- Trong màn ----------
 
 function rutBai(v: Van, n: number) {
@@ -228,11 +248,8 @@ function danhBai(v: Van, ids: number[]): KetQua {
 
   // Tác dụng sau khi ăn điểm
   if (boss.includes(12)) v.loc = Math.max(0, v.loc - danh.length);
-  if (kq.hanh === "bo_kim") v.loc += 3;
-  if (kq.hanh === "bo_thuy") v.conDoi++;
   const khachChay = v.khach.filter((_, i) => !(i === 0 && boss.includes(3)));
   for (const l of anLa) {
-    if (kq.hanh === "bo_moc") l.cong++;
     if (!hoaTat) {
       const lan = l.hoa === "lan" ? 2 : 1;
       if (l.hoa === "mai") v.loc += SO_HOA.maiLoc * lan;

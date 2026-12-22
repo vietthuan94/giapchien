@@ -12,7 +12,7 @@ test("chưa sửa gì thì câu mô tả đúng như số gốc", () => {
   apDung({});
   assert.equal(CHUC_NANG["tien-tri"].mota, "Luôn thấy trước 3 lá sắp rút. Mỗi lần đánh +1 Khí.");
   assert.equal(CHUC_NANG["rong-tien"].mota, "Bộ ăn điểm có Thìn hoặc Dậu thì nhân đôi Khí.");
-  assert.equal(LA_NGU_HANH.kim.mota, "Nâng 1 cấp Kiếm Phong Kim, Tứ Hành Xung và Tứ Quý.");
+  assert.equal(LA_NGU_HANH.kim.mota, "Nâng 1 cấp Tứ Hành Xung.");
   assert.equal(GOI["goi-khach"].mota, "Mở ra 2 lá chức năng, lấy 1.");
   assert.equal(BUA["ong-heo"].mota, "Tiền lãi tối đa tăng từ 5 lên 10 Lộc.");
 });
@@ -43,7 +43,7 @@ test("chỉ lưu phần khác số gốc, chặn giá trị sai", () => {
 });
 
 test("bản lưu cũ có thẻ hay số lạ thì bỏ qua phần lạ", () => {
-  assert.deepEqual(donBan({ "chuc-nang/da-xoa": { gia: 3 }, "hoa/sen": { so: { senLuc: 30, cu: 1 } }, "hoa/dao": { gia: -5 } }), { "hoa/sen": { so: { senLuc: 30 } } });
+  assert.deepEqual(donBan({ "chuc-nang/da-xoa": { gia: 3 }, "combo/bo_kim": { so: { luc: 90 } }, "hoa/sen": { so: { senLuc: 30, cu: 1 } }, "hoa/dao": { gia: -5 } }), { "hoa/sen": { so: { senLuc: 30 } } });
   assert.deepEqual(donBan(null), {});
 });
 

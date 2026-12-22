@@ -8,7 +8,7 @@ import {
 import { apDung, type BanChinh } from "../../lib/giap/chinh-sua.ts";
 import { cacBo, tenBo, type Buoc, type KetQua, type La } from "../../lib/giap/cham-diem.ts";
 import {
-  baLaSapRut, bossChang, choChieu, choTui, giaBanLai, giaDoiHang, giaThat, laDem, laTheoId, lam, mocDiem, mocHienTai, vanMoi, viSaoKhong, xemTruoc,
+  baLaSapRut, bossChang, choChieu, choTui, giaBanLai, giaDoiHang, giaThat, laDem, laTheoId, lam, mocDiem, mocHienTai, sangVanMoi, vanMoi, viSaoKhong, xemTruoc,
   type HanhDong, type Mon, type Van,
 } from "../../lib/giap/van-choi.ts";
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not } from "./am-thanh.ts";
@@ -71,7 +71,7 @@ export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; 
     const v = doc<Van>(KHOA);
     if (v?.phienBan === 1) {
       apDung(v.chinh ?? {});
-      setVan(v);
+      setVan(sangVanMoi(v));
     }
     const c = doc<typeof cai>(KHOA_CAI);
     if (c) setCai(c);
@@ -403,7 +403,6 @@ function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai, moBo 
   };
   const goiY = (l: La) => {
     if (!laChon.length || coUp || chon.includes(l.id) || l.up) return undefined;
-    if (laChon.some((c) => c.so === l.so)) return ["cung" as const];
     const co = (ds: number[][]) => laChon.some((c) => cungNhom(ds, c.so, l.so));
     return [co(NHOM_NHI_HOP) && "nhi", co(NHOM_TAM_HOP) && "tam", co(NHOM_TU_XUNG) && "xung"].filter(Boolean) as GoiY[];
   };
@@ -697,7 +696,7 @@ function Bang({ ten, children, chan, dong }: { ten: string; children: ReactNode;
 function BangCombo({ van }: { van: Van }) {
   return (
     <>
-      <p>Một lần đánh tính được một combo con giáp và một combo ngũ hành cùng lúc. Không có combo ngũ hành thì Khí bằng số lá cùng hành nhiều nhất trong các lá ăn điểm.</p>
+      <p>Một lần đánh tính được một combo con giáp, kèm {COMBO.dongHanh.ten} nếu đủ 5 lá cùng hành. Không có {COMBO.dongHanh.ten} thì Khí bằng số lá cùng hành nhiều nhất trong các lá ăn điểm.</p>
       <table>
         <thead><tr><th>Combo</th><th>Cấp</th><th>Lực</th><th>Khí</th><th>Đã đánh</th></tr></thead>
         <tbody>
@@ -738,12 +737,12 @@ function Luat() {
         <li><i className="nhi" /><span><b>{COMBO.nhiHop.ten}:</b> {nhom(NHOM_NHI_HOP)}. Hai cặp cùng lúc là <b>{COMBO.songNhi.ten}</b>, cả 4 lá ăn điểm và +{COMBO.songNhi.khi} Khí.</span></li>
         <li><i className="tam" /><span><b>{COMBO.tamHop.ten}:</b> {nhom(NHOM_TAM_HOP)}.</span></li>
         <li><i className="xung" /><span><b>{COMBO.tuXung.ten}:</b> {nhom(NHOM_TU_XUNG)}.</span></li>
-        <li><i className="cung" /><span><b>Cùng con vật:</b> 2, 3, 4 hoặc 5 lá cùng một con. Từ 2 đến 4 lá thì điểm thấp hơn bộ hợp, xung có cùng số lá. Đủ 5 lá là đủ 5 hành nên được tính kèm {COMBO.tuongSinh.ten}.</span></li>
       </ul>
       <p>Ba ký hiệu tròn, tam giác, vuông giống ký hiệu in trên lá. Khi bạn chọn một lá, các lá ghép được với nó sẽ hiện ký hiệu tương ứng.</p>
       <p>Không ghép được bộ nào thì là <b>{COMBO.docHanh.ten}</b>, chỉ một lá ăn điểm. Nếu các lá tính được nhiều cách, game lấy cách cao điểm nhất. Vì vậy khi có {CHUC_NANG["chu-cuoi"].ten}, {COMBO.docHanh.ten} đôi khi thắng cả {COMBO.tuXung.ten}.</p>
-      <h3>Combo ngũ hành</h3>
-      <p>5 lá cùng hành được ít nhất {Math.min(...HANH.map((h) => COMBO[`bo_${h}`].khi))} Khí. 5 lá đủ năm hành được {COMBO.nguHanh.khi} Khí. Nếu số tăng dần đi đúng vòng Mộc, Hỏa, Thổ, Kim, Thủy thì được {COMBO.tuongSinh.khi} Khí.</p>
+      <h3>{COMBO.dongHanh.ten} và {COMBO.nguQuy.ten}</h3>
+      <p><b>{COMBO.dongHanh.ten}:</b> 5 lá cùng hành, hành nào cũng được, có sẵn {COMBO.dongHanh.khi} Khí. Nếu trong 5 lá đó có combo con giáp thì được tính cả hai.</p>
+      <p><b>{COMBO.nguQuy.ten}:</b> 5 lá cùng một con vật, được cộng thêm {COMBO.nguQuy.khi} Khí. Bộ này rất hiếm. Từ 2 đến 4 lá cùng con vật thì không thành combo.</p>
       <h3>Giữa các màn</h3>
       <p>Dùng Lộc mua lá chức năng để ngồi lên chiếu, lá ngũ hành để nâng combo, lá hoa để gắn lên lá bài. Có {DS_HOA.length} loại hoa, mỗi loại một tác dụng.</p>
       <p>Hoa mua về nằm trong Túi. Vào màn, chọn 1 lá trên tay, bấm vào hoa rồi bấm Gắn. Hoa theo lá đó đến hết ván.</p>
