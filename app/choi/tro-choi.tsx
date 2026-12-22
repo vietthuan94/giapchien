@@ -12,7 +12,7 @@ import {
 } from "../../lib/giap/van-choi.ts";
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not } from "./am-thanh.ts";
 import { HinhBua, HinhGoi, HinhLoc } from "./hinh.tsx";
-import { LaBai, TheChucNang, TheHoa, TheNguHanh, anh, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
+import { type GoiY, LaBai, TheChucNang, TheHoa, TheNguHanh, anh, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
 
 const KHOA = "giap-van-1";
 const KHOA_CAI = "giap-cai-dat";
@@ -299,9 +299,10 @@ function BanChoi({ van, dien, chon, setChon, gui, nhan, xep, xepLai }: {
     keuChon();
   };
   const goiY = (l: La) => {
-    if (!laChon.length || coUp || chon.includes(l.id) || l.up || laChon.some((c) => c.so === l.so)) return undefined;
+    if (!laChon.length || coUp || chon.includes(l.id) || l.up) return undefined;
+    if (laChon.some((c) => c.so === l.so)) return ["cung" as const];
     const co = (ds: number[][]) => laChon.some((c) => cungNhom(ds, c.so, l.so));
-    return [co(NHOM_NHI_HOP) && "nhi", co(NHOM_TAM_HOP) && "tam", co(NHOM_TU_XUNG) && "xung"].filter(Boolean) as ("nhi" | "tam" | "xung")[];
+    return [co(NHOM_NHI_HOP) && "nhi", co(NHOM_TAM_HOP) && "tam", co(NHOM_TU_XUNG) && "xung"].filter(Boolean) as GoiY[];
   };
 
   let loiNhac: ReactNode = "Chọn từ 1 đến 5 lá để đánh, hoặc đổi lấy lá mới.";
@@ -621,8 +622,9 @@ function Luat() {
         <li><i className="nhi" /><span><b>Nhị Hợp:</b> {nhom(NHOM_NHI_HOP)}.</span></li>
         <li><i className="tam" /><span><b>Tam Hợp:</b> {nhom(NHOM_TAM_HOP)}.</span></li>
         <li><i className="xung" /><span><b>Tứ Hành Xung:</b> {nhom(NHOM_TU_XUNG)}.</span></li>
+        <li><i className="cung" /><span><b>Cùng con vật:</b> 2, 3, 4 hoặc 5 lá cùng một con. Từ 2 đến 4 lá thì điểm thấp hơn bộ hợp, xung có cùng số lá. Đủ 5 lá là đủ 5 hành nên được tính kèm Ngũ Hành Tương Sinh.</span></li>
       </ul>
-      <p>Ba ký hiệu tròn, tam giác, vuông giống ký hiệu in trên lá. Khi bạn chọn một lá, các lá hợp với nó sẽ hiện ký hiệu tương ứng.</p>
+      <p>Ba ký hiệu tròn, tam giác, vuông giống ký hiệu in trên lá. Khi bạn chọn một lá, các lá ghép được với nó sẽ hiện ký hiệu tương ứng.</p>
       <h3>Combo ngũ hành</h3>
       <p>5 lá cùng hành được ít nhất 5 Khí. 5 lá đủ năm hành được 3 Khí. Nếu số tăng dần đi đúng vòng Mộc, Hỏa, Thổ, Kim, Thủy thì được 10 Khí.</p>
       <h3>Giữa các màn</h3>

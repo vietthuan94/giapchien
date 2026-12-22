@@ -39,12 +39,18 @@ export const nhiHopVoi = (so: number) => NHOM_NHI_HOP.find((n) => n.includes(so)
 
 // ---------- Combo ----------
 
-export type ComboGiap = "docHanh" | "nhiHop" | "tamHop" | "tuXung" | "nhiTam";
+export type ComboCungCon = "capDoi" | "boBa" | "tuQuy" | "nguQuy";
+export type ComboGiap = "docHanh" | ComboCungCon | "nhiHop" | "tamHop" | "tuXung" | "nhiTam";
 export type ComboHanh = "bo_kim" | "bo_moc" | "bo_thuy" | "bo_hoa" | "bo_tho" | "nguHanh" | "tuongSinh";
 export type Combo = ComboGiap | ComboHanh;
 
 export const COMBO: Record<Combo, { ten: string; luc: number; khi: number; capLuc: number; capKhi: number; mota: string }> = {
   docHanh: { ten: "Độc Hành", luc: 5, khi: 0, capLuc: 10, capKhi: 1, mota: "Một lá lẻ, tính lá cho điểm cao nhất" },
+  // Cùng con vật. Lực gốc giữ đủ thấp để luôn thua Nhị Hợp, Tam Hợp, Tứ Hành Xung có chính con đó (khi cùng cấp, cùng Khí).
+  capDoi: { ten: "Cặp Đôi", luc: 5, khi: 0, capLuc: 5, capKhi: 1, mota: "2 lá cùng con vật" },
+  boBa: { ten: "Bộ Ba", luc: 15, khi: 0, capLuc: 10, capKhi: 1, mota: "3 lá cùng con vật" },
+  tuQuy: { ten: "Tứ Quý", luc: 30, khi: 0, capLuc: 15, capKhi: 1, mota: "4 lá cùng con vật" },
+  nguQuy: { ten: "Ngũ Quý", luc: 50, khi: 0, capLuc: 20, capKhi: 1, mota: "5 lá cùng con vật" },
   nhiHop: { ten: "Nhị Hợp", luc: 15, khi: 0, capLuc: 10, capKhi: 1, mota: "2 con hợp nhau" },
   tamHop: { ten: "Tam Hợp", luc: 35, khi: 0, capLuc: 15, capKhi: 1, mota: "3 con cùng nhóm tam hợp" },
   tuXung: { ten: "Tứ Hành Xung", luc: 60, khi: 0, capLuc: 20, capKhi: 1, mota: "4 con cùng nhóm xung" },
@@ -58,7 +64,7 @@ export const COMBO: Record<Combo, { ten: string; luc: number; khi: number; capLu
   bo_tho: { ten: "Thành Đầu Thổ", luc: 90, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá Thổ, thêm 40 Lực" },
 };
 export const THU_TU_COMBO: Combo[] = [
-  "tuongSinh", "bo_hoa", "bo_tho", "bo_kim", "bo_moc", "bo_thuy", "nguHanh", "nhiTam", "tuXung", "tamHop", "nhiHop", "docHanh",
+  "tuongSinh", "bo_hoa", "bo_tho", "bo_kim", "bo_moc", "bo_thuy", "nguHanh", "nhiTam", "tuXung", "tamHop", "nhiHop", "nguQuy", "tuQuy", "boBa", "capDoi", "docHanh",
 ];
 
 // ---------- Khung một ván ----------
@@ -134,11 +140,11 @@ export const SO_CHUC_NANG = {
 
 export type NguHanhId = Hanh | "thai-cuc";
 export const LA_NGU_HANH: Record<NguHanhId, { ten: string; nang: Combo[]; mota: string }> = {
-  kim: { ten: "Kim", nang: ["bo_kim", "tuXung"], mota: "Nâng 1 cấp Tứ Hành Xung và Kiếm Phong Kim." },
-  moc: { ten: "Mộc", nang: ["bo_moc", "tamHop"], mota: "Nâng 1 cấp Tam Hợp và Đại Lâm Mộc." },
+  kim: { ten: "Kim", nang: ["bo_kim", "tuXung", "tuQuy"], mota: "Nâng 1 cấp Kiếm Phong Kim, Tứ Hành Xung và Tứ Quý." },
+  moc: { ten: "Mộc", nang: ["bo_moc", "tamHop", "boBa"], mota: "Nâng 1 cấp Đại Lâm Mộc, Tam Hợp và Bộ Ba." },
   thuy: { ten: "Thủy", nang: ["bo_thuy", "nhiHop"], mota: "Nâng 1 cấp Nhị Hợp và Đại Hải Thủy." },
-  hoa: { ten: "Hỏa", nang: ["bo_hoa", "nhiTam"], mota: "Nâng 1 cấp Nhị Tam Hợp và Tích Lịch Hỏa." },
-  tho: { ten: "Thổ", nang: ["bo_tho", "docHanh"], mota: "Nâng 1 cấp Độc Hành và Thành Đầu Thổ." },
+  hoa: { ten: "Hỏa", nang: ["bo_hoa", "nhiTam", "nguQuy"], mota: "Nâng 1 cấp Tích Lịch Hỏa, Nhị Tam Hợp và Ngũ Quý." },
+  tho: { ten: "Thổ", nang: ["bo_tho", "docHanh", "capDoi"], mota: "Nâng 1 cấp Thành Đầu Thổ, Độc Hành và Cặp Đôi." },
   "thai-cuc": { ten: "Thái Cực", nang: ["nguHanh", "tuongSinh"], mota: "Nâng 1 cấp Ngũ Hành và Ngũ Hành Tương Sinh." },
 };
 export const DS_NGU_HANH = Object.keys(LA_NGU_HANH) as NguHanhId[];
