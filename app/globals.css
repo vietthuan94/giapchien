@@ -92,7 +92,7 @@ header p {
   -webkit-tap-highlight-color: transparent;
 }
 
-.la img { display: block; width: 100%; height: 100%; }
+.la img { display: block; width: 100%; height: 100%; border-radius: 5% / 3.6%; }
 
 .la[aria-pressed="true"] {
   z-index: 2;
@@ -143,3 +143,19 @@ footer p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .la { animation: none; transition: none; }
 }
+
+.vao-choi {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 10px 34px 13px;
+  border: 2px solid var(--muc);
+  border-radius: 9px;
+  background: #a3161f;
+  box-shadow: 0 5px 0 var(--muc);
+  color: #fff4df;
+  font: 700 23px/1.2 var(--font-tieu-de), sans-serif;
+  text-decoration: none;
+}
+
+.vao-choi:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--muc); }
+.vao-choi:focus-visible { outline: 4px solid var(--muc); outline-offset: 4px; }

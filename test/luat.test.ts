@@ -1,0 +1,129 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chamDiem, type BoiCanh, type La } from "../lib/giap/cham-diem.ts";
+import { giaThat, laTheoId, lam, mocDiem, vanMoi, viSaoKhong, type Van } from "../lib/giap/van-choi.ts";
+import { NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, type ChucNangId, type Hanh, type HoaId } from "../lib/giap/du-lieu.ts";
+import { choiHet } from "./may-choi.ts";
+
+let ke = 1;
+const la = (so: number, hanh: Hanh, hoa?: HoaId): La => ({ id: ke++, so, hanh, cong: 0, hoa });
+const khach = (id: ChucNangId, tich = 0) => ({ ma: ke++, id, tich, gia: 4 });
+const bc = (x: Partial<BoiCanh> = {}): BoiCanh => ({ tay: [], khach: [], cap: {}, boss: [], dem: false, lanThu: 1, comboDaDanh: [], ...x });
+const cham = (bo: La[], x: Partial<BoiCanh> = {}) => {
+  const k = chamDiem(bo, bc(x));
+  return { luc: k.luc, khi: k.khi, diem: k.diem, giap: k.giap, hanh: k.hanh };
+};
+
+test("mỗi nhóm hợp xung phủ đúng 12 con, mỗi con một lần", () => {
+  for (const n of [NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG]) assert.deepEqual(n.flat().sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+});
+
+test("điểm các bộ trong bản ý tưởng", () => {
+  const d = (...b: [number, Hanh][]) => cham(b.map(([s, h]) => la(s, h)));
+  assert.equal(d([1, "kim"], [2, "thuy"]).diem, 18);
+  assert.equal(d([1, "kim"], [2, "kim"]).diem, 36);
+  assert.equal(d([9, "kim"], [1, "moc"], [5, "tho"]).diem, 50);
+  assert.equal(d([9, "kim"], [1, "kim"], [5, "kim"]).diem, 150);
+  assert.equal(d([1, "hoa"], [7, "hoa"], [4, "kim"], [10, "moc"]).diem, 164);
+  assert.equal(d([9, "kim"], [1, "kim"], [5, "kim"], [3, "moc"], [12, "tho"]).diem, 300);
+  assert.equal(d([9, "thuy"], [1, "thuy"], [5, "thuy"], [3, "thuy"], [12, "thuy"]).diem, 750);
+  assert.equal(d([9, "thuy"], [1, "hoa"], [5, "kim"], [3, "moc"], [12, "tho"]).diem, 345);
+  const ts = d([1, "moc"], [3, "hoa"], [5, "tho"], [9, "kim"], [12, "thuy"]);
+  assert.equal(ts.hanh, "tuongSinh");
+  assert.equal(ts.diem, 1150);
+});
+
+test("độc hành lấy lá lớn nhất, lá thừa không ăn điểm", () => {
+  const k = cham([la(1, "kim"), la(12, "moc")]);
+  assert.deepEqual([k.giap, k.luc, k.khi], ["docHanh", 17, 1]);
+});
+
+test("hoa trên lá", () => {
+  assert.deepEqual(cham([la(12, "kim", "sen")]).luc, 37);
+  assert.deepEqual(cham([la(12, "kim", "dao")]).khi, 3);
+  assert.deepEqual(cham([la(12, "kim", "lan")]).luc, 29);
+  assert.deepEqual(cham([la(1, "kim", "cuc"), la(2, "moc")]).khi, 2);
+  assert.deepEqual(cham([la(12, "kim", "quynh")]).khi, 1);
+  assert.deepEqual(cham([la(12, "kim", "quynh")], { dem: true }).khi, 2);
+  assert.deepEqual(cham([la(12, "kim")], { tay: [la(1, "moc", "sung")] }).khi, 2);
+});
+
+test("lá chức năng", () => {
+  const doi = () => [la(5, "kim"), la(10, "moc")];
+  assert.equal(cham(doi(), { khach: [khach("rong-tien")] }).khi, 2);
+  assert.equal(cham(doi(), { khach: [khach("dot-kich"), khach("rong-tien")], lanThu: 0 }).khi, 8);
+  assert.equal(cham(doi(), { khach: [khach("dot-kich"), khach("ly-thong")], lanThu: 0 }).khi, 7);
+  assert.equal(cham([la(5, "tho")], { khach: [khach("son-tinh"), khach("thuy-tinh", 10)] }).luc, 10 + 30 + 20);
+  const than = cham([la(9, "kim"), la(1, "kim"), la(12, "kim")], { khach: [khach("hoa-than")], lanThu: 0 });
+  assert.equal(than.giap, "tamHop");
+});
+
+test("boss và giải hạn", () => {
+  assert.equal(cham([la(9, "kim"), la(1, "moc"), la(5, "tho")], { boss: [2] }).luc, 50, "có Tý nên giải được Sửu");
+  assert.equal(cham([la(3, "kim"), la(7, "moc"), la(11, "tho")], { boss: [2] }).luc, 18 + 21);
+  assert.equal(cham([la(12, "kim")], { boss: [7] }).diem, 9);
+  assert.equal(cham([la(12, "kim")], { boss: [8] }).luc, 5);
+  assert.equal(cham([la(12, "kim", "sen")], { boss: [11] }).luc, 17);
+});
+
+test("bộ bài có 60 lá, không trùng, và ván lưu được thành JSON", () => {
+  const v = vanMoi(7);
+  assert.equal(new Set(v.bo.map((l) => l.hanh + l.so)).size, 60);
+  assert.deepEqual(lam(JSON.parse(JSON.stringify(v)), { t: "vaoMan" }).van.tay, lam(v, { t: "vaoMan" }).van.tay);
+  assert.equal(v.bossVan.length, 8);
+  assert.equal(v.bossVan[7].length, 2);
+});
+
+test("không làm được hành động sai luật", () => {
+  let v = vanMoi(3);
+  assert.ok(viSaoKhong(v, { t: "danh", la: [1] }));
+  v = lam(v, { t: "vaoMan" }).van;
+  assert.equal(v.tay.length, 9);
+  assert.ok(viSaoKhong(v, { t: "danh", la: v.tay.slice(0, 6) }));
+  assert.ok(viSaoKhong(v, { t: "danh", la: [] }));
+  assert.ok(viSaoKhong(v, { t: "mua", ma: 1 }));
+});
+
+test("gắn hoa, xoay hành rồi trả lại hành cũ khi hết màn", () => {
+  let v = lam(vanMoi(5), { t: "vaoMan" }).van;
+  v.khach.push(khach("xoay-can-khon"));
+  const id = v.tay[0];
+  const cu = laTheoId(v, id).hanh;
+  v = lam(v, { t: "xoay", la: id }).van;
+  assert.notEqual(laTheoId(v, id).hanh, cu);
+  assert.ok(viSaoKhong(v, { t: "xoay", la: id }), "mỗi lần đánh chỉ xoay một lần");
+  v.diem = 9999;
+  v = lam(v, { t: "danh", la: [v.tay[1]] }).van;
+  assert.equal(v.pha, "tongKet");
+  assert.equal(laTheoId(v, id).hanh, cu);
+});
+
+test("máy chơi nhiều ván không gặp lỗi, số lá luôn khớp", () => {
+  const kiem = (v: Van) => {
+    if (v.pha === "choi") assert.equal(new Set([...v.tay, ...v.rut, ...v.phe]).size, v.bo.length);
+    assert.ok(v.loc >= 0 && Number.isFinite(v.diem));
+    assert.ok(v.khach.length <= 6 && v.tui.length <= 3);
+  };
+  for (let h = 1; h <= 8; h++) {
+    const c = choiHet(h * 77, (_, __, s) => kiem(s));
+    assert.ok(c.pha === "thua" || c.pha === "thang");
+  }
+});
+
+test("đi được trọn 24 màn tới lúc thắng", () => {
+  let v = vanMoi(11);
+  const man: string[] = [];
+  while (v.pha !== "thang") {
+    if (v.pha === "chonMan") {
+      man.push(`${v.chang}.${v.man}`);
+      v = lam(v, { t: "vaoMan" }).van;
+      v.diem = mocDiem(v.chang, v.man);
+    } else if (v.pha === "choi") v = lam(v, { t: "danh", la: [v.tay[0]] }).van;
+    else if (v.pha === "tongKet") v = lam(v, { t: "nhanThuong" }).van;
+    else {
+      assert.ok(giaThat(v, 4, "chucNang") >= 1);
+      v = lam(v, { t: "roiCho" }).van;
+    }
+  }
+  assert.equal(new Set(man).size, 24);
+});

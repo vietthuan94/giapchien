@@ -1,3 +1,4 @@
+import Link from "next/link";
 import XoeBai from "./xoe-bai";
 
 export default function TrangChu() {
@@ -6,7 +7,8 @@ export default function TrangChu() {
       <VanGo />
       <header>
         <h1>Giáp</h1>
-        <p>Game thẻ bài mười hai con giáp cho một người chơi. Sắp mở, chơi ngay trên trình duyệt.</p>
+        <p>Game thẻ bài mười hai con giáp cho một người chơi, chơi ngay trên trình duyệt.</p>
+        <Link className="vao-choi" href="/choi">Chơi ngay</Link>
       </header>
       <XoeBai />
       <footer>

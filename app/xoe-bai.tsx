@@ -4,11 +4,11 @@ import Image from "next/image";
 import { useState } from "react";
 
 const LA_BAI = [
-  { hinh: "chuot", ten: "Tý", con: "Chuột", so: 1 },
-  { hinh: "khi", ten: "Thân", con: "Khỉ", so: 9 },
-  { hinh: "ho", ten: "Dần", con: "Hổ", so: 3 },
-  { hinh: "rong", ten: "Thìn", con: "Rồng", so: 5 },
-  { hinh: "meo", ten: "Mão", con: "Mèo", so: 4 },
+  { hinh: "hoa-1", ten: "Tý", con: "Chuột", so: 1 },
+  { hinh: "moc-9", ten: "Thân", con: "Khỉ", so: 9 },
+  { hinh: "kim-3", ten: "Dần", con: "Hổ", so: 3 },
+  { hinh: "thuy-5", ten: "Thìn", con: "Rồng", so: 5 },
+  { hinh: "tho-4", ten: "Mão", con: "Mèo", so: 4 },
 ];
 
 export default function XoeBai() {
@@ -28,7 +28,7 @@ export default function XoeBai() {
             aria-label={`Lá ${l.ten}, con ${l.con}, số ${l.so}`}
             onClick={() => setChon(i)}
           >
-            <Image src={`/the/${l.hinh}.webp`} alt="" width={690} height={963} sizes="(max-width: 700px) 34vw, 270px" priority />
+            <Image src={`/the/${l.hinh}.webp`} alt="" width={732} height={1027} sizes="(max-width: 700px) 34vw, 270px" priority />
           </button>
         ))}
       </div>

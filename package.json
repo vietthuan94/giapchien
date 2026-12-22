@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test test/*.test.ts",
+    "do-kho": "node test/do-kho.ts"
   },
   "engines": {
     "node": ">=20.9.0"
@@ -20,5 +22,6 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.1.2"
-  }
+  },
+  "type": "module"
 }

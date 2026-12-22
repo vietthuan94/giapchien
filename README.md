@@ -1,14 +1,27 @@
 # Giáp
 
-Game thẻ bài mười hai con giáp, chơi trên trình duyệt. Hiện mới có trang mở đầu.
+Game thẻ bài mười hai con giáp cho một người chơi, chơi trên trình duyệt. Một ván có 8 chặng, mỗi chặng 3 màn, màn thứ ba có con giáp đứng gác.
 
-Dùng Next.js, chạy trên Vercel. Trang này chưa cần database.
+Dùng Next.js, chạy trên Vercel. Chưa cần database: ván đang chơi được lưu trong trình duyệt của người chơi.
 
 ```bash
 npm install
-npm run dev
+npm run dev      # mở http://localhost:3000
+npm test         # kiểm luật chơi
+npm run do-kho   # cho máy chơi thử nhiều ván, xem tỉ lệ thắng
 ```
 
-Mở http://localhost:3000.
+## Muốn sửa gì thì mở file nào
 
-Hình lá bài nằm trong `public/the`, đang cắt từ ảnh chụp bộ boardgame. Có file gốc thì thay vào, giữ nguyên tên file.
+| Việc | Chỗ sửa |
+|---|---|
+| Mốc điểm, tiền thưởng, số lần đánh, giá, câu mô tả lá | `lib/giap/du-lieu.ts` |
+| Cách tính điểm và nhận ra combo | `lib/giap/cham-diem.ts` |
+| Diễn biến ván: chợ, gói, boss, thắng thua | `lib/giap/van-choi.ts` |
+| Giao diện bàn chơi | `app/choi/tro-choi.tsx`, `app/choi/choi.css` |
+| Icon hoa, icon lá chức năng | `app/choi/hinh.tsx` |
+
+## Hình
+
+- `public/the/<hành>-<số>.webp`: 60 lá con giáp, số 1 (Tý) đến 12 (Hợi). `public/the/nho` là bản nhỏ dùng trong ván.
+- `public/tranh`: tranh lá chức năng và lá ngũ hành. Thiếu ảnh nào thì game dùng icon. Cách tạo: xem `tranh/PROMPT.md`.

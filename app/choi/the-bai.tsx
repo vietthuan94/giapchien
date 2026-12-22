@@ -1,0 +1,76 @@
+import type { ReactNode } from "react";
+import { CHUC_NANG, HOA, LA_NGU_HANH, TEN_HANG, TEN_HANH, tenChi, tenCon, type ChucNangId, type HoaId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
+import { soCua, type La } from "../../lib/giap/cham-diem.ts";
+import { HinhChucNang, HinhHanh, HinhHoa } from "./hinh.tsx";
+
+/** Thư mục chứa ảnh. Bản nhúng ở nơi khác thì đổi bằng datGoc. */
+let goc = "/";
+export const datGoc = (g: string) => void (goc = g);
+export const anh = (duong: string) => goc + duong;
+
+/** Tranh có sẵn trong public/tranh, đọc lúc build. Lá nào chưa có tranh thì dùng icon. */
+export type KhoTranh = Record<string, string>;
+let kho: KhoTranh = {};
+export const datTranh = (k: KhoTranh) => void (kho = k);
+
+export const tenLa = (l: La) => `${tenChi(l.so)} ${TEN_HANH[l.hanh]}`;
+
+export function LaBai({ la, chon, goiY, bay, onClick, chu, tat }: {
+  la: La; chon?: boolean; goiY?: ("nhi" | "tam" | "xung")[]; bay?: string; chu?: string; tat?: boolean; onClick?: () => void;
+}) {
+  const mota = la.up ? "Lá úp" : `${tenLa(la)}, con ${tenCon(la.so)}, số ${soCua(la)}${la.hoa ? `, ${HOA[la.hoa].ten}` : ""}`;
+  const trong = la.up ? (
+    <img src={anh("khung/mat-sau.webp")} alt="" draggable={false} />
+  ) : (
+    <>
+      <img src={anh(`the/nho/${la.hanh}-${la.so}.webp`)} alt="" draggable={false} />
+      <span className="dau-hanh"><HinhHanh id={la.hanh} /></span>
+      {la.hoa && <span className="dau-hoa"><HinhHoa id={la.hoa} /></span>}
+      {la.cong > 0 && <span className="dau-cong">+{la.cong}</span>}
+      {goiY?.length ? <span className="goi-y">{goiY.map((g) => <i key={g} className={g} />)}</span> : null}
+    </>
+  );
+  const lop = `la-bai${chon ? " chon" : ""}${bay ? ` ${bay}` : ""}`;
+  return (
+    <span className="cho-la">
+      {onClick ? (
+        <button type="button" className={lop} aria-pressed={!!chon} aria-label={mota} title={mota} onClick={onClick} disabled={tat}>{trong}</button>
+      ) : (
+        <span className={lop} role="img" aria-label={mota}>{trong}</span>
+      )}
+      {chu && <b className="noi" key={chu}>{chu}</b>}
+    </span>
+  );
+}
+
+/** Thẻ dùng khung của bộ bài gốc: lá chức năng, lá ngũ hành, lá hoa. */
+function TheKhung({ khung, tranh, ten, goc: g, children }: { khung: string; tranh?: string; ten: string; goc?: ReactNode; children: ReactNode }) {
+  return (
+    <span className="the-khung" role="img" aria-label={ten}>
+      <img src={anh(`khung/${khung}.webp`)} alt="" draggable={false} />
+      {tranh ? (
+        <img className="tranh" src={anh(tranh)} alt="" draggable={false} style={{ maskImage: `url(${anh("khung/mat-na.webp")})`, WebkitMaskImage: `url(${anh("khung/mat-na.webp")})` }} />
+      ) : (
+        <span className="ve">{children}</span>
+      )}
+      {g && <span className="goc">{g}</span>}
+      <span className="ten-the">{ten}</span>
+    </span>
+  );
+}
+
+export const TheChucNang = ({ id, tich }: { id: ChucNangId; tich?: number }) => {
+  const c = CHUC_NANG[id];
+  const cham = c.hang === "thuong" ? 1 : c.hang === "quy" ? 2 : 3;
+  return (
+    <TheKhung khung={c.hang} tranh={kho[`chuc-nang/${id}`]} ten={c.ten} goc={tich ? <b>{tich}</b> : <span className="cham" title={TEN_HANG[c.hang]}>{"◆".repeat(cham)}</span>}>
+      <HinhChucNang id={id} />
+    </TheKhung>
+  );
+};
+export const TheNguHanh = ({ id }: { id: NguHanhId }) => (
+  <TheKhung khung={id} tranh={kho[`ngu-hanh/${id}`]} ten={LA_NGU_HANH[id].ten}><HinhHanh id={id} /></TheKhung>
+);
+export const TheHoa = ({ id }: { id: HoaId }) => (
+  <TheKhung khung="hoa-sac" ten={HOA[id].ten}><HinhHoa id={id} /></TheKhung>
+);
