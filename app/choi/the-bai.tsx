@@ -24,7 +24,6 @@ export function LaBai({ la, chon, goiY, bay, onClick, chu, tat, kieu }: {
     <>
       <span className={`chu-nen h-${la.hanh}`} aria-hidden="true"><b>{la.so}</b>{tenChi(la.so)}</span>
       <img src={anh(`the/nho/${la.hanh}-${la.so}.webp`)} alt="" decoding="sync" onError={anHinh} draggable={false} />
-      <span className="dau-hanh"><HinhHanh id={la.hanh} /></span>
       {la.hoa && <span className="dau-hoa"><HinhHoa id={la.hoa} /></span>}
       {la.cong > 0 && <span className="dau-cong">+{la.cong}</span>}
       {goiY?.length ? <span className="goi-y">{goiY.map((g) => <i key={g} className={g} />)}</span> : null}

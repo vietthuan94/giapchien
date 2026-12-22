@@ -712,7 +712,7 @@ function Luat() {
     <div className="luat">
       <p><b>Mục tiêu:</b> trong 4 lần đánh, gom đủ điểm của màn. Đủ điểm là qua màn ngay. Thiếu điểm thì ván kết thúc.</p>
       <p><b>Mỗi lượt:</b> chọn 1 đến 5 lá trong 9 lá trên tay rồi bấm Đánh, hoặc bấm Đổi bài để bỏ chúng và rút lá mới.</p>
-      <p><b>Điểm = Lực × Khí.</b> Lực là điểm của combo cộng số in trên các lá ăn điểm. Khí là số lá cùng hành, tức cùng màu nền.</p>
+      <p><b>Điểm = Lực × Khí.</b> Lực là điểm của combo cộng số in trên các lá ăn điểm. Khí là số lá cùng hành. Màu nền cho biết hành: vàng là Kim, xanh lá là Mộc, xanh xám là Thủy, đỏ gạch là Hỏa, nâu là Thổ.</p>
       <h3>Combo con giáp</h3>
       <ul>
         <li><i className="nhi" /><span><b>{COMBO.nhiHop.ten}:</b> {nhom(NHOM_NHI_HOP)}.</span></li>

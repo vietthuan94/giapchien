@@ -128,9 +128,8 @@
 .h-tho { background: #54301a; }
 button.la-bai { transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.16s; }
 button.la-bai.chon { transform: translateY(calc(var(--w) * -0.16)); box-shadow: 0 0 0 3px #ffe08a, 0 10px 16px rgb(30 17 8 / 0.5); z-index: 1; }
-.dau-hanh, .dau-hoa, .dau-cong, .goi-y { position: absolute; pointer-events: none; }
-.dau-hanh { left: 5%; bottom: 4%; width: 21%; aspect-ratio: 1; padding: 2%; border-radius: 50%; background: var(--be-nhat); box-shadow: 0 0 0 1px var(--muc); }
-.dau-hanh svg, .dau-hoa svg { display: block; width: 100%; height: 100%; }
+.dau-hoa, .dau-cong, .goi-y { position: absolute; pointer-events: none; }
+.dau-hoa svg { display: block; width: 100%; height: 100%; }
 .dau-hoa { right: 1%; top: 1%; width: 40%; aspect-ratio: 1; padding: 2%; border-radius: 50%; background: var(--be-nhat); box-shadow: 0 0 0 1.5px var(--muc); }
 .dau-cong { left: 28%; top: 1.5%; padding: 1px 5px; border-radius: 5px; background: var(--muc); color: #ffe08a; font-size: max(12px, calc(var(--w) * 0.14)); line-height: 1.2; }
 .goi-y { left: 0; right: 0; bottom: -10px; display: flex; justify-content: center; gap: 4px; }
