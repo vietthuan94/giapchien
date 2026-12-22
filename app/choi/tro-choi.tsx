@@ -310,7 +310,10 @@ function BanChoi({ van, dien, chon, setChon, gui, nhan, xep, xepLai }: {
   else if (kq) {
     const an = (dien?.la ?? laChon).length - kq.anDiem.length;
     const mot = laChon.length === 1 && !dien ? laChon[0] : undefined;
-    loiNhac = mot?.hoa ? `${tenLa(mot)}, ${HOA[mot.hoa].ten}: ${HOA[mot.hoa].mota}` : kq.giaiHan.length ? `Đã giải luật của ${kq.giaiHan.map(tenChi).join(" và ")}.` : an > 0 ? `${an} lá thừa không ăn điểm.` : "Mọi lá đều ăn điểm.";
+    const nho = van.khach.filter((k) => (k.id === "chu-cuoi" || k.id === "thach-sanh") && kq.buoc.some((b) => b.loai === "khach" && b.ma === k.ma)).map((k) => k.id);
+    const thua = nho.includes("thach-sanh") ? `${an} lá thừa cộng Lực nhờ Thạch Sanh.` : `${an} lá thừa không ăn điểm.`;
+    if (kq.boQua) loiNhac = <b className="vi-sao">Cũng là {tenBo(kq.boQua)}, {so(kq.boQua.diem)} điểm. Độc Hành cao hơn{nho.length > 0 && ` nhờ ${nho.map((id) => CHUC_NANG[id].ten).join(" và ")}`}.</b>;
+    else loiNhac = mot?.hoa ? `${tenLa(mot)}, ${HOA[mot.hoa].ten}: ${HOA[mot.hoa].mota}` : kq.giaiHan.length ? `Đã giải luật của ${kq.giaiHan.map(tenChi).join(" và ")}.` : an > 0 ? thua : "Mọi lá đều ăn điểm.";
   }
 
   return (
@@ -625,6 +628,7 @@ function Luat() {
         <li><i className="cung" /><span><b>Cùng con vật:</b> 2, 3, 4 hoặc 5 lá cùng một con. Từ 2 đến 4 lá thì điểm thấp hơn bộ hợp, xung có cùng số lá. Đủ 5 lá là đủ 5 hành nên được tính kèm Ngũ Hành Tương Sinh.</span></li>
       </ul>
       <p>Ba ký hiệu tròn, tam giác, vuông giống ký hiệu in trên lá. Khi bạn chọn một lá, các lá ghép được với nó sẽ hiện ký hiệu tương ứng.</p>
+      <p>Không ghép được bộ nào thì là <b>Độc Hành</b>, chỉ một lá ăn điểm. Nếu các lá tính được nhiều cách, game lấy cách cao điểm nhất. Vì vậy khi có Chú Cuội, Độc Hành đôi khi thắng cả Tứ Hành Xung.</p>
       <h3>Combo ngũ hành</h3>
       <p>5 lá cùng hành được ít nhất 5 Khí. 5 lá đủ năm hành được 3 Khí. Nếu số tăng dần đi đúng vòng Mộc, Hỏa, Thổ, Kim, Thủy thì được 10 Khí.</p>
       <h3>Giữa các màn</h3>

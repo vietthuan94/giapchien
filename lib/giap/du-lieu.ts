@@ -45,7 +45,7 @@ export type ComboHanh = "bo_kim" | "bo_moc" | "bo_thuy" | "bo_hoa" | "bo_tho" | 
 export type Combo = ComboGiap | ComboHanh;
 
 export const COMBO: Record<Combo, { ten: string; luc: number; khi: number; capLuc: number; capKhi: number; mota: string }> = {
-  docHanh: { ten: "Độc Hành", luc: 5, khi: 0, capLuc: 10, capKhi: 1, mota: "Một lá lẻ, tính lá cho điểm cao nhất" },
+  docHanh: { ten: "Độc Hành", luc: 5, khi: 0, capLuc: 10, capKhi: 1, mota: "Không ghép được bộ nào, chỉ 1 lá cho điểm cao nhất được tính" },
   // Cùng con vật. Lực gốc giữ đủ thấp để luôn thua Nhị Hợp, Tam Hợp, Tứ Hành Xung có chính con đó (khi cùng cấp, cùng Khí).
   capDoi: { ten: "Cặp Đôi", luc: 5, khi: 0, capLuc: 5, capKhi: 1, mota: "2 lá cùng con vật" },
   boBa: { ten: "Bộ Ba", luc: 15, khi: 0, capLuc: 10, capKhi: 1, mota: "3 lá cùng con vật" },
