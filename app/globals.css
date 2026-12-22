@@ -1,3 +1,10 @@
+/* Chữ nội dung: máy nào đã cài TH-HC Appareo thì dùng font đó, máy khác dùng font trong app/font/noi-dung.ts.
+   Giấy phép của Appareo không cho phát lại file font, nên chỉ gọi tên chứ không đưa file vào web. */
+@font-face { font-family: "Appareo"; src: local("TH-HC Appareo Black"), local("TH-HC-AppareoBlack"); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: "Appareo"; src: local("TH-HC Appareo Black Italic"), local("TH-HC-AppareoBlackItalic"); font-weight: 100 900; font-style: italic; }
+
+html { --chu: "Appareo", var(--font-noi-dung), Georgia, serif; }
+
 :root {
   color-scheme: light;
   --giay: #f0e5cd;
@@ -14,7 +21,7 @@ html, body { margin: 0; }
 body {
   background: var(--giay) url("/giay.webp");
   color: var(--muc);
-  font: 500 18px/1.5 var(--font-noi-dung), Georgia, serif;
+  font: 500 18px/1.5 var(--chu);
 }
 
 main {
