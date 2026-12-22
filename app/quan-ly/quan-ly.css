@@ -105,3 +105,36 @@ html:has(.quan-ly) { scroll-behavior: smooth; }
   .ql-to .chu { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { html:has(.quan-ly) { scroll-behavior: auto; } }
+
+/* ---------- Đăng nhập và sửa thẻ ---------- */
+.ql-dau { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.ql-vao { min-height: 40px; padding: 4px 14px 5px; border: 1.5px solid var(--be); border-radius: 8px; background: none; color: #f3e3bd !important; font-size: 16px !important; }
+@media (hover: hover) { .ql-vao:hover { background: rgb(206 175 115 / 0.16); } }
+.giap.quan-ly .bang-noi { color: var(--muc); }
+.ql-cua { width: min(420px, 100% - 24px); }
+.ql-cua label { display: grid; gap: 6px; font-size: 17px; }
+.ql-cua input { border-color: var(--muc); }
+.ql-cua .nut { justify-self: start; }
+.ql-loi { padding: 9px 14px; border-radius: 8px; background: var(--do); color: #fff4df; font-size: 17px; }
+
+.nhan-the { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ql-the .nhan-the .gia { margin: 0; }
+.dau-sua { display: inline-block; padding: 1px 9px 2px; border-radius: 6px; background: var(--ngoc); color: #fff; font: 600 14px/1.5 var(--font-tieu-de), sans-serif; white-space: nowrap; }
+.dau-sua.tat { background: var(--do); }
+.ql-the.tat .hinh { filter: grayscale(1); opacity: 0.5; }
+.sua-nho { margin-left: 6px; min-height: 32px; padding: 2px 12px 3px; border: 1.5px solid var(--muc); border-radius: 7px; background: var(--be-nhat); font: 600 14px var(--font-tieu-de), sans-serif !important; }
+
+.ql-to form.trong { margin: 0; }
+.ql-to .khong-hinh { grid-template-columns: minmax(0, 1fr); }
+.ql-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; align-items: start; margin: 0; padding: 0; border: 0; }
+.ql-form label { display: grid; gap: 4px; font-size: 16px; line-height: 1.3; }
+.ql-form .rong { grid-column: 1 / -1; }
+.ql-form input:not([type="checkbox"]), .ql-form select {
+  width: 100%; min-height: 44px; padding: 4px 12px; border: 2px solid var(--muc); border-radius: 8px; background: #fbf4e2; color: var(--muc);
+  font: 600 18px var(--font-noi-dung), serif;
+}
+.ql-form small { font-size: 14px; color: var(--gach); }
+.ql-form .bat { grid-template-columns: auto 1fr; gap: 12px; align-items: center; min-height: 44px; cursor: pointer; }
+.ql-form .bat input { width: 26px; height: 26px; margin: 0; accent-color: var(--ngoc); }
+.ql-bao { min-height: 1.5em; margin: 0 0 6px !important; font-size: 16px; font-weight: 600; color: var(--ngoc); }
+.ql-bao.sai { color: var(--do); }

@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { datTranh, type KhoTranh } from "../choi/the-bai.tsx";
-import { DANH_MUC, PHU_PHAN, TEN_PHAN, type Muc, type Nhom } from "./danh-muc.tsx";
+import { apDung, suaDuoc, type BanChinh } from "../../lib/giap/chinh-sua.ts";
+import { ToMau, datTranh, type KhoTranh } from "../choi/the-bai.tsx";
+import { PHU_PHAN, TEN_PHAN, danhMuc, type Muc, type Nhom } from "./danh-muc.tsx";
+import { CuaVao } from "./cua-vao.tsx";
+import { XemTo } from "./xem-to.tsx";
 
 const thuong = (s: string) => s.normalize("NFC").toLowerCase();
 const boDau = (s: string) => thuong(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replaceAll("đ", "d");
@@ -15,15 +18,17 @@ function locMuc(ds: Muc[], tim: string) {
   return ds.filter((m) => doi(`${m.ten} ${m.mota} ${TEN_PHAN[m.phan ?? ""] ?? ""}`).includes(q));
 }
 
-export default function KhoThe({ tranh }: { tranh: KhoTranh }) {
+export default function KhoThe({ tranh, ban, vao, thieu, loi }: { tranh: KhoTranh; ban: BanChinh; vao: boolean; thieu?: string; loi: boolean }) {
   datTranh(tranh);
+  apDung(ban);
   const [tim, setTim] = useState("");
   const [mo, setMo] = useState<string>();
-  const [dangXem, setDangXem] = useState(DANH_MUC[0].id);
-  const nhom = DANH_MUC.map((n) => ({ ...n, tong: n.muc.length, muc: locMuc(n.muc, tim) }));
+  const [dangXem, setDangXem] = useState("chuc-nang");
+  const nhom = danhMuc().map((n) => ({ ...n, tong: n.muc.length, muc: locMuc(n.muc, tim) }));
   const hien = nhom.filter((n) => n.muc.length);
-  const xemDuoc = hien.filter((n) => n.kieu === "the" || n.kieu === "bo").flatMap((n) => n.muc);
-  const viTri = xemDuoc.findIndex((m) => m.ma === mo);
+  // Combo không có hình nên chỉ mở to khi được sửa.
+  const xemDuoc = hien.filter((n) => n.kieu === "the" || n.kieu === "bo" || (vao && n.kieu === "combo")).flatMap((n) => n.muc.map((m) => m.ma));
+  const viTri = mo ? xemDuoc.indexOf(mo) : -1;
 
   // Mục đang ở gần đầu màn hình thì sáng lên trong danh mục.
   useEffect(() => {
@@ -40,7 +45,7 @@ export default function KhoThe({ tranh }: { tranh: KhoTranh }) {
   return (
     <main className="giap quan-ly">
       <aside className="ql-ben">
-        <h1>Thẻ bài Giáp</h1>
+        <div className="ql-dau"><h1>Thẻ bài Giáp</h1><CuaVao vao={vao} thieu={thieu} /></div>
         <input type="search" value={tim} onChange={(e) => setTim(e.target.value)} placeholder="Tìm tên hoặc tác dụng" aria-label="Tìm thẻ theo tên hoặc tác dụng" />
         <nav className="ql-muc" aria-label="Các loại thẻ">
           {nhom.map((n) => (
@@ -49,30 +54,37 @@ export default function KhoThe({ tranh }: { tranh: KhoTranh }) {
         </nav>
       </aside>
       <div className="ql-than">
+        {loi && <p className="ql-loi">Chưa đọc được số liệu đã sửa nên trang đang hiện số gốc và tạm khóa phần sửa. Tải lại trang sau ít phút.</p>}
         {hien.map((n) => (
           <section key={n.id} id={n.id} className="ql-nhom">
             <header>
               <h2>{n.ten} <span>{n.muc.length === n.tong ? `${n.tong} ${n.donVi}` : `${n.muc.length} trên ${n.tong} ${n.donVi}`}</span></h2>
               <p>{n.gioiThieu}</p>
             </header>
-            <NoiDung nhom={n} mo={setMo} />
+            <NoiDung nhom={n} ban={ban} vao={vao} mo={setMo} />
           </section>
         ))}
         {!hien.length && <div className="ql-trong"><p>Không có thẻ nào khớp với “{tim.trim()}”.</p><button className="nut" onClick={() => setTim("")}>Xem lại tất cả</button></div>}
       </div>
-      {viTri >= 0 && <XemTo muc={xemDuoc[viTri]} truoc={xemDuoc[viTri - 1]} sau={xemDuoc[viTri + 1]} mo={setMo} />}
+      {viTri >= 0 && <XemTo ma={xemDuoc[viTri]} truoc={xemDuoc[viTri - 1]} sau={xemDuoc[viTri + 1]} ban={ban} vao={vao} mo={setMo} />}
     </main>
   );
 }
 
-function NoiDung({ nhom, mo }: { nhom: Nhom; mo: (ma: string) => void }) {
+const Dau = ({ ma, ban }: { ma: string; ban: BanChinh }) =>
+  ban[ma] ? <span className={`dau-sua${ban[ma].tat ? " tat" : ""}`}>{ban[ma].tat ? "Đang tắt" : "Đã sửa"}</span> : null;
+
+function NoiDung({ nhom, ban, vao, mo }: { nhom: Nhom; ban: BanChinh; vao: boolean; mo: (ma: string) => void }) {
   if (nhom.kieu === "combo") {
     return (
       <div className="ql-combo" role="table" aria-label="Các combo">
         <div role="row" className="dau-bang">{["Combo", ...nhom.muc[0].chiTiet.map(([t]) => t)].map((t) => <span key={t} role="columnheader">{t}</span>)}</div>
         {nhom.muc.map((m) => (
           <div role="row" key={m.ma}>
-            <span role="cell"><b>{m.ten}</b>{m.mota}</span>
+            <span role="cell">
+              <b>{m.ten} {vao && <button type="button" className="sua-nho" onClick={() => mo(m.ma)} aria-label={`Sửa ${m.ten}`}>Sửa</button>}</b>
+              {m.mota} <Dau ma={m.ma} ban={ban} />
+            </span>
             {m.chiTiet.map(([t, x]) => <span key={t} role="cell" data-ten={t}>{x}</span>)}
           </div>
         ))}
@@ -91,12 +103,12 @@ function NoiDung({ nhom, mo }: { nhom: Nhom; mo: (ma: string) => void }) {
         ) : (
           <div className={`ql-luoi l-${nhom.id}`}>
             {ds.map((m) => (
-              <button key={m.ma} type="button" className="ql-the" onClick={() => mo(m.ma)}>
+              <button key={m.ma} type="button" className={`ql-the${ban[m.ma]?.tat ? " tat" : ""}`} onClick={() => mo(m.ma)}>
                 <span className="hinh">{m.hinh}</span>
                 <span className="chu">
                   <b>{m.ten}</b>
-                  <span>{m.mota}</span>
-                  {m.gia !== undefined && <span className="gia">{m.gia} Lộc</span>}
+                  <span><ToMau chu={m.mota} /></span>
+                  {m.gia !== undefined && <span className="nhan-the"><span className="gia">{m.gia} Lộc</span>{suaDuoc(m.ma) && <Dau ma={m.ma} ban={ban} />}</span>}
                 </span>
               </button>
             ))}
@@ -105,38 +117,4 @@ function NoiDung({ nhom, mo }: { nhom: Nhom; mo: (ma: string) => void }) {
       </div>
     );
   });
-}
-
-function XemTo({ muc, truoc, sau, mo }: { muc: Muc; truoc?: Muc; sau?: Muc; mo: (ma?: string) => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) d.showModal();
-  }, []);
-  return (
-    <dialog
-      ref={ref} className="bang-noi ql-to" aria-label={muc.ten}
-      onClose={() => mo(undefined)}
-      onClick={(e) => e.target === ref.current && ref.current.close()}
-      onKeyDown={(e) => {
-        const toi = e.key === "ArrowLeft" ? truoc : e.key === "ArrowRight" ? sau : undefined;
-        if (toi) mo(toi.ma);
-      }}
-    >
-      <div className="trong">
-        <header><h2>{muc.ten}</h2><button className="nut nhe" onClick={() => ref.current?.close()}>Đóng</button></header>
-        <div className="than">
-          <div className={`hinh h-${muc.ma.split("/")[0]}`}>{muc.hinhTo ?? muc.hinh}</div>
-          <div className="chu">
-            <p>{muc.mota}</p>
-            <dl>{muc.chiTiet.map(([t, x]) => <div key={t}><dt>{t}</dt><dd>{x}</dd></div>)}</dl>
-          </div>
-        </div>
-        <footer><div className="nut-hang">
-          <button className="nut" disabled={!truoc} onClick={() => mo(truoc?.ma)}>Thẻ trước</button>
-          <button className="nut" disabled={!sau} onClick={() => mo(sau?.ma)}>Thẻ sau</button>
-        </div></footer>
-      </div>
-    </dialog>
-  );
 }
