@@ -5,7 +5,7 @@ import { coCsdl } from "./csdl.ts";
 
 const TEN_COOKIE = "giap-quan-ly";
 const SO_NGAY = 30;
-const DAI_TOI_THIEU = 12;
+const DAI_TOI_THIEU = 8;
 
 /** Vì sao chưa đăng nhập được, hoặc undefined nếu đã đủ. */
 export function thieuGi(): string | undefined {
