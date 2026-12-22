@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
-  BO_BAI, BOSS, BUA, CHUC_NANG, COMBO, DS_HOA, GIA_BUA, GOI, HANH, HOA, LA_NGU_HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG,
-  QUA, TEN_HANG, TEN_HANH, TEN_MAN, THU_TU_COMBO, VAN, nhiHopVoi, tenChi, tenCon, type NguHanhId,
+  BO_BAI, BOSS, BUA, CHUC_NANG, COMBO, DS_HOA, GOI, HANH, HOA, LA_NGU_HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG,
+  QUA, TEN_HANG, TEN_HANH, TEN_MAN, THU_TU_COMBO, VAN, nhiHopVoi, giaMua, tenChi, tenCon, type NguHanhId,
 } from "../../lib/giap/du-lieu.ts";
+import { apDung, type BanChinh } from "../../lib/giap/chinh-sua.ts";
 import { tenBo, type Buoc, type KetQua, type La } from "../../lib/giap/cham-diem.ts";
 import {
   baLaSapRut, bossChang, choChieu, choTui, giaBanLai, giaDoiHang, giaThat, laDem, laTheoId, lam, mocDiem, mocHienTai, vanMoi, viSaoKhong, xemTruoc,
@@ -51,7 +52,7 @@ function xepTay(v: Van, kieu: Xep): Van {
 
 const cungNhom = (ds: number[][], a: number, b: number) => a !== b && ds.some((n) => n.includes(a) && n.includes(b));
 
-export default function TroChoi({ tranh = {} }: { tranh?: KhoTranh }) {
+export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; chinh?: BanChinh }) {
   datTranh(tranh);
   const [van, setVan] = useState<Van>();
   const [sanSang, setSanSang] = useState(false);
@@ -66,7 +67,10 @@ export default function TroChoi({ tranh = {} }: { tranh?: KhoTranh }) {
 
   useEffect(() => {
     const v = doc<Van>(KHOA);
-    if (v?.phienBan === 1) setVan(v);
+    if (v?.phienBan === 1) {
+      apDung(v.chinh ?? {});
+      setVan(v);
+    }
     const c = doc<typeof cai>(KHOA_CAI);
     if (c) setCai(c);
     setSanSang(true);
@@ -83,6 +87,7 @@ export default function TroChoi({ tranh = {} }: { tranh?: KhoTranh }) {
   }, []);
 
   const batDau = () => {
+    apDung(chinh);
     const v = vanMoi((Math.random() * 2 ** 31) | 0);
     ghi(KHOA, v);
     setVan(v);
@@ -200,8 +205,8 @@ function tinhHinh(van: Van, dien: Dien | undefined, chon: number[]): Tinh {
     const an = (dien?.la ?? laChon).length - kq.anDiem.length;
     const mot = laChon.length === 1 ? laChon[0] : undefined;
     const nho = van.khach.filter((k) => (k.id === "chu-cuoi" || k.id === "thach-sanh") && kq.buoc.some((b) => b.loai === "khach" && b.ma === k.ma)).map((k) => k.id);
-    const thua = nho.includes("thach-sanh") ? `${an} lá thừa cộng Lực nhờ Thạch Sanh.` : `${an} lá thừa không ăn điểm.`;
-    if (kq.boQua) nhac = <b className="vi-sao">Cũng là {tenBo(kq.boQua)}, {so(kq.boQua.diem)} điểm. Độc Hành cao hơn{nho.length > 0 && ` nhờ ${nho.map((id) => CHUC_NANG[id].ten).join(" và ")}`}.</b>;
+    const thua = nho.includes("thach-sanh") ? `${an} lá thừa cộng Lực nhờ ${CHUC_NANG["thach-sanh"].ten}.` : `${an} lá thừa không ăn điểm.`;
+    if (kq.boQua) nhac = <b className="vi-sao">Cũng là {tenBo(kq.boQua)}, {so(kq.boQua.diem)} điểm. {COMBO.docHanh.ten} cao hơn{nho.length > 0 && ` nhờ ${nho.map((id) => CHUC_NANG[id].ten).join(" và ")}`}.</b>;
     else nhac = mot?.hoa ? `${HOA[mot.hoa].ten}: ${HOA[mot.hoa].mota}` : kq.giaiHan.length ? `Đã giải luật của ${kq.giaiHan.map(tenChi).join(" và ")}.` : an > 0 ? thua : "Mọi lá đều ăn điểm.";
   }
   return { laChon, coUp, kq, buoc, xong, nhac };
@@ -534,11 +539,11 @@ function NangCap({ van, id }: { van: Van; id: NguHanhId }) {
 
 function TongKet({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
   const k = van.ketMan!;
-  const dong: [string, number][] = [["Thưởng qua màn", k.thuong], [`Còn dư ${k.danhDu} lần đánh`, k.danhDu], [`Tiền lãi, cứ ${VAN.laiMoi} Lộc để dành được 1`, k.lai], ["Cô Tấm", k.tam]];
+  const dong: [string, number][] = [["Thưởng qua màn", k.thuong], [`Còn dư ${k.danhDu} lần đánh`, k.danhDu], [`Tiền lãi, cứ ${VAN.laiMoi} Lộc để dành được 1`, k.lai], [CHUC_NANG["co-tam"].ten, k.tam]];
   return (
     <section className="tong-ket">
       <h2>Qua màn {TEN_MAN[van.man]}</h2>
-      <p>{k.cocCuu ? "Cóc Kiện Trời đã cứu màn này rồi rời chiếu." : <>Đạt <b>{so(van.diem)}</b> trên mốc {so(mocHienTai(van))} điểm.</>}</p>
+      <p>{k.cocCuu ? `${CHUC_NANG["coc-kien-troi"].ten} đã cứu màn này rồi rời chiếu.` : <>Đạt <b>{so(van.diem)}</b> trên mốc {so(mocHienTai(van))} điểm.</>}</p>
       <dl>{dong.filter(([, n], i) => n > 0 || i === 0).map(([t, n]) => <div key={t}><dt>{t}</dt><dd>+{n}</dd></div>)}</dl>
       <button className="nut do" onClick={() => gui({ t: "nhanThuong" })}>Nhận {dong.reduce((s, [, n]) => s + n, 0)} Lộc, vào chợ</button>
     </section>
@@ -577,7 +582,7 @@ function Cho({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
       <div className="quay">
         {c.mon.map((m) => <HangBan key={m.ma} hinh={<TheMon m={m} />} ten={tenMon(m)} mota={moTaMon(van, m)} gia={giaThat(van, m.gia, m.loai)} goc={m.gia} ban={m.ban} loi={viSaoKhong(van, { t: "mua", ma: m.ma })} mua={() => gui({ t: "mua", ma: m.ma })} />)}
         {c.goi.map((g) => <HangBan key={g.ma} hinh={<HinhGoi id={g.id} co="hinh-goi" />} ten={GOI[g.id].ten} mota={GOI[g.id].mota} gia={giaThat(van, g.gia, "goi")} goc={g.gia} ban={g.ban} loi={viSaoKhong(van, { t: "muaGoi", ma: g.ma })} mua={() => gui({ t: "muaGoi", ma: g.ma })} />)}
-        {c.bua && <HangBan hinh={<span className="hinh-bua"><HinhBua id={c.bua.id} /></span>} ten={BUA[c.bua.id].ten} mota={`${BUA[c.bua.id].mota} Giữ đến hết ván.`} gia={giaThat(van, GIA_BUA, "bua")} goc={GIA_BUA} ban={c.bua.ban} loi={viSaoKhong(van, { t: "muaBua" })} mua={() => gui({ t: "muaBua" })} />}
+        {c.bua && <HangBan hinh={<span className="hinh-bua"><HinhBua id={c.bua.id} /></span>} ten={BUA[c.bua.id].ten} mota={`${BUA[c.bua.id].mota} Giữ đến hết ván.`} gia={giaThat(van, giaMua("bua", c.bua.id), "bua")} goc={giaMua("bua", c.bua.id)} ban={c.bua.ban} loi={viSaoKhong(van, { t: "muaBua" })} mua={() => gui({ t: "muaBua" })} />}
       </div>
     </section>
   );
@@ -682,15 +687,15 @@ function Luat() {
       <p><b>Điểm = Lực × Khí.</b> Lực là điểm của combo cộng số in trên các lá ăn điểm. Khí là số lá cùng hành, tức cùng màu nền.</p>
       <h3>Combo con giáp</h3>
       <ul>
-        <li><i className="nhi" /><span><b>Nhị Hợp:</b> {nhom(NHOM_NHI_HOP)}.</span></li>
-        <li><i className="tam" /><span><b>Tam Hợp:</b> {nhom(NHOM_TAM_HOP)}.</span></li>
-        <li><i className="xung" /><span><b>Tứ Hành Xung:</b> {nhom(NHOM_TU_XUNG)}.</span></li>
-        <li><i className="cung" /><span><b>Cùng con vật:</b> 2, 3, 4 hoặc 5 lá cùng một con. Từ 2 đến 4 lá thì điểm thấp hơn bộ hợp, xung có cùng số lá. Đủ 5 lá là đủ 5 hành nên được tính kèm Ngũ Hành Tương Sinh.</span></li>
+        <li><i className="nhi" /><span><b>{COMBO.nhiHop.ten}:</b> {nhom(NHOM_NHI_HOP)}.</span></li>
+        <li><i className="tam" /><span><b>{COMBO.tamHop.ten}:</b> {nhom(NHOM_TAM_HOP)}.</span></li>
+        <li><i className="xung" /><span><b>{COMBO.tuXung.ten}:</b> {nhom(NHOM_TU_XUNG)}.</span></li>
+        <li><i className="cung" /><span><b>Cùng con vật:</b> 2, 3, 4 hoặc 5 lá cùng một con. Từ 2 đến 4 lá thì điểm thấp hơn bộ hợp, xung có cùng số lá. Đủ 5 lá là đủ 5 hành nên được tính kèm {COMBO.tuongSinh.ten}.</span></li>
       </ul>
       <p>Ba ký hiệu tròn, tam giác, vuông giống ký hiệu in trên lá. Khi bạn chọn một lá, các lá ghép được với nó sẽ hiện ký hiệu tương ứng.</p>
-      <p>Không ghép được bộ nào thì là <b>Độc Hành</b>, chỉ một lá ăn điểm. Nếu các lá tính được nhiều cách, game lấy cách cao điểm nhất. Vì vậy khi có Chú Cuội, Độc Hành đôi khi thắng cả Tứ Hành Xung.</p>
+      <p>Không ghép được bộ nào thì là <b>{COMBO.docHanh.ten}</b>, chỉ một lá ăn điểm. Nếu các lá tính được nhiều cách, game lấy cách cao điểm nhất. Vì vậy khi có {CHUC_NANG["chu-cuoi"].ten}, {COMBO.docHanh.ten} đôi khi thắng cả {COMBO.tuXung.ten}.</p>
       <h3>Combo ngũ hành</h3>
-      <p>5 lá cùng hành được ít nhất 5 Khí. 5 lá đủ năm hành được 3 Khí. Nếu số tăng dần đi đúng vòng Mộc, Hỏa, Thổ, Kim, Thủy thì được 10 Khí.</p>
+      <p>5 lá cùng hành được ít nhất {Math.min(...HANH.map((h) => COMBO[`bo_${h}`].khi))} Khí. 5 lá đủ năm hành được {COMBO.nguHanh.khi} Khí. Nếu số tăng dần đi đúng vòng Mộc, Hỏa, Thổ, Kim, Thủy thì được {COMBO.tuongSinh.khi} Khí.</p>
       <h3>Giữa các màn</h3>
       <p>Dùng Lộc mua lá chức năng để ngồi lên chiếu, lá ngũ hành để nâng combo, lá hoa để gắn lên lá bài. Có {DS_HOA.length} loại hoa, mỗi loại một tác dụng.</p>
       <p>Hoa mua về nằm trong Túi. Vào màn, chọn 1 lá trên tay, bấm vào hoa rồi bấm Gắn. Hoa theo lá đó đến hết ván.</p>

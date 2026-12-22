@@ -1,6 +1,8 @@
 /**
- * Toàn bộ số liệu của game nằm ở đây. Muốn chỉnh độ khó, giá chợ hay sức mạnh
- * của một lá thì chỉ cần sửa file này.
+ * Toàn bộ số liệu gốc của game nằm ở đây. Muốn chỉnh độ khó, giá chợ hay sức mạnh
+ * của một lá thì chỉ cần sửa file này. Những gì chủ game sửa trên trang /quan-ly
+ * được chinh-sua.ts chép đè lên các bảng này lúc chạy, nên câu mô tả lấy số từ
+ * biến (get mota) thay vì gõ tay.
  */
 
 // ---------- Ngũ hành và con giáp ----------
@@ -60,8 +62,8 @@ export const COMBO: Record<Combo, { ten: string; luc: number; khi: number; capLu
   bo_kim: { ten: "Kiếm Phong Kim", luc: 50, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá Kim, thưởng 3 Lộc" },
   bo_moc: { ten: "Đại Lâm Mộc", luc: 50, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá Mộc, mỗi lá +1 số vĩnh viễn" },
   bo_thuy: { ten: "Đại Hải Thủy", luc: 50, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá Thủy, thêm 1 lần đổi" },
-  bo_hoa: { ten: "Tích Lịch Hỏa", luc: 50, khi: 7, capLuc: 25, capKhi: 1, mota: "5 lá Hỏa, thêm 2 Khí" },
-  bo_tho: { ten: "Thành Đầu Thổ", luc: 90, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá Thổ, thêm 40 Lực" },
+  bo_hoa: { ten: "Tích Lịch Hỏa", luc: 50, khi: 7, capLuc: 25, capKhi: 1, mota: "5 lá Hỏa" },
+  bo_tho: { ten: "Thành Đầu Thổ", luc: 90, khi: 5, capLuc: 25, capKhi: 1, mota: "5 lá Thổ" },
 };
 export const THU_TU_COMBO: Combo[] = [
   "tuongSinh", "bo_hoa", "bo_tho", "bo_kim", "bo_moc", "bo_thuy", "nguHanh", "nhiTam", "tuXung", "tamHop", "nhiHop", "nguQuy", "tuQuy", "boBa", "capDoi", "docHanh",
@@ -106,46 +108,54 @@ export type ChucNangId =
   | "co-tam" | "ong-dia" | "thach-sanh" | "mai-an-tiem" | "ong-tao" | "son-tinh" | "thuy-tinh" | "tho-ren"
   | "coc-kien-troi" | "thanh-giong" | "ly-thong" | "rong-tien";
 
-export const CHUC_NANG: Record<ChucNangId, { ten: string; hang: Hang; mota: string }> = {
-  "tien-tri": { ten: "Tiên Tri", hang: "thuong", mota: "Luôn thấy trước 3 lá sắp rút. Mỗi lần đánh +1 Khí." },
-  "dot-kich": { ten: "Đột Kích", hang: "thuong", mota: "Lần đánh đầu tiên của mỗi màn +3 Khí." },
-  "tay-tran": { ten: "Tẩy Trận", hang: "thuong", mota: "Thêm 1 lần đổi mỗi màn." },
+const nhan = (n: number) => (n === 2 ? "nhân đôi" : `nhân ${n}`);
+
+export const CHUC_NANG: Record<ChucNangId, { ten: string; hang: Hang; readonly mota: string }> = {
+  "tien-tri": { ten: "Tiên Tri", hang: "thuong", get mota() { return `Luôn thấy trước ${S.tienTriXem} lá sắp rút. Mỗi lần đánh +${S.tienTriKhi} Khí.`; } },
+  "dot-kich": { ten: "Đột Kích", hang: "thuong", get mota() { return `Lần đánh đầu tiên của mỗi màn +${S.dotKichKhi} Khí.`; } },
+  "tay-tran": { ten: "Tẩy Trận", hang: "thuong", get mota() { return `Thêm ${S.tayTranDoi} lần đổi mỗi màn.`; } },
   "xoay-can-khon": { ten: "Xoay Càn Khôn", hang: "quy", mota: "Trước mỗi lần đánh, được xoay 1 lá sang hành mà nó sinh ra, đến hết màn." },
   "hoa-than": { ten: "Hóa Thân Linh Thú", hang: "hiem", mota: "Lần đánh đầu tiên của mỗi màn, 1 lá trong bộ được coi là con giáp bất kỳ. Game tự chọn cách có lợi nhất." },
-  "chu-cuoi": { ten: "Chú Cuội", hang: "thuong", mota: "Độc Hành +6 Khí." },
-  "dam-cuoi-chuot": { ten: "Đám Cưới Chuột", hang: "thuong", mota: "Bộ ăn điểm có Tý hoặc Sửu thì +3 Khí." },
-  "trang-quynh": { ten: "Trạng Quỳnh", hang: "thuong", mota: "Đánh đúng 3 lá thì +20 Lực và +2 Khí." },
-  "co-tam": { ten: "Cô Tấm", hang: "thuong", mota: "Qua màn, mỗi lần đổi chưa dùng cho 2 Lộc." },
+  "chu-cuoi": { ten: "Chú Cuội", hang: "thuong", get mota() { return `${COMBO.docHanh.ten} +${S.cuoiKhi} Khí.`; } },
+  "dam-cuoi-chuot": { ten: "Đám Cưới Chuột", hang: "thuong", get mota() { return `Bộ ăn điểm có Tý hoặc Sửu thì +${S.chuotKhi} Khí.`; } },
+  "trang-quynh": { ten: "Trạng Quỳnh", hang: "thuong", get mota() { return `Đánh đúng 3 lá thì +${S.quynhLuc} Lực và +${S.quynhKhi} Khí.`; } },
+  "co-tam": { ten: "Cô Tấm", hang: "thuong", get mota() { return `Qua màn, mỗi lần đổi chưa dùng cho ${S.tamLoc} Lộc.`; } },
   "ong-dia": { ten: "Ông Địa", hang: "thuong", mota: "Món đầu tiên mua trong mỗi phiên chợ giảm nửa giá." },
-  "thach-sanh": { ten: "Thạch Sanh", hang: "quy", mota: "Lá thừa trong bộ cũng cộng số vào Lực. Mỗi lá thừa thêm 8 Lực." },
-  "mai-an-tiem": { ten: "Mai An Tiêm", hang: "quy", mota: "Mỗi lá Mộc ăn điểm được +1 số vĩnh viễn và +5 Lực." },
-  "ong-tao": { ten: "Ông Táo", hang: "quy", mota: "Mỗi lá Hỏa còn giữ trên tay +1 Khí." },
-  "son-tinh": { ten: "Sơn Tinh", hang: "quy", mota: "Mỗi lá Thổ ăn điểm +15 Lực. Ngồi cùng Thủy Tinh thì gấp đôi." },
-  "thuy-tinh": { ten: "Thủy Tinh", hang: "quy", mota: "Mỗi lá Thủy bị đổi bỏ làm lá này mạnh thêm 5 Lực vĩnh viễn. Ngồi cùng Sơn Tinh thì gấp đôi." },
-  "tho-ren": { ten: "Thợ Rèn", hang: "quy", mota: "Mỗi lá Kim ăn điểm +1 Khí, và có 1 phần 3 cơ hội cho 1 Lộc." },
-  "coc-kien-troi": { ten: "Cóc Kiện Trời", hang: "quy", mota: "Hết lượt mà đạt từ 75% mốc thì vẫn qua màn, sau đó Cóc rời chiếu." },
-  "thanh-giong": { ten: "Thánh Gióng", hang: "hiem", mota: "Mỗi màn vượt qua, lớn thêm 1 Khí." },
+  "thach-sanh": { ten: "Thạch Sanh", hang: "quy", get mota() { return `Lá thừa trong bộ cũng cộng số vào Lực. Mỗi lá thừa thêm ${S.thachSanhLuc} Lực.`; } },
+  "mai-an-tiem": { ten: "Mai An Tiêm", hang: "quy", get mota() { return `Mỗi lá Mộc ăn điểm được +1 số vĩnh viễn và +${S.tiemLuc} Lực.`; } },
+  "ong-tao": { ten: "Ông Táo", hang: "quy", get mota() { return `Mỗi lá Hỏa còn giữ trên tay +${S.taoKhi} Khí.`; } },
+  "son-tinh": { ten: "Sơn Tinh", hang: "quy", get mota() { return `Mỗi lá Thổ ăn điểm +${S.sonTinhLuc} Lực. Ngồi cùng ${CHUC_NANG["thuy-tinh"].ten} thì gấp đôi.`; } },
+  "thuy-tinh": { ten: "Thủy Tinh", hang: "quy", get mota() { return `Mỗi lá Thủy bị đổi bỏ làm lá này mạnh thêm ${S.thuyTinhLuc} Lực vĩnh viễn. Ngồi cùng ${CHUC_NANG["son-tinh"].ten} thì gấp đôi.`; } },
+  "tho-ren": { ten: "Thợ Rèn", hang: "quy", get mota() { return `Mỗi lá Kim ăn điểm +${S.renKhi} Khí, và có 1 phần 3 cơ hội cho 1 Lộc.`; } },
+  "coc-kien-troi": { ten: "Cóc Kiện Trời", hang: "quy", get mota() { return `Hết lượt mà đạt từ ${S.cocPhanTram}% mốc thì vẫn qua màn, sau đó Cóc rời chiếu.`; } },
+  "thanh-giong": { ten: "Thánh Gióng", hang: "hiem", get mota() { return `Mỗi màn vượt qua, lớn thêm ${S.giongKhi} Khí.`; } },
   "ly-thong": { ten: "Lý Thông", hang: "hiem", mota: "Cướp công: cho thêm đúng số Lực và Khí mà lá ngay bên trái vừa cho." },
-  "rong-tien": { ten: "Con Rồng Cháu Tiên", hang: "hiem", mota: "Bộ ăn điểm có Thìn hoặc Dậu thì nhân đôi Khí." },
+  "rong-tien": { ten: "Con Rồng Cháu Tiên", hang: "hiem", get mota() { return `Bộ ăn điểm có Thìn hoặc Dậu thì ${nhan(S.rongNhan)} Khí.`; } },
 };
 export const DS_CHUC_NANG = Object.keys(CHUC_NANG) as ChucNangId[];
 
-/** Con số của từng lá chức năng, để chung một chỗ cho dễ chỉnh. Sửa số ở đây thì sửa cả câu mô tả phía trên. */
+/** Con số của từng lá chức năng, để chung một chỗ cho dễ chỉnh. Câu mô tả phía trên tự đổi theo. */
 export const SO_CHUC_NANG = {
-  tienTriKhi: 1, dotKichKhi: 3, cuoiKhi: 6, chuotKhi: 3, quynhLuc: 20, quynhKhi: 2, tamLoc: 2, thachSanhLuc: 8,
-  tiemLuc: 5, taoKhi: 1, sonTinhLuc: 15, thuyTinhLuc: 5, renKhi: 1, cocTiLe: 0.75, giongKhi: 1, rongNhan: 2,
+  tienTriXem: 3, tienTriKhi: 1, tayTranDoi: 1, dotKichKhi: 3, cuoiKhi: 6, chuotKhi: 3, quynhLuc: 20, quynhKhi: 2, tamLoc: 2, thachSanhLuc: 8,
+  tiemLuc: 5, taoKhi: 1, sonTinhLuc: 15, thuyTinhLuc: 5, renKhi: 1, cocPhanTram: 75, giongKhi: 1, rongNhan: 2,
 };
+const S = SO_CHUC_NANG;
 
 // ---------- Lá ngũ hành (nâng combo) ----------
 
 export type NguHanhId = Hanh | "thai-cuc";
-export const LA_NGU_HANH: Record<NguHanhId, { ten: string; nang: Combo[]; mota: string }> = {
-  kim: { ten: "Kim", nang: ["bo_kim", "tuXung", "tuQuy"], mota: "Nâng 1 cấp Kiếm Phong Kim, Tứ Hành Xung và Tứ Quý." },
-  moc: { ten: "Mộc", nang: ["bo_moc", "tamHop", "boBa"], mota: "Nâng 1 cấp Đại Lâm Mộc, Tam Hợp và Bộ Ba." },
-  thuy: { ten: "Thủy", nang: ["bo_thuy", "nhiHop"], mota: "Nâng 1 cấp Nhị Hợp và Đại Hải Thủy." },
-  hoa: { ten: "Hỏa", nang: ["bo_hoa", "nhiTam", "nguQuy"], mota: "Nâng 1 cấp Tích Lịch Hỏa, Nhị Tam Hợp và Ngũ Quý." },
-  tho: { ten: "Thổ", nang: ["bo_tho", "docHanh", "capDoi"], mota: "Nâng 1 cấp Thành Đầu Thổ, Độc Hành và Cặp Đôi." },
-  "thai-cuc": { ten: "Thái Cực", nang: ["nguHanh", "tuongSinh"], mota: "Nâng 1 cấp Ngũ Hành và Ngũ Hành Tương Sinh." },
+const nang = (ds: Combo[]) => {
+  const ten = ds.map((c) => COMBO[c].ten);
+  return `Nâng 1 cấp ${ten.slice(0, -1).join(", ")}${ten.length > 1 ? " và " : ""}${ten.at(-1)}.`;
+};
+
+export const LA_NGU_HANH: Record<NguHanhId, { ten: string; nang: Combo[]; readonly mota: string }> = {
+  kim: { ten: "Kim", nang: ["bo_kim", "tuXung", "tuQuy"], get mota() { return nang(this.nang); } },
+  moc: { ten: "Mộc", nang: ["bo_moc", "tamHop", "boBa"], get mota() { return nang(this.nang); } },
+  thuy: { ten: "Thủy", nang: ["bo_thuy", "nhiHop"], get mota() { return nang(this.nang); } },
+  hoa: { ten: "Hỏa", nang: ["bo_hoa", "nhiTam", "nguQuy"], get mota() { return nang(this.nang); } },
+  tho: { ten: "Thổ", nang: ["bo_tho", "docHanh", "capDoi"], get mota() { return nang(this.nang); } },
+  "thai-cuc": { ten: "Thái Cực", nang: ["nguHanh", "tuongSinh"], get mota() { return nang(this.nang); } },
 };
 export const DS_NGU_HANH = Object.keys(LA_NGU_HANH) as NguHanhId[];
 
@@ -153,17 +163,17 @@ export const DS_NGU_HANH = Object.keys(LA_NGU_HANH) as NguHanhId[];
 
 export type HoaId =
   | "sen" | "dao" | "mai" | "lan" | "cuc" | "quynh" | "huong-duong" | "phuong" | "sung" | "sim" | "gao" | "ban";
-export const HOA: Record<HoaId, { ten: string; mota: string }> = {
-  sen: { ten: "Hoa Sen", mota: "Ăn điểm: +20 Lực." },
-  dao: { ten: "Hoa Đào", mota: "Ăn điểm: +2 Khí." },
-  mai: { ten: "Hoa Mai", mota: "Ăn điểm: +2 Lộc." },
+export const HOA: Record<HoaId, { ten: string; readonly mota: string }> = {
+  sen: { ten: "Hoa Sen", get mota() { return `Ăn điểm: +${SO_HOA.senLuc} Lực.`; } },
+  dao: { ten: "Hoa Đào", get mota() { return `Ăn điểm: +${SO_HOA.daoKhi} Khí.`; } },
+  mai: { ten: "Hoa Mai", get mota() { return `Ăn điểm: +${SO_HOA.maiLoc} Lộc.`; } },
   lan: { ten: "Hoa Lan", mota: "Lá này ăn điểm hai lần." },
   cuc: { ten: "Hoa Cúc", mota: "Khi đếm hành, lá này được coi là hành nào cũng được." },
-  quynh: { ten: "Hoa Quỳnh", mota: "Nở về đêm: ăn điểm ở màn Đêm thì nhân đôi Khí." },
-  "huong-duong": { ten: "Hướng Dương", mota: "Mỗi lần ăn điểm, số trên lá +2 vĩnh viễn." },
-  phuong: { ten: "Hoa Phượng", mota: "Ăn điểm: +50 Lực. Sau 3 lần thì hoa rụng." },
-  sung: { ten: "Hoa Súng", mota: "Còn giữ trên tay khi đánh: +1 Khí." },
-  sim: { ten: "Hoa Sim", mota: "Khi bị đổi bỏ, rút thêm 2 lá." },
+  quynh: { ten: "Hoa Quỳnh", get mota() { return `Nở về đêm: ăn điểm ở màn Đêm thì ${nhan(SO_HOA.quynhNhan)} Khí.`; } },
+  "huong-duong": { ten: "Hướng Dương", get mota() { return `Mỗi lần ăn điểm, số trên lá +${SO_HOA.huongDuong} vĩnh viễn.`; } },
+  phuong: { ten: "Hoa Phượng", get mota() { return `Ăn điểm: +${SO_HOA.phuongLuc} Lực. Sau ${SO_HOA.phuongLan} lần thì hoa rụng.`; } },
+  sung: { ten: "Hoa Súng", get mota() { return `Còn giữ trên tay khi đánh: +${SO_HOA.sungKhi} Khí.`; } },
+  sim: { ten: "Hoa Sim", get mota() { return `Khi bị đổi bỏ, rút thêm ${SO_HOA.simRut} lá.`; } },
   gao: { ten: "Hoa Gạo", mota: "Luôn có trên tay lúc mở màn." },
   ban: { ten: "Hoa Ban", mota: "Đánh ra thì quay lại tay, mỗi màn một lần." },
 };
@@ -190,27 +200,28 @@ export const BOSS: Record<number, { luat: string }> = {
 // ---------- Bùa (mua một lần, dùng cả ván) ----------
 
 export type BuaId = "trong-dong" | "quat-mo" | "chieu-cap" | "tay-nai" | "don-ganh" | "ong-heo" | "non-quai-thao" | "loa-phuong";
-export const BUA: Record<BuaId, { ten: string; mota: string }> = {
-  "trong-dong": { ten: "Trống Đồng", mota: "Thêm 1 lần đánh mỗi màn." },
-  "quat-mo": { ten: "Quạt Mo", mota: "Thêm 1 lần đổi mỗi màn." },
-  "chieu-cap": { ten: "Chiếu Cạp Điều", mota: "Thêm 1 chỗ ngồi trên chiếu." },
-  "tay-nai": { ten: "Tay Nải", mota: "Thêm 1 chỗ trong túi." },
-  "don-ganh": { ten: "Đòn Gánh", mota: "Mọi thứ trong chợ giảm một phần tư giá." },
-  "ong-heo": { ten: "Ống Heo", mota: "Tiền lãi tối đa tăng từ 5 lên 10 Lộc." },
-  "non-quai-thao": { ten: "Nón Quai Thao", mota: "Cầm thêm 1 lá trên tay." },
-  "loa-phuong": { ten: "Loa Phường", mota: "Đổi hàng ở chợ rẻ hơn 2 Lộc." },
+export const BUA: Record<BuaId, { ten: string; readonly mota: string }> = {
+  "trong-dong": { ten: "Trống Đồng", get mota() { return `Thêm ${SO_BUA.trongDanh} lần đánh mỗi màn.`; } },
+  "quat-mo": { ten: "Quạt Mo", get mota() { return `Thêm ${SO_BUA.quatDoi} lần đổi mỗi màn.`; } },
+  "chieu-cap": { ten: "Chiếu Cạp Điều", get mota() { return `Thêm ${SO_BUA.chieuCho} chỗ ngồi trên chiếu.`; } },
+  "tay-nai": { ten: "Tay Nải", get mota() { return `Thêm ${SO_BUA.tuiCho} chỗ trong túi.`; } },
+  "don-ganh": { ten: "Đòn Gánh", get mota() { return `Mọi thứ trong chợ giảm ${SO_BUA.ganhGiam}% giá.`; } },
+  "ong-heo": { ten: "Ống Heo", get mota() { return `Tiền lãi tối đa tăng từ ${VAN.laiToiDa} lên ${SO_BUA.heoLai} Lộc.`; } },
+  "non-quai-thao": { ten: "Nón Quai Thao", get mota() { return `Cầm thêm ${SO_BUA.nonTay} lá trên tay.`; } },
+  "loa-phuong": { ten: "Loa Phường", get mota() { return `Đổi hàng ở chợ rẻ hơn ${SO_BUA.loaGiam} Lộc.`; } },
 };
+export const SO_BUA = { trongDanh: 1, quatDoi: 1, chieuCho: 1, tuiCho: 1, ganhGiam: 25, heoLai: 10, nonTay: 1, loaGiam: 2 };
 export const DS_BUA = Object.keys(BUA) as BuaId[];
 export const GIA_BUA = 10;
 
 // ---------- Gói ----------
 
 export type GoiId = "goi-hoa" | "goi-hanh" | "goi-khach" | "goi-giap";
-export const GOI: Record<GoiId, { ten: string; xem: number; gia: number; mota: string }> = {
-  "goi-hoa": { ten: "Gói Hoa", xem: 3, gia: 4, mota: "Mở ra 3 lá hoa, lấy 1." },
-  "goi-hanh": { ten: "Gói Ngũ Hành", xem: 3, gia: 4, mota: "Mở ra 3 lá ngũ hành, dùng ngay 1." },
-  "goi-khach": { ten: "Gói Chức Năng", xem: 2, gia: 5, mota: "Mở ra 2 lá chức năng, lấy 1." },
-  "goi-giap": { ten: "Gói Con Giáp", xem: 3, gia: 4, mota: "Mở ra 3 lá con giáp, thêm 1 vào bộ bài. Có lá mang sẵn hoa." },
+export const GOI: Record<GoiId, { ten: string; xem: number; gia: number; readonly mota: string }> = {
+  "goi-hoa": { ten: "Gói Hoa", xem: 3, gia: 4, get mota() { return `Mở ra ${this.xem} lá hoa, lấy 1.`; } },
+  "goi-hanh": { ten: "Gói Ngũ Hành", xem: 3, gia: 4, get mota() { return `Mở ra ${this.xem} lá ngũ hành, dùng ngay 1.`; } },
+  "goi-khach": { ten: "Gói Chức Năng", xem: 2, gia: 5, get mota() { return `Mở ra ${this.xem} lá chức năng, lấy 1.`; } },
+  "goi-giap": { ten: "Gói Con Giáp", xem: 3, gia: 4, get mota() { return `Mở ra ${this.xem} lá con giáp, thêm 1 vào bộ bài. Có lá mang sẵn hoa.`; } },
 };
 export const TI_LE_GOI: Record<GoiId, number> = { "goi-hoa": 30, "goi-hanh": 32, "goi-khach": 14, "goi-giap": 24 };
 export const GIA_LE = { nguHanh: 3, hoa: 3 };
@@ -229,3 +240,24 @@ export const QUA: Record<QuaId, { ten: string; mota: string }> = {
 };
 export const DS_QUA = Object.keys(QUA) as QuaId[];
 export const QUA_LOC = 8;
+
+// ---------- Giá và bật tắt từng thẻ ----------
+
+export type LoaiThe = "chuc-nang" | "ngu-hanh" | "hoa" | "bua" | "goi";
+/** Giá riêng của từng thẻ, khóa là "loại/mã". Thẻ không có ở đây thì theo giá chung của loại hoặc của hạng. */
+export const GIA_RIENG = new Map<string, number>();
+/** Thẻ đang tắt: chợ và gói không đưa ra nữa. */
+export const DA_TAT = new Set<string>();
+
+export function giaMua(loai: LoaiThe, id: string): number {
+  const rieng = GIA_RIENG.get(`${loai}/${id}`);
+  if (rieng !== undefined) return rieng;
+  switch (loai) {
+    case "chuc-nang": return GIA_HANG[CHUC_NANG[id as ChucNangId].hang];
+    case "ngu-hanh": return GIA_LE.nguHanh;
+    case "hoa": return GIA_LE.hoa;
+    case "bua": return GIA_BUA;
+    case "goi": return GOI[id as GoiId].gia;
+  }
+}
+export const dangBat = <T extends string>(loai: LoaiThe, ds: T[]): T[] => ds.filter((id) => !DA_TAT.has(`${loai}/${id}`));

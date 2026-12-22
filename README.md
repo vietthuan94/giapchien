@@ -25,3 +25,12 @@ npm run do-kho   # cho máy chơi thử nhiều ván, xem tỉ lệ thắng
 
 - `public/the/<hành>-<số>.webp`: 60 lá con giáp, số 1 (Tý) đến 12 (Hợi). `public/the/nho` là bản nhỏ dùng trong ván.
 - `public/tranh`: tranh lá chức năng và lá ngũ hành. Thiếu ảnh nào thì game dùng icon. Mỗi lần build, `scripts/nen-tranh.mjs` tự nén các ảnh này vào `public/tranh-nhe` cho nhẹ, bản gốc giữ nguyên. Cách tạo: xem `tranh/PROMPT.md`.
+
+## Trang quản lý thẻ bài
+
+`/quan-ly` cho xem mọi thẻ. Đăng nhập thì sửa được tên, giá, hạng, con số và bật tắt thẻ. Phần sửa lưu ở Postgres, chép đè lên số gốc trong `lib/giap/du-lieu.ts` lúc chạy.
+
+Cần hai biến môi trường, thiếu thì trang chỉ xem được và game dùng số gốc:
+
+- `DATABASE_URL`: Vercel tự cấp khi nối Neon với dự án.
+- `MAT_KHAU_QUAN_LY`: mật khẩu quản lý, từ 12 ký tự trở lên.
