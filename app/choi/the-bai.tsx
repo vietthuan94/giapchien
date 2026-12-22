@@ -2,16 +2,9 @@ import type { CSSProperties, ReactNode } from "react";
 import { CHUC_NANG, HOA, LA_NGU_HANH, TEN_HANG, TEN_HANH, tenChi, tenCon, type ChucNangId, type HoaId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
 import { soCua, type La } from "../../lib/giap/cham-diem.ts";
 import { HinhChucNang, HinhHanh, HinhHoa } from "./hinh.tsx";
+import { anh, datGoc, datTranh, tranhCua, type KhoTranh } from "./kho-tranh.ts";
 
-/** Thư mục chứa ảnh. Bản nhúng ở nơi khác thì đổi bằng datGoc. */
-let goc = "/";
-export const datGoc = (g: string) => void (goc = g);
-export const anh = (duong: string) => goc + duong;
-
-/** Tranh có sẵn trong public/tranh, đọc lúc build. Lá nào chưa có tranh thì dùng icon. */
-export type KhoTranh = Record<string, string>;
-let kho: KhoTranh = {};
-export const datTranh = (k: KhoTranh) => void (kho = k);
+export { anh, datGoc, datTranh, type KhoTranh };
 
 /** Ký hiệu cho biết lá này ghép được bộ gì với lá đang chọn. */
 export type GoiY = "nhi" | "tam" | "xung" | "cung";
@@ -78,13 +71,13 @@ export const TheChucNang = ({ id, tich }: { id: ChucNangId; tich?: number }) => 
   const c = CHUC_NANG[id];
   const cham = c.hang === "thuong" ? 1 : c.hang === "quy" ? 2 : 3;
   return (
-    <TheKhung khung={c.hang} tranh={kho[`chuc-nang/${id}`]} ten={c.ten} goc={tich ? <b>{tich}</b> : <span className="cham" title={TEN_HANG[c.hang]}>{"◆".repeat(cham)}</span>}>
+    <TheKhung khung={c.hang} tranh={tranhCua(`chuc-nang/${id}`)} ten={c.ten} goc={tich ? <b>{tich}</b> : <span className="cham" title={TEN_HANG[c.hang]}>{"◆".repeat(cham)}</span>}>
       <HinhChucNang id={id} />
     </TheKhung>
   );
 };
 export const TheNguHanh = ({ id }: { id: NguHanhId }) => (
-  <TheKhung khung={id} tranh={kho[`ngu-hanh/${id}`]} ten={LA_NGU_HANH[id].ten}><HinhHanh id={id} /></TheKhung>
+  <TheKhung khung={id} tranh={tranhCua(`ngu-hanh/${id}`)} ten={LA_NGU_HANH[id].ten}><HinhHanh id={id} /></TheKhung>
 );
 export const TheHoa = ({ id }: { id: HoaId }) => (
   <TheKhung khung="hoa-sac" ten={HOA[id].ten}><HinhHoa id={id} /></TheKhung>
