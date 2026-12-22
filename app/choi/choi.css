@@ -71,7 +71,7 @@
 .o-diem b { font-size: clamp(30px, 4.6dvh, 42px); line-height: 1.05; color: #fff2d8; }
 .o-diem span { font-size: 17px; }
 .moc { position: relative; height: 13px; border-radius: 7px; overflow: hidden; background: #4a2d19; }
-.moc i { position: absolute; inset: 0; background: linear-gradient(#f0a52b, #d26a1c); transform-origin: left; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.moc i { position: absolute; inset: 0; background: linear-gradient(#f0a52b, #d26a1c); transform-origin: left; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .o-boss { display: grid; gap: 7px; }
 .o-boss div { display: grid; grid-template-columns: clamp(64px, 11dvh, 104px) 1fr; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 9px; background: var(--be-nhat); color: var(--muc); transition: opacity 0.2s; }
 .o-boss img { width: 100%; max-height: 12dvh; object-fit: contain; }
@@ -88,7 +88,7 @@
 .o-tinh h2 small { display: block; margin-top: 2px; font: italic 600 15px/1.1 var(--font-noi-dung), serif; color: #e2c48c; }
 .giap .o-tinh h2.hai { font-size: clamp(17px, 2.3dvh, 21px); }
 .phep { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
-.o-luc, .o-khi { min-width: 0; padding: 5px 4px 8px; border-radius: 9px; font: 700 17px/1.1 var(--font-tieu-de), sans-serif; color: #fff; box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.22); animation: nay 0.2s; }
+.o-luc, .o-khi { min-width: 0; padding: 5px 4px 8px; border-radius: 9px; font: 700 17px/1.1 var(--font-tieu-de), sans-serif; color: #fff; box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.22); animation: nay 0.3s; }
 .o-luc { background: var(--luc); }
 .o-khi { background: var(--khi); }
 .o-luc b, .o-khi b { display: block; font-size: clamp(36px, 6dvh, 54px); line-height: 1.05; font-weight: 800; }

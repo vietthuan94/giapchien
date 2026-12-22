@@ -13,6 +13,7 @@ import {
 } from "../../lib/giap/van-choi.ts";
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not } from "./am-thanh.ts";
 import { HinhGoi, HinhLoc, HinhNapAm } from "./hinh.tsx";
+import { NHIP, lauBuoc, useSoChay } from "./nhip.ts";
 import { DauNhom, type GoiY, LaBai, Noi, TheChucNang, TheHoa, TheNguHanh, ToMau, anh, anhCan, anhCon, anhSau, anhThe, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
 import { useBanMoi } from "./ban-moi.ts";
 import { useTaiAnh } from "./tai-anh.ts";
@@ -131,11 +132,9 @@ export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; 
   useEffect(() => {
     if (!dien) return;
     const { kq, i, sau } = dien;
-    const nhanh = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (i < kq.buoc.length) {
       not(i);
-      const cho = i === 0 ? 520 : Math.max(150, 400 - kq.buoc.length * 14);
-      const t = setTimeout(() => setDien({ ...dien, i: i + 1 }), nhanh ? cho * 0.7 : cho);
+      const t = setTimeout(() => setDien({ ...dien, i: i + 1 }), lauBuoc(i));
       return () => clearTimeout(t);
     }
     if (sau.pha === "thua") keuThua();
@@ -144,7 +143,7 @@ export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; 
     const t = setTimeout(() => {
       setVan(sau);
       setDien(undefined);
-    }, sau.pha === "choi" ? 750 : 1300);
+    }, NHIP.chayTong + (sau.pha === "choi" ? NHIP.nghi : NHIP.nghiHetMan));
     return () => clearTimeout(t);
   }, [dien]);
 
@@ -271,6 +270,8 @@ function ManMo({ van, batDau, tiep }: { van?: Van; batDau: () => void; tiep: () 
 
 // ---------- Bảng bên trái: chặng, điểm, Lực và Khí ----------
 
+const SoChay = ({ tu, den, lau }: { tu: number; den: number; lau: number }) => <>{so(useSoChay(tu, den, lau))}</>;
+
 function BangBen({ van, dien, tinh, moBang, tieng, doiTieng }: { van: Van; dien?: Dien; tinh: Tinh; moBang: (l: Mo) => void; tieng: boolean; doiTieng: () => void }) {
   const { kq, buoc, xong, coUp } = tinh;
   const banMoi = useBanMoi();
@@ -280,6 +281,7 @@ function BangBen({ van, dien, tinh, moBang, tieng, doiTieng }: { van: Van; dien?
   const boss = van.pha === "choi" && laDem(van) ? bossChang(van) : [];
   const luc = buoc?.luc ?? kq?.luc ?? 0;
   const khi = buoc?.khi ?? kq?.khi ?? 0;
+  const truoc = dien && !xong ? dien.kq.buoc[dien.i - 1] : undefined;
   const dai = (n: number) => (so(n).length > 5 ? "dai" : "");
   return (
     <aside className="ben">
@@ -291,7 +293,7 @@ function BangBen({ van, dien, tinh, moBang, tieng, doiTieng }: { van: Van; dien?
         </span>
       </div>
       <div className="o-diem">
-        <p><b>{so(diem)}</b> <span>/ {so(moc)} điểm</span></p>
+        <p><b><SoChay tu={xong ? van.diem : diem} den={diem} lau={NHIP.chayTong} /></b> <span>/ {so(moc)} điểm</span></p>
         <div className="moc" role="progressbar" aria-label="Điểm của màn" aria-valuenow={diem} aria-valuemin={0} aria-valuemax={moc}><i style={{ transform: `scaleX(${Math.min(1, diem / moc)})` }} /></div>
       </div>
       {boss.length > 0 && (
@@ -310,11 +312,11 @@ function BangBen({ van, dien, tinh, moBang, tieng, doiTieng }: { van: Van; dien?
           {kq && !coUp && <small>{cacBo(kq).map((c) => `cấp ${(van.cap[c] ?? 0) + 1}`).join(" + ")}</small>}
         </h2>
         <div className="phep">
-          <span className={`o-luc ${dai(luc)}`} key={`l${buoc?.luc}`}><b>{so(luc)}</b>Lực</span>
+          <span className={`o-luc ${dai(luc)}`} key={`l${buoc?.luc}`}><b><SoChay tu={truoc?.luc ?? luc} den={luc} lau={NHIP.chaySo} /></b>Lực</span>
           <span className="nhan">×</span>
-          <span className={`o-khi ${dai(khi)}`} key={`k${buoc?.khi}`}><b>{so(khi)}</b>Khí</span>
+          <span className={`o-khi ${dai(khi)}`} key={`k${buoc?.khi}`}><b><SoChay tu={truoc?.khi ?? khi} den={khi} lau={NHIP.chaySo} /></b>Khí</span>
         </div>
-        <p className={`o-bang${xong ? " xong" : ""}`}>{kq && (xong || !dien) ? <>= <b>{so(kq.diem)}</b></> : null}</p>
+        <p className={`o-bang${xong ? " xong" : ""}`}>{kq && (xong || !dien) ? <>= <b style={xong ? { animationDelay: `${NHIP.chayTong}ms` } : undefined}><SoChay tu={xong ? 0 : kq.diem} den={kq.diem} lau={NHIP.chayTong} /></b></> : null}</p>
         <p className="nhac">{tinh.nhac}</p>
       </div>
       <div className="o-so">
