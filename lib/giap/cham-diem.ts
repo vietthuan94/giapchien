@@ -1,5 +1,5 @@
 import {
-  COMBO, HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, SO_CHUC_NANG as S, SO_HOA, nhiHopVoi,
+  COMBO, HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, SO_CHUC_NANG as S, SO_HOA, THU_TU_COMBO, nhiHopVoi,
   type ChucNangId, type Combo, type ComboGiap, type ComboHanh, type Hanh, type HoaId,
 } from "./du-lieu.ts";
 
@@ -46,8 +46,6 @@ export type KetQua = {
   diem: number;
   buoc: Buoc[];
   giaiHan: number[]; // boss đã được giải trong lần đánh này
-  /** Bộ lớn hơn mà các lá này cũng ghép được, nhưng lần này ít điểm hơn bộ được tính. */
-  boQua?: { giap: ComboGiap; hanh?: ComboHanh; diem: number };
 };
 
 export const soCua = (l: La) => l.so + l.cong;
@@ -206,26 +204,24 @@ function tinh(uv: UngVien, hanh: ComboHanh | undefined, danh: La[], bc: BoiCanh,
   return { giap: uv.giap, hanh, anDiem: an.map((l) => l.id), luc, khi, diem, buoc, giaiHan: bc.boss.filter((b) => !luat.includes(b)) };
 }
 
-/** Tự nhận combo có lợi nhất cho các lá được đánh rồi chấm điểm. Không đổi trạng thái gì. */
+const hangCombo = (c: ComboGiap) => THU_TU_COMBO.indexOf(c);
+
+/**
+ * Nhận combo rồi chấm điểm, không đổi trạng thái gì. Combo con giáp lấy theo thứ hạng của THU_TU_COMBO,
+ * nên có bộ thì không bao giờ thành Độc Hành. Điểm chỉ dùng để chọn lá khi một combo ghép được nhiều cách.
+ */
 export function chamDiem(danh: La[], bc: BoiCanh): KetQua {
   const luat = bc.boss.filter((b) => !giaiDuoc(b, danh));
   const viTriThan = bc.khach.findIndex((k) => k.id === "hoa-than");
   const choThan = viTriThan >= 0 && bc.lanThu === 0 && !(viTriThan === 0 && luat.includes(3));
-  const h = comboHanh(danh, luat.includes(11));
-  type Chon = { uv: UngVien; hanh?: ComboHanh; diem: number };
-  let hay: Chon | undefined;
-  let bo: Chon | undefined; // cao nhất trong các cách ghép thành bộ, không kể Độc Hành
-  for (const uv of ungVienGiap(danh, choThan)) {
-    for (const hanh of h ? [undefined, h] : [undefined]) {
-      if (hanh && uv.giap === "docHanh" && uv.la[0] !== danh[0]) continue;
-      const { diem } = tinh(uv, hanh, danh, bc, false);
-      if (!hay || diem > hay.diem) hay = { uv, hanh, diem };
-      if ((uv.giap !== "docHanh" || hanh) && (!bo || diem > bo.diem)) bo = { uv, hanh, diem };
-    }
-  }
-  const kq = tinh(hay!.uv, hay!.hanh, danh, bc, true);
-  if (bo && kq.giap === "docHanh" && !kq.hanh) kq.boQua = { giap: bo.uv.giap, hanh: bo.hanh, diem: bo.diem };
-  return kq;
+  const hanh = comboHanh(danh, luat.includes(11));
+  const ds = ungVienGiap(danh, choThan);
+  const cao = Math.min(...ds.map((uv) => hangCombo(uv.giap)));
+  const [hay] = ds
+    .filter((uv) => hangCombo(uv.giap) === cao)
+    .map((uv) => ({ uv, diem: tinh(uv, hanh, danh, bc, false).diem }))
+    .sort((a, b) => b.diem - a.diem);
+  return tinh(hay.uv, hanh, danh, bc, true);
 }
 
 /** Các combo hiện ra với người chơi. Độc Hành chỉ kể đến khi không có Đồng Hành. */

@@ -213,8 +213,7 @@ function tinhHinh(van: Van, dien: Dien | undefined, chon: number[]): Tinh {
     const mot = laChon.length === 1 ? laChon[0] : undefined;
     const nho = van.khach.filter((k) => (k.id === "chu-cuoi" || k.id === "thach-sanh") && kq.buoc.some((b) => b.loai === "khach" && b.ma === k.ma)).map((k) => k.id);
     const thua = nho.includes("thach-sanh") ? `${an} lá thừa cộng Lực nhờ ${CHUC_NANG["thach-sanh"].ten}.` : `${an} lá thừa không ăn điểm.`;
-    if (kq.boQua) nhac = <b className="vi-sao">Cũng là {tenBo(kq.boQua)}, {so(kq.boQua.diem)} điểm. {COMBO.docHanh.ten} cao hơn{nho.length > 0 && ` nhờ ${nho.map((id) => CHUC_NANG[id].ten).join(" và ")}`}.</b>;
-    else nhac = mot?.hoa ? `${HOA[mot.hoa].ten}: ${HOA[mot.hoa].mota}` : kq.giaiHan.length ? `Đã giải luật của ${kq.giaiHan.map(tenChi).join(" và ")}.` : an > 0 ? thua : "Mọi lá đều ăn điểm.";
+    nhac = mot?.hoa ? `${HOA[mot.hoa].ten}: ${HOA[mot.hoa].mota}` : kq.giaiHan.length ? `Đã giải luật của ${kq.giaiHan.map(tenChi).join(" và ")}.` : an > 0 ? thua : "Mọi lá đều ăn điểm.";
   }
   return { laChon, coUp, kq, buoc, xong, nhac };
 }
@@ -401,6 +400,18 @@ function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai, moBo 
     else setChon([...chon, id]);
     keuChon();
   };
+  const [giu, setGiu] = useState<number>();
+  useEffect(() => {
+    if (giu === undefined) return;
+    const dong = () => setGiu(undefined);
+    document.addEventListener("pointerdown", dong);
+    document.addEventListener("keydown", dong);
+    return () => {
+      document.removeEventListener("pointerdown", dong);
+      document.removeEventListener("keydown", dong);
+    };
+  }, [giu]);
+  const laGiu = dien ? undefined : tay.find(({ l }) => l.id === giu && !l.up)?.l;
   const goiY = (l: La) => {
     if (!laChon.length || coUp || chon.includes(l.id) || l.up) return undefined;
     const co = (ds: number[][]) => laChon.some((c) => cungNhom(ds, c.so, l.so));
@@ -421,11 +432,18 @@ function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai, moBo 
           {sap.length > 0 && <div className="sap"><span>Sắp rút</span>{sap.map((l) => <LaBai key={l.id} la={{ ...l, up: false }} />)}</div>}
           <ChongBai van={van} mo={moBo} />
         </div>
+        {laGiu && (
+          <div className="xem-la" role="status">
+            <h3>{tenLa(laGiu)}</h3>
+            <p>Con {tenCon(laGiu.so)}, số {laGiu.so}{laGiu.cong > 0 && `, đã cộng thêm ${laGiu.cong}`}.</p>
+            <p>{laGiu.hoa ? <><b>{HOA[laGiu.hoa].ten}.</b> <ToMau chu={HOA[laGiu.hoa].mota} /></> : "Lá này chưa có hoa."}</p>
+          </div>
+        )}
       </div>
       <div className="tay-bai" style={{ "--n": van.tay.length } as CSSProperties}>
         {tay.map(({ l, i }) => {
           const nay = !xong && buoc?.loai === "tay" && buoc.ma === l.id;
-          return <LaBai key={l.id} la={l} kieu={{ "--i": i, zIndex: i } as CSSProperties} chon={chon.includes(l.id)} goiY={goiY(l)} bay={`chia${nay ? " nay" : ""}`} chu={nay ? buoc.chu : undefined} onClick={() => bam(l.id)} tat={!!dien} />;
+          return <LaBai key={l.id} la={l} kieu={{ "--i": i, zIndex: i } as CSSProperties} chon={chon.includes(l.id)} goiY={goiY(l)} bay={`chia${nay ? " nay" : ""}`} chu={nay ? buoc.chu : undefined} onClick={() => bam(l.id)} onGiu={() => setGiu(l.id)} tat={!!dien} />;
         })}
       </div>
       <div className="nut-choi">
@@ -739,13 +757,13 @@ function Luat() {
         <li><i className="xung" /><span><b>{COMBO.tuXung.ten}:</b> {nhom(NHOM_TU_XUNG)}.</span></li>
       </ul>
       <p>Ba ký hiệu tròn, tam giác, vuông giống ký hiệu in trên lá. Khi bạn chọn một lá, các lá ghép được với nó sẽ hiện ký hiệu tương ứng.</p>
-      <p>Không ghép được bộ nào thì là <b>{COMBO.docHanh.ten}</b>, chỉ một lá ăn điểm. Nếu các lá tính được nhiều cách, game lấy cách cao điểm nhất. Vì vậy khi có {CHUC_NANG["chu-cuoi"].ten}, {COMBO.docHanh.ten} đôi khi thắng cả {COMBO.tuXung.ten}.</p>
+      <p>Không ghép được bộ nào thì là <b>{COMBO.docHanh.ten}</b>, chỉ một lá ăn điểm. Nếu các lá ghép được nhiều bộ, game tính bộ đứng cao hơn trong bảng Combo.</p>
       <h3>{COMBO.dongHanh.ten} và {COMBO.nguQuy.ten}</h3>
       <p><b>{COMBO.dongHanh.ten}:</b> 5 lá cùng hành, hành nào cũng được, có sẵn {COMBO.dongHanh.khi} Khí. Nếu trong 5 lá đó có combo con giáp thì được tính cả hai.</p>
       <p><b>{COMBO.nguQuy.ten}:</b> 5 lá cùng một con vật, được cộng thêm {COMBO.nguQuy.khi} Khí. Bộ này rất hiếm. Từ 2 đến 4 lá cùng con vật thì không thành combo.</p>
       <h3>Giữa các màn</h3>
       <p>Dùng Lộc mua lá chức năng để ngồi lên chiếu, lá ngũ hành để nâng combo, lá hoa để gắn lên lá bài. Có {DS_HOA.length} loại hoa, mỗi loại một tác dụng.</p>
-      <p>Hoa mua về nằm trong Túi. Vào màn, chọn 1 lá trên tay, bấm vào hoa rồi bấm Gắn. Hoa theo lá đó đến hết ván.</p>
+      <p>Hoa mua về nằm trong Túi. Vào màn, chọn 1 lá trên tay, bấm vào hoa rồi bấm Gắn. Hoa theo lá đó đến hết ván. Nhấn giữ một lá để xem lại tác dụng của hoa.</p>
       <p>Lá trên chiếu tính từ trái sang phải. Kéo thả để đổi chỗ.</p>
       <p>Màn Đêm có con giáp đứng gác với luật riêng. Đánh kèm con Nhị Hợp với nó thì lần đánh đó không bị luật ấy.</p>
     </div>

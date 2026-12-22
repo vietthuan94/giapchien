@@ -100,14 +100,23 @@ test("song nhị hợp: hai cặp cùng ăn điểm và thêm Khí", () => {
   assert.ok(LA_NGU_HANH.thuy.nang.includes("songNhi"));
 });
 
-test("bộ được tính là cách cao điểm nhất, và cho biết bộ bị bỏ qua", () => {
-  const nguoi = { khach: [khach("chu-cuoi"), khach("thach-sanh")] };
-  const xung = () => [la(1, "kim"), la(4, "moc"), la(7, "moc"), la(10, "kim")];
-  const co = chamDiem(xung(), bc(nguoi));
-  assert.deepEqual([co.giap, co.diem, co.boQua], ["docHanh", 357, { giap: "tuXung", hanh: undefined, diem: 164 }]);
-  const khong = chamDiem(xung(), bc());
-  assert.deepEqual([khong.giap, khong.diem, khong.boQua], ["tuXung", 164, undefined]);
-  assert.equal(chamDiem([la(1, "kim"), la(3, "moc")], bc(nguoi)).boQua, undefined);
+test("có bộ thì tính bộ, Độc Hành chỉ khi không ghép được gì", () => {
+  // Đúng ca người chơi báo: Độc Hành cấp 2 và Đột Kích từng được 135, cao hơn Nhị Hợp 120.
+  const hop = chamDiem([la(3, "kim"), la(12, "moc")], bc({ khach: [khach("dot-kich")], lanThu: 0, cap: { docHanh: 1 } }));
+  assert.deepEqual([hop.giap, hop.diem], ["nhiHop", 120]);
+  const nguoi = { khach: [khach("chu-cuoi"), khach("thach-sanh")], cap: { docHanh: 9 } };
+  const xung = [la(1, "kim"), la(4, "moc"), la(7, "moc"), la(10, "kim")];
+  assert.deepEqual([chamDiem(xung, bc(nguoi)).giap, chamDiem(xung, bc(nguoi)).diem], ["tuXung", 164]);
+  assert.equal(chamDiem([la(1, "kim"), la(3, "moc")], bc(nguoi)).giap, "docHanh");
+});
+
+test("ghép được nhiều bộ thì lấy bộ đứng cao hơn, dù cấp bộ thấp cao hơn", () => {
+  const cap = { nhiHop: 20 };
+  assert.equal(cham([la(9, "kim"), la(1, "moc"), la(5, "tho"), la(2, "hoa")], { cap }).giap, "tamHop");
+  assert.equal(cham([la(9, "kim"), la(1, "moc"), la(5, "tho"), la(3, "hoa"), la(12, "hoa")], { cap }).giap, "nhiTam");
+  assert.equal(cham([la(9, "kim"), la(1, "moc"), la(5, "tho"), la(2, "hoa"), la(10, "hoa")]).giap, "songNhi");
+  // Cùng một bộ mà ghép được nhiều cách thì chọn các lá cho nhiều điểm nhất.
+  assert.equal(cham([la(7, "kim"), la(8, "hoa"), la(7, "hoa")]).khi, 2);
 });
 
 test("độc hành lấy lá lớn nhất, lá thừa không ăn điểm", () => {
