@@ -13,7 +13,8 @@ import {
 } from "../../lib/giap/van-choi.ts";
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not } from "./am-thanh.ts";
 import { HinhBua, HinhGoi, HinhLoc } from "./hinh.tsx";
-import { type GoiY, LaBai, Noi, TheChucNang, TheHoa, TheNguHanh, ToMau, anh, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
+import { type GoiY, LaBai, Noi, TheChucNang, TheHoa, TheNguHanh, ToMau, anh, anhCan, anhCon, anhSau, anhThe, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
+import { useTaiAnh } from "./tai-anh.ts";
 
 const KHOA = "giap-van-1";
 const KHOA_CAI = "giap-cai-dat";
@@ -146,10 +147,15 @@ export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; 
     return () => clearTimeout(t);
   }, [dien]);
 
+  const daTai = useTaiAnh(sanSang, [...anhCan(), ...(van ? anhTrenBan(van) : [])], anhSau());
+  const [voNgay, setVoNgay] = useState(false);
+
   if (!sanSang) return <main className="giap" />;
   if (!van || !vaoBan) {
     return <ManMo van={van} batDau={batDau} tiep={() => setVaoBan(true)} />;
   }
+
+  if (daTai < 1 && !voNgay) return <DangBay phan={daTai} voNgay={() => setVoNgay(true)} />;
 
   const xepLai = (xep: Xep) => {
     setCai({ ...cai, xep });
@@ -213,6 +219,28 @@ function tinhHinh(van: Van, dien: Dien | undefined, chon: number[]): Tinh {
 }
 
 // ---------- Mở đầu ----------
+
+/** Tranh của những thẻ đang nằm trên bàn, cần có ngay khi chơi tiếp ván cũ. */
+const anhTrenBan = (v: Van) => [
+  ...v.khach.flatMap((k) => anhThe("chucNang", k.id)),
+  ...[...v.tui, ...(v.cho?.mon ?? []), ...(v.goi?.mon ?? [])].flatMap((m) => anhThe(m.loai, m.id)),
+  ...bossChang(v).map(anhCon),
+];
+
+function DangBay({ phan, voNgay }: { phan: number; voNgay: () => void }) {
+  const [lau, setLau] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLau(true), 8000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <main className="giap dang-bay">
+      <h2>Đang bày bài</h2>
+      <div className="moc" role="progressbar" aria-label="Đang tải hình" aria-valuenow={Math.round(phan * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${phan})` }} /></div>
+      {lau && <button className="nut" onClick={voNgay}>Mạng chậm, vào chơi luôn</button>}
+    </main>
+  );
+}
 
 function ManMo({ van, batDau, tiep }: { van?: Van; batDau: () => void; tiep: () => void }) {
   const dang = van && van.pha !== "thua" && van.pha !== "thang" ? van : undefined;
