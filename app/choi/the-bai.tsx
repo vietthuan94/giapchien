@@ -51,13 +51,14 @@ export const ToMau = ({ chu }: { chu: string }) => (
   <>{chu.split(/([+]?\d+ (?:Lực|Khí|Lộc))/).map((c, i) => (i % 2 ? <b key={i} className={`to ${MAU[c.split(" ")[1]]}`}>{c}</b> : c))}</>
 );
 
-/** Thẻ dùng khung của bộ bài gốc: lá chức năng, lá ngũ hành, lá hoa. */
+/** Thẻ dùng khung của bộ bài gốc. Chỉ lá chức năng có ô góc (hạng hoặc số tích), lá ngũ hành và lá hoa phủ kín góc. */
 function TheKhung({ khung, tranh, ten, goc: g, children }: { khung: string; tranh?: string; ten: string; goc?: ReactNode; children: ReactNode }) {
+  const matNa = `url(${anh(`khung/${g ? "mat-na" : "mat-na-day"}.webp`)})`;
   return (
     <span className="the-khung" role="img" aria-label={ten}>
       <img src={anh(`khung/${khung}.webp`)} alt="" draggable={false} />
       {tranh ? (
-        <img className="tranh" src={anh(tranh)} alt="" draggable={false} style={{ maskImage: `url(${anh("khung/mat-na.webp")})`, WebkitMaskImage: `url(${anh("khung/mat-na.webp")})` }} />
+        <img className="tranh" src={anh(tranh)} alt="" draggable={false} style={{ maskImage: matNa, WebkitMaskImage: matNa }} />
       ) : (
         <span className="ve">{children}</span>
       )}
