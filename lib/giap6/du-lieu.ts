@@ -23,7 +23,7 @@ export const SO = {
   /** Con hợp tuổi, và mỗi lần được cúng, mạnh thêm chừng này. */
   capLuc: 30,
   capKhi: 5,
-  moc: [3000, 5000, 8000, 12000, 18000, 28000, 40000, 60000, 95000, 150000, 240000, 350000],
+  moc: [3000, 5000, 8000, 12000, 18000, 28000, 40000, 60000, 80000, 140000, 220000, 300000],
   /** Chơi tiếp sang năm sau: mốc nhân lên từng năm, và tăng nhanh dần theo tháng. */
   nhanNam: 6,
   loc: 4,
