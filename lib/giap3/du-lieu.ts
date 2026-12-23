@@ -23,7 +23,7 @@ export const SO = {
   capKhi: 1,
   nhanHang: 2,
   nhanTron: 2,
-  moc: [1200, 2500, 4000, 7500, 12500, 19000, 32000, 45000, 60000, 90000, 130000, 175000],
+  moc: [1600, 3800, 7000, 14000, 26000, 42000, 75000, 115000, 165000, 250000, 370000, 550000],
   /** Chơi tiếp sang năm sau: mốc nhân lên từng năm, và tăng nhanh dần theo tháng. */
   nhanNam: 6,
   thuong: [3, 4, 6],
@@ -58,7 +58,7 @@ export const CON: Record<number, { biet: string; tai: string; gon: string }> = {
   4: { biet: "Chín mạng", tai: `Cho thêm ${TAI.meo} cái Quạt, dùng trong lượt này.`, gon: `+${TAI.meo} Quạt` },
   5: { biet: "Gọi mây", tai: `+${TAI.rong} Khí cho mỗi con đã ngồi trước.`, gon: `+${TAI.rong} Khí mỗi con đã ngồi` },
   6: { biet: "Lột xác", tai: `+${TAI.ran} Lực, mỗi lần ngồi lại mạnh thêm ${TAI.ranLon} Lực đến hết ván.`, gon: "Lực lớn dần" },
-  7: { biet: "Phi nhanh", tai: "Đuổi hết con trùng đang đứng ngoài cổng.", gon: "Đuổi hết con trùng" },
+  7: { biet: "Phi nhanh", tai: "Con trùng ngoài cổng bị đuổi đi, các con khác đứng yên.", gon: "Đuổi con trùng, giữ con khác" },
   8: { biet: "Theo đàn", tai: `+${TAI.de} Lực cho mỗi con đang ngồi cùng hàng.`, gon: `+${TAI.de} Lực mỗi con cùng hàng` },
   9: { biet: "Bắt chước", tai: "Làm y như con vừa ngồi ngay trước.", gon: "Y như con trước" },
   10: { biet: "Gáy sáng", tai: `Từ giờ mỗi con vào sau +${TAI.ga} Lực.`, gon: `Con sau +${TAI.ga} Lực` },
