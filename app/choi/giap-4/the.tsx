@@ -64,7 +64,7 @@ export function LaGiap({ la, lop = "", thu, dau, bam, giu, chu, tat, chon, kieu 
   const mota = la.up ? "Lá úp" : `${tenLa(la)}${la.hoa ? `, ${HOA[la.hoa].ten}: ${HOA[la.hoa].mota}` : ""}${la.cong ? `, thêm ${la.cong} Lực` : ""}`;
   const trong = la.up ? <img className="lung" src={anh("khung/mat-sau.webp")} alt="" draggable={false} /> : (
     <>
-      <KhungLa nen={anhNen(la.hanh)} hinh={{ href: anhCon(la.so), kieu: "vua" }} so={la.so} ten={tenChi(la.so)} phu={TEN_HANH[la.hanh]} cong={la.cong} />
+      <KhungLa nen={anhNen(la.hanh)} hinh={{ href: anhCon(la.so), kieu: "vua" }} so={la.so} ten={tenChi(la.so)} cong={la.cong} />
       {la.hoa && <span className="dau-hoa"><HinhHoa id={la.hoa} /></span>}
     </>
   );

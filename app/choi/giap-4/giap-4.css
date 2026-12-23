@@ -215,6 +215,8 @@
   .gom p { font-size: 13px; }
   /* Trên điện thoại không trải chiếu, khách ngồi thẳng trên nền đỏ của bàn. */
   .giap4 .chieu { background: none; color: #fbe6c4; }
+  /* Lá trên tay chồng lên nhau, tên dời sang trái (đơn vị của khuôn lá) để khỏi bị che. */
+  .tay-bai .ten-con { text-anchor: start; transform: translateX(-190px); }
   .giap4 .bong { color: var(--muc); }
   .giap4 .o-trong { border-color: rgb(255 226 170 / 0.4); }
   .giap4 .o-tinh h2 { min-height: 54px; }
