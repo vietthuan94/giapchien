@@ -173,10 +173,32 @@ function saoThem(v: Van, id: string, chat?: Van["khach"][number]["chat"]): Van {
   return w;
 }
 
-export function choiHet(hat: number, boBai: BoBaiId = "giap-co", bac: Bac = 1, xem?: (truoc: Van, h: HanhDong, sau: Van) => void): Van {
+const BO_DE_THAY: Combo[] = ["docHanh", "capDoi", "songDoi", "boBa", "doanVien", "tuQuy", "nguQuy"];
+/** Người mới: chỉ để ý các lá cùng con, còn lần đổi thì đổi lá lẻ, ra chợ mua khách đầu tiên đủ tiền, không tính toán gì thêm. */
+export function buocMoi(v: Van): HanhDong {
+  if (v.pha === "choi") {
+    const cu = CHI_DANH.bo;
+    CHI_DANH.bo = BO_DE_THAY;
+    const b = hayNhat(v);
+    CHI_DANH.bo = cu;
+    const tay = v.tay.map((id) => laTheoId(v, id));
+    const le = tay.filter((l) => tay.filter((x) => x.so === l.so).length < 2).slice(0, 5).map((l) => l.id);
+    if (v.conDoi > 0 && le.length >= 2 && ["docHanh", "capDoi", "songDoi"].includes(b.combo) && b.diem < mocHienTai(v) - v.diem) return { t: "doi", la: le };
+    return { t: "danh", la: b.la };
+  }
+  if (v.pha === "cho") {
+    const m = v.cho!.mon.find((x) => x.loai === "khach" && !viSaoKhong(v, { t: "mua", ma: x.ma }));
+    if (m) return { t: "mua", ma: m.ma };
+    const g = v.cho!.goi.find((x) => !viSaoKhong(v, { t: "muaGoi", ma: x.ma }) && (x.id.startsWith("hoa") || x.id.startsWith("sach")));
+    return g ? { t: "muaGoi", ma: g.ma } : { t: "roiCho" };
+  }
+  return buocMay(v);
+}
+
+export function choiHet(hat: number, boBai: BoBaiId = "giap-co", bac: Bac = 1, xem?: (truoc: Van, h: HanhDong, sau: Van) => void, buoc = buocMay): Van {
   let v = vanMoi(hat, boBai, bac);
   for (let i = 0; i < 3000 && v.pha !== "thua" && v.pha !== "thang"; i++) {
-    const h = buocMay(v);
+    const h = buoc(v);
     const r = lam(v, h);
     if (r.loi) throw new Error(`${h.t}: ${r.loi}`);
     xem?.(v, h, r.van);

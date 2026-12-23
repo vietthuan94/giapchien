@@ -309,6 +309,7 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
 .ket-van.thang { background: #97411b; }
 .ket-van > div:last-child { display: grid; gap: 16px; justify-items: start; }
 .ket-van h2 { font-size: clamp(32px, 4.4vw, 58px); line-height: 1.05; }
+.ket-van .nut { color: var(--muc); }
 .ket-van dl { width: min(400px, 100%); }
 .ket-van dl div { border-color: rgb(255 244 223 / 0.35); }
 .ket-van .con-gac img { height: min(52dvh, 460px); }
@@ -470,7 +471,7 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
   .cho-dau .nut { flex: 1; padding-inline: 8px; }
   .hang { gap: 14px; padding: 11px; }
   .ket-van { grid-template-columns: 1fr; align-content: center; gap: 18px; }
-  .ket-van .con-gac img { height: 26dvh; }
+  .ket-van .con-gac img { height: 20dvh; }
 
   .mo-dau { grid-template: 38dvh minmax(0, 1fr) / 1fr; overflow: auto; }
   .mo-tranh { grid-row: 1; border: 0; border-bottom: 5px solid var(--muc); }
