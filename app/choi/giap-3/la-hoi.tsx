@@ -1,10 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import { HOA as HOA_1, tenChi } from "../../../lib/giap/du-lieu.ts";
-import { CON, HOA, NEN_HANG, hangCua, type GoiId } from "../../../lib/giap3/du-lieu.ts";
-import type { La } from "../../../lib/giap3/van-choi.ts";
+import { CON, HOA, TEN_MAU, type GoiId, type Mau } from "../../../lib/giap3/du-lieu.ts";
+import { KHACH } from "../../../lib/giap3/khach.ts";
+import type { Khach, La, Van } from "../../../lib/giap3/kieu.ts";
+import { SO_CHAM, The, ToMau, muon, tranhRieng } from "../giap-4/the.tsx";
 import { HinhGoi, HinhHoa } from "../hinh.tsx";
 import { tranhCua } from "../kho-tranh.ts";
-import { ToMau, anh, anhCon } from "../the-bai.tsx";
+import { anh, anhCon } from "../the-bai.tsx";
 
 /** Tên tệp tranh riêng của Giáp 3 trong public/tranh/giap-3. Chưa có thì dùng hình con giáp của bộ gốc. */
 const MA_CON = ["chuot", "trau", "ho", "meo", "rong", "ran", "ngua", "de", "khi", "ga", "cho", "heo"];
@@ -12,31 +14,34 @@ export const hinhCon = (so: number) => {
   const t = tranhCua(`giap-3/${MA_CON[so - 1]}`);
   return t ? anh(t) : anhCon(so);
 };
-export const nenHang = (so: number) => anh(`khung/nen/${NEN_HANG[hangCua(so)]}.webp`);
-const nen = (so: number): CSSProperties => ({ backgroundImage: `url("${nenHang(so)}")` });
+export const nenMau = (mau: Mau) => anh(`khung/nen/${mau}.webp`);
+export const nen = (mau: Mau): CSSProperties => ({ backgroundImage: `url("${nenMau(mau)}")` });
+export const tenLa = (l: Pick<La, "so" | "mau">) => `${tenChi(l.so)} ${TEN_MAU[l.mau]}`;
+export const ChuMau = ({ mau }: { mau: Mau }) => <i className={`chu-mau m-${mau}`}>{TEN_MAU[mau]}</i>;
 
 /** Chữ in trên lá: tài của con, kèm hoa và cấp nếu có. */
 export const moTaLa = (l: La, cap: number) =>
-  `${tenChi(l.so)}: ${CON[l.so].tai}${l.hoa ? ` ${HOA_1[l.hoa].ten}: ${HOA[l.hoa].mota}` : ""}${cap ? ` Cấp ${cap + 1}.` : ""}`;
+  `${tenLa(l)}: ${CON[l.so].tai}${l.hoa ? ` ${HOA_1[l.hoa].ten}: ${HOA[l.hoa].mota}` : ""}${cap ? ` Cấp ${cap + 1}.` : ""}`;
 
 /** Lá lớn, chữ đọc được ngay: dùng khi lật bài, mở gói và trong sổ. */
-export function LaHoi({ so, la, cap = 0, ran, nhan, lop = "", kieu, bam, chon, tat }: {
-  so: number; la?: La; cap?: number; ran?: number; nhan?: ReactNode; lop?: string; kieu?: CSSProperties; bam?: () => void; chon?: boolean; tat?: boolean;
+export function LaHoi({ la, cap = 0, ran, nhan, lop = "", kieu, bam, chon, tat }: {
+  la: La; cap?: number; ran?: number; nhan?: ReactNode; lop?: string; kieu?: CSSProperties; bam?: () => void; chon?: boolean; tat?: boolean;
 }) {
+  const { so } = la;
   const trong = (
     <>
-      <span className="lh-hinh" style={nen(so)}><img src={hinhCon(so)} alt="" draggable={false} /></span>
+      <span className="lh-hinh" style={nen(la.mau)}><img src={hinhCon(so)} alt="" draggable={false} />{cap > 0 && <span className="lh-cap">cấp {cap + 1}</span>}</span>
       <span className="lh-chu">
-        <b>{tenChi(so)}{cap > 0 && <i>cấp {cap + 1}</i>}</b>
+        <b>{tenChi(so)} <ChuMau mau={la.mau} /></b>
         <span>{so === 6 && ran !== undefined ? <ToMau chu={`+${ran} Lực, lớn dần`} /> : <ToMau chu={CON[so].gon} />}</span>
-        {la && la.cong > 0 && <span><ToMau chu={`Lá này +${la.cong} Lực`} /></span>}
+        {la.cong > 0 && <span className="them"><ToMau chu={`Lá này +${la.cong} Lực`} /></span>}
       </span>
-      {la?.hoa && <span className="lh-hoa"><HinhHoa id={la.hoa} /></span>}
+      {la.hoa && <span className="lh-hoa"><HinhHoa id={la.hoa} /></span>}
       {nhan && <span className="lh-nhan">{nhan}</span>}
     </>
   );
   const ten = `la-hoi ${lop}`;
-  const mota = la ? moTaLa(la, cap) : `${tenChi(so)}: ${CON[so].tai}`;
+  const mota = moTaLa(la, cap);
   return bam
     ? <button type="button" className={ten} style={kieu} onClick={bam} disabled={tat} aria-pressed={chon} aria-label={mota} title={mota}>{trong}</button>
     : <span className={ten} style={kieu} role="img" aria-label={mota} title={mota}>{trong}</span>;
@@ -55,8 +60,26 @@ export function HinhQuat({ co }: { co?: string }) {
   );
 }
 
-const GOI_TAM = { "goi-co": "goi-hanh", "goi-hoa": "goi-hoa", "goi-moi": "goi-giap", "goi-tien": "goi-khach" } as const;
+const GOI_TAM = { "goi-co": "goi-hanh", "goi-hoa": "goi-hoa", "goi-moi": "goi-giap", "goi-tien": "goi-khach", "goi-nhuom": "goi-hanh" } as const;
 export function HinhGoi3({ id }: { id: GoiId }) {
   const t = tranhCua(`giap-3/${id}`);
   return t ? <img className="hinh-goi" src={anh(t)} alt="" /> : <HinhGoi id={GOI_TAM[id]} co="hinh-goi" />;
 }
+
+// ---------- Nhân vật trên chiếu ----------
+
+export function TheKhach3({ id, k, van }: { id: string; k?: Khach; van?: Van }) {
+  const x = KHACH[id];
+  const dang = k && van && x.dang?.(k, van);
+  return (
+    <span className="the-3">
+      <The khung={x.hang === "than" ? "thai-cuc" : x.hang} id={id} tam={x.tam} ten={x.ten} goc={<span className="cham">{"◆".repeat(SO_CHAM[x.hang])}</span>} />
+      {dang && <b className="dang-tich">{dang}</b>}
+    </span>
+  );
+}
+export const anhKhach = (id: string): string[] => {
+  const r = tranhRieng(id);
+  const m = r ? anh(r) : KHACH[id].tam && muon(KHACH[id].tam);
+  return m ? [m] : [];
+};
