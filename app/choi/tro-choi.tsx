@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
-  BO_BAI, BOSS, CHUC_NANG, COMBO, DS_HOA, DS_NAP_AM, GOI, HANH, HOA, LA_NGU_HANH, NAP_AM, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG,
+  BOSS, CHUC_NANG, COMBO, DS_HOA, DS_NAP_AM, GOI, HANH, HOA, LA_NGU_HANH, NAP_AM, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG,
   QUA, TEN_HANG, TEN_HANH, TEN_MAN, THU_TU_COMBO, VAN, nhiHopVoi, giaMua, khiTheoLa, tenChi, tenCon, type GoiId, type NguHanhId,
 } from "../../lib/giap/du-lieu.ts";
 import { apDung, type BanChinh } from "../../lib/giap/chinh-sua.ts";
@@ -17,6 +17,7 @@ import { NHOM, NHOM_CUA, boTrenTay, goiYTiep, type Bo, type LoaiNhom } from "../
 import { NHIP, lauBuoc, useSoChay } from "./nhip.ts";
 import { DauNhom, LaBai, Noi, TheChucNang, TheHoa, TheNguHanh, ToMau, anh, anhCan, anhCon, anhSau, anhThe, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
 import { useBanMoi } from "./ban-moi.ts";
+import { ChonBo } from "./chon-bo.tsx";
 import { useTaiAnh } from "./tai-anh.ts";
 
 const KHOA = "giap-van-1";
@@ -248,13 +249,7 @@ function ManMo({ van, batDau, tiep }: { van?: Van; batDau: () => void; tiep: () 
       <div className="mo-chu">
         <h1>Giáp</h1>
         <p>Ghép con giáp, gom ngũ hành, qua 8 chặng với 24 màn. Màn Đêm của mỗi chặng có một con giáp đứng gác.</p>
-        <section className="chon-bo">
-          <img src={anh("khung/mat-sau.webp")} alt="" width={440} height={617} />
-          <div>
-            <h2>{BO_BAI[0].ten}</h2>
-            <p>{BO_BAI[0].mota}</p>
-          </div>
-        </section>
+        <ChonBo dang={1} />
         <div className="nut-hang">
           {dang && <button className="nut do" onClick={tiep}>Chơi tiếp chặng {dang.chang + 1}, màn {TEN_MAN[dang.man]}</button>}
           <button className={`nut${dang ? "" : " do"}`} onClick={batDau}>Ván mới</button>
