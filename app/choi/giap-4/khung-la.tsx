@@ -32,7 +32,7 @@ const Cham = ({ n }: { n: number }) => {
 
 export type HinhLa = { href: string; kieu: "kin" | "vua" | "tron" };
 
-export function KhungLa({ nen, hinh, so, cham, ten, phu, cong = 0 }: { nen: string; hinh?: HinhLa; so?: number; cham?: number; ten: string; phu?: string; cong?: number }) {
+export function KhungLa({ nen, hinh, so, cham, ten, cong = 0 }: { nen: string; hinh?: HinhLa; so?: number; cham?: number; ten: string; cong?: number }) {
   const laGiap = so !== undefined;
   const day = laGiap ? 500 : 476;
   const o = oTranh(laGiap || !!cham, day);
@@ -54,7 +54,7 @@ export function KhungLa({ nen, hinh, so, cham, ten, phu, cong = 0 }: { nen: stri
       {laGiap ? (
         <g fill={MUC} textAnchor="middle" className="chu-la">
           <text x="59" y="84" fontSize="74">{so}</text>
-          <text x="220" y="579" fontSize="64">{ten}<tspan dx="16" fontWeight="500">{phu}</tspan></text>
+          <text className="ten-con" x="220" y="581" fontSize="70">{ten}</text>
         </g>
       ) : (
         <>

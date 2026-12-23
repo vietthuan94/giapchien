@@ -5,7 +5,7 @@ import {
   BAC, BO_BAI, CHAT, COMBO, COMBO_KIN, DS_BAC, DS_BO_BAI, DS_CHAT, DS_COMBO, DS_HOA, DS_NAP_AM, DS_PHEP, GAC, GIA_NAP_AM, GOI, HANH, HOA, NAP_AM, NHOM_NHI_HOP, NHOM_TAM_HOP, PHEP,
   QUA, TEN_HANG, TEN_HANH, TEN_MAN, VAN, nhiHopVoi, so, tenChi, type Bac, type BoBaiId, type Combo, type GoiId, type Hang,
 } from "../../../lib/giap4/du-lieu.ts";
-import { DS_KHACH, DS_TICH, KHACH, TICH, choChieu, tichCo, type Them, type TichId } from "../../../lib/giap4/khach.ts";
+import { DS_KHACH, DS_TICH, KHACH, TICH, choChieu, nhomDu, tichCo, type Them, type TichId } from "../../../lib/giap4/khach.ts";
 import { biTat, gacMan, gocBo, luatBo, nhanBo, type Buoc, type KetQua } from "../../../lib/giap4/cham-diem.ts";
 import {
   comboLo, giaBanLai, giaDoiHang, giaThat, lam, laTheoId, mocHienTai, mocMan, vanMoi, soLaDat, viSaoKhong, type HanhDong, type La, type Mon, type Van,
@@ -514,19 +514,16 @@ const chuHop = (so: number) => {
   return <><b>{tenChi(so)}</b> Nhị Hợp với <b>{tenChi(nhiHopVoi(so))}</b>, Tam Hợp cùng <b>{tam.map(tenChi).join(", ")}</b></>;
 };
 
-/** Các nhóm Tam Hợp đang gom dở hoặc đã đủ trong màn. Chưa gom con nào thì không hiện gì. */
+/** Nhóm Tam Hợp đã gom đủ trong màn, đang nhân Khí. Nhóm còn thiếu thì không nhắc. */
 function GomTamHop({ van, dien, xong, cho }: { van: Van; dien?: Dien; xong: boolean; cho: boolean }) {
   // Đang chấm điểm thì từng con được ghi đúng lúc lá của nó được tính.
   const vua = dien ? (xong ? dien.kq.buoc : dien.kq.buoc.slice(0, dien.i + 1)).flatMap((b) => (b.loai === "la" ? [dien.la.find((l) => l.id === b.ma)!.so] : [])) : [];
-  const gom = [...(van.gom ?? []), ...vua];
+  const du = nhomDu([...(van.gom ?? []), ...vua]);
   return (
     <div className={`gom${dien ? " nhuong" : ""}`}>
       {cho ? <p>Nhị Hợp chỉ chạy khi cả hai con cùng được tính</p> : (
-        <ul aria-label="Tam Hợp đã gom trong màn này">
-          {NHOM_TAM_HOP.filter((n) => n.some((c) => gom.includes(c))).map((n) => {
-            const thieu = n.filter((c) => !gom.includes(c));
-            return <li key={n[0]} className={thieu.length ? "" : "du"}><DauHop loai="tam" nhom={n} />{thieu.length ? <span>còn <b>{chuNhom(thieu)}</b></span> : <b>×{VAN.tamHop} Khí</b>}</li>;
-          })}
+        <ul aria-label="Tam Hợp đã đủ trong màn này">
+          {du.map((i) => <li key={i} className="du"><DauHop loai="tam" nhom={NHOM_TAM_HOP[i]} /><b>×{VAN.tamHop} Khí</b></li>)}
         </ul>
       )}
     </div>
