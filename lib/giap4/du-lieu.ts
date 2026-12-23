@@ -18,18 +18,18 @@ export type Combo =
 
 /** Từ cao xuống thấp. Bài đánh ra tính theo bộ đứng cao nhất mà nó có. */
 export const COMBO: Record<Combo, { ten: string; luc: number; khi: number; capLuc: number; capKhi: number; mota: string; mau: [number, Hanh][] }> = {
-  nguLinh: { ten: "Ngũ Linh", luc: 160, khi: 16, capLuc: 50, capKhi: 3, mota: "5 lá giống hệt nhau, cả con lẫn màu", mau: [[5, "kim"], [5, "kim"], [5, "kim"], [5, "kim"], [5, "kim"]] },
-  hoiLang: { ten: "Hội Làng", luc: 140, khi: 14, capLuc: 40, capKhi: 4, mota: "Đoàn Viên mà cả 5 lá cùng màu", mau: [[9, "moc"], [9, "moc"], [9, "moc"], [12, "moc"], [12, "moc"]] },
-  nguQuy: { ten: "Ngũ Quý", luc: 110, khi: 11, capLuc: 35, capKhi: 3, mota: "5 lá cùng một con", mau: [[3, "hoa"], [3, "kim"], [3, "tho"], [3, "thuy"], [3, "moc"]] },
-  thangLong: { ten: "Thăng Long", luc: 100, khi: 9, capLuc: 40, capKhi: 4, mota: "Rồng Rắn mà cả 5 lá cùng màu", mau: [[3, "hoa"], [4, "hoa"], [5, "hoa"], [6, "hoa"], [7, "hoa"]] },
-  tuQuy: { ten: "Tứ Quý", luc: 60, khi: 7, capLuc: 30, capKhi: 3, mota: "4 lá cùng một con", mau: [[7, "hoa"], [7, "kim"], [7, "thuy"], [7, "moc"]] },
-  doanVien: { ten: "Đoàn Viên", luc: 45, khi: 5, capLuc: 25, capKhi: 2, mota: "3 lá cùng con và 2 lá cùng con khác", mau: [[12, "hoa"], [12, "kim"], [12, "moc"], [2, "tho"], [2, "thuy"]] },
-  dongHanh: { ten: "Đồng Hành", luc: 45, khi: 5, capLuc: 20, capKhi: 2, mota: "5 lá cùng màu", mau: [[1, "thuy"], [4, "thuy"], [8, "thuy"], [9, "thuy"], [11, "thuy"]] },
-  rongRan: { ten: "Rồng Rắn", luc: 35, khi: 4, capLuc: 30, capKhi: 3, mota: "5 con đứng liền nhau theo thứ tự 12 con giáp, hết Hợi quay lại Tí", mau: [[11, "kim"], [12, "moc"], [1, "hoa"], [2, "thuy"], [3, "tho"]] },
-  boBa: { ten: "Bộ Ba", luc: 30, khi: 3, capLuc: 20, capKhi: 2, mota: "3 lá cùng một con", mau: [[10, "hoa"], [10, "kim"], [10, "thuy"]] },
-  songDoi: { ten: "Song Đôi", luc: 20, khi: 2, capLuc: 20, capKhi: 1, mota: "2 cặp, mỗi cặp cùng một con", mau: [[4, "hoa"], [4, "thuy"], [8, "kim"], [8, "moc"]] },
-  capDoi: { ten: "Cặp Đôi", luc: 10, khi: 2, capLuc: 15, capKhi: 1, mota: "2 lá cùng một con", mau: [[1, "hoa"], [1, "moc"]] },
-  docHanh: { ten: "Độc Hành", luc: 5, khi: 1, capLuc: 10, capKhi: 1, mota: "Không thành bộ nào, chỉ 1 lá được tính", mau: [[6, "tho"]] },
+  nguLinh: { ten: "Ngũ Linh", luc: 360, khi: 18, capLuc: 75, capKhi: 4, mota: "5 lá giống hệt nhau, cả con lẫn màu", mau: [[5, "kim"], [5, "kim"], [5, "kim"], [5, "kim"], [5, "kim"]] },
+  hoiLang: { ten: "Hội Làng", luc: 320, khi: 16, capLuc: 65, capKhi: 4, mota: "Đoàn Viên mà cả 5 lá cùng màu", mau: [[9, "moc"], [9, "moc"], [9, "moc"], [12, "moc"], [12, "moc"]] },
+  nguQuy: { ten: "Ngũ Quý", luc: 280, khi: 13, capLuc: 60, capKhi: 4, mota: "5 lá cùng một con", mau: [[3, "hoa"], [3, "kim"], [3, "tho"], [3, "thuy"], [3, "moc"]] },
+  thangLong: { ten: "Thăng Long", luc: 260, khi: 12, capLuc: 65, capKhi: 4, mota: "Rồng Rắn mà cả 5 lá cùng màu", mau: [[3, "hoa"], [4, "hoa"], [5, "hoa"], [6, "hoa"], [7, "hoa"]] },
+  tuQuy: { ten: "Tứ Quý", luc: 180, khi: 8, capLuc: 50, capKhi: 3, mota: "4 lá cùng một con", mau: [[7, "hoa"], [7, "kim"], [7, "thuy"], [7, "moc"]] },
+  doanVien: { ten: "Đoàn Viên", luc: 160, khi: 7, capLuc: 45, capKhi: 2, mota: "3 lá cùng con và 2 lá cùng con khác", mau: [[12, "hoa"], [12, "kim"], [12, "moc"], [2, "tho"], [2, "thuy"]] },
+  dongHanh: { ten: "Đồng Hành", luc: 150, khi: 6, capLuc: 40, capKhi: 2, mota: "5 lá cùng màu", mau: [[1, "thuy"], [4, "thuy"], [8, "thuy"], [9, "thuy"], [11, "thuy"]] },
+  rongRan: { ten: "Rồng Rắn", luc: 150, khi: 6, capLuc: 50, capKhi: 3, mota: "5 con đứng liền nhau theo thứ tự 12 con giáp, hết Hợi quay lại Tí", mau: [[11, "kim"], [12, "moc"], [1, "hoa"], [2, "thuy"], [3, "tho"]] },
+  boBa: { ten: "Bộ Ba", luc: 50, khi: 3, capLuc: 20, capKhi: 2, mota: "3 lá cùng một con", mau: [[10, "hoa"], [10, "kim"], [10, "thuy"]] },
+  songDoi: { ten: "Song Đôi", luc: 30, khi: 2, capLuc: 15, capKhi: 1, mota: "2 cặp, mỗi cặp cùng một con", mau: [[4, "hoa"], [4, "thuy"], [8, "kim"], [8, "moc"]] },
+  capDoi: { ten: "Cặp Đôi", luc: 10, khi: 1, capLuc: 10, capKhi: 1, mota: "2 lá cùng một con", mau: [[1, "hoa"], [1, "moc"]] },
+  docHanh: { ten: "Độc Hành", luc: 5, khi: 1, capLuc: 5, capKhi: 1, mota: "Không thành bộ nào, chỉ 1 lá được tính", mau: [[6, "tho"]] },
 };
 export const DS_COMBO = Object.keys(COMBO) as Combo[];
 /** Các bộ hiếm, chỉ hiện trong bảng và chỉ bán sách sau khi đã đánh ra một lần. */
@@ -41,7 +41,7 @@ export const VAN = {
   soChang: 8, tay: 8, chonToiDa: 5, lanDanh: 4, lanDoi: 3, loc: 4, choChieu: 5,
   /** Lực của một lá con giáp khi được tính. Con nào cũng như nhau. */
   lucLa: 10,
-  moc: [300, 1000, 2800, 7000, 16000, 34000, 65000, 115000],
+  moc: [900, 3500, 8800, 18000, 33000, 62000, 112000, 185000],
   heSoMan: [1, 1.5, 2],
   thuongMan: [3, 4, 5],
   laiMoi: 5, laiToiDa: 5,

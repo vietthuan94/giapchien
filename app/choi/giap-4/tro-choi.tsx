@@ -8,7 +8,7 @@ import {
 import { DS_KHACH, DS_TICH, KHACH, TICH, choChieu, tichCo, type Them, type TichId } from "../../../lib/giap4/khach.ts";
 import { biTat, gacMan, gocBo, luatBo, nhanBo, type Buoc, type KetQua } from "../../../lib/giap4/cham-diem.ts";
 import {
-  comboLo, giaBanLai, giaDoiHang, giaThat, lam, laTheoId, mocHienTai, mocMan, vanMoi, viSaoKhong, type HanhDong, type La, type Mon, type Van,
+  comboLo, giaBanLai, giaDoiHang, giaThat, lam, laTheoId, mocHienTai, mocMan, vanMoi, soLaDat, viSaoKhong, type HanhDong, type La, type Mon, type Van,
 } from "../../../lib/giap4/van-choi.ts";
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not, trong } from "../am-thanh.ts";
 import { HinhGoi, HinhLoc, HinhNapAm } from "../hinh.tsx";
@@ -195,7 +195,7 @@ export default function TroChoi({ tranh = {} }: { tranh?: KhoTranh }) {
         {van.pha === "choi" && <BanChoi van={van} dien={dien} setDien={setDien} tinh={tinh} chon={chon} setChon={setChon} gui={gui} nhan={nhan} cai={cai} xepLai={xepLai} moBo={() => setMo("bo")} />}
         {van.pha === "tongKet" && <TongKet van={van} gui={gui} />}
         {van.pha === "cho" && <Cho van={van} gui={gui} />}
-        {van.pha === "goi" && <MoGoi van={van} gui={gui} />}
+        {van.pha === "goi" && (van.goi!.tay ? <GoiDat van={van} gui={gui} nhan={nhan} /> : <MoGoi van={van} gui={gui} />)}
         {van.pha === "phep" && <LamPhep key={van.phep!.id + van.dem.phep} van={van} gui={gui} />}
         {(van.pha === "thua" || van.pha === "thang") && <KetVan van={van} choiLai={() => batDau(van.boBai, van.bac)} veDau={() => setVaoBan(false)} tiep={() => gui({ t: "choiTiep" })} />}
       </div>
@@ -669,6 +669,67 @@ function MoGoi({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
         ))}
       </div>
       <button className="nut nhe" onClick={() => gui({ t: "boGoi" })}>Không lấy nữa</button>
+    </section>
+  );
+}
+
+/** Gói Hoa, Gói Phép: 8 lá bài bày ở trên, các món nằm dưới. Chọn lá rồi bấm món để đặt lên. */
+function GoiDat({ van, gui, nhan }: { van: Van; gui: (h: HanhDong) => boolean; nhan: (s: string) => void }) {
+  const g = van.goi!;
+  const hoa = GOI[g.id].loai === "hoa";
+  const [chon, setChon] = useState<number[]>([]);
+  // Vừa đặt xong thì cho thấy lá đã đổi ra sao một nhịp rồi mới làm thật.
+  const [vua, setVua] = useState<{ h: HanhDong; sau: Van }>();
+  useEffect(() => {
+    if (!vua) return;
+    const t = setTimeout(() => {
+      gui(vua.h);
+      setVua(undefined);
+      setChon([]);
+    }, 900);
+    return () => clearTimeout(t);
+  }, [vua]);
+  const nhieu = Math.max(1, ...g.mon.map((m) => soLaDat(m) ?? 0));
+  const bam = (id: number) => {
+    if (vua) return;
+    keuChon();
+    setChon(chon.includes(id) ? chon.filter((x) => x !== id) : chon.length >= nhieu ? [...chon.slice(1), id] : [...chon, id]);
+  };
+  const dat = (m: Mon) => {
+    if (vua) return;
+    const h: HanhDong = { t: "chonGoi", ma: m.ma, la: soLaDat(m) ? chon : undefined };
+    const loi = viSaoKhong(van, h);
+    if (loi) return nhan(loi === "Chọn ít nhất 1 lá" ? "Chọn lá bài ở trên trước đã" : loi);
+    if (!soLaDat(m)) return void gui(h);
+    [3, 5, 7].forEach((b, i) => not(b, i * 0.07));
+    setVua({ h, sau: lam(van, h).van });
+  };
+  return (
+    <section className="goi-dat">
+      <div className="goi-dat-dau">
+        <h2>{GOI[g.id].ten}: còn lấy {g.con}</h2>
+        <p>{chon.length ? `Đã chọn ${chon.length} lá. Bấm ${hoa ? "hoa" : "phép"} ở dưới để đặt lên.` : hoa ? `Chọn tối đa ${nhieu} lá bài trước.` : "Chọn lá bài trước, rồi bấm phép."}</p>
+      </div>
+      <div className="tam-la">
+        {g.tay!.map((id) => {
+          const nay = vua?.sau.bo.find((l) => l.id === id);
+          const trung = chon.includes(id);
+          return <LaGiap key={id} la={{ ...(nay ?? laTheoId(van, id)), up: false }} chon={trung} thu={trung && !vua && !hoa ? chon.indexOf(id) + 1 : undefined} lop={vua && trung ? (nay ? "vua-dat" : "bay-mat") : ""} bam={() => bam(id)} />;
+        })}
+      </div>
+      <div className="mon-dat" style={{ "--mon": g.mon.length } as CSSProperties}>
+        {g.mon.map((m) => {
+          const can = soLaDat(m);
+          const duoc = !vua && !viSaoKhong(van, { t: "chonGoi", ma: m.ma, la: chon });
+          return (
+            <article key={m.ma} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && dat(m)} className={`hang${duoc ? " san-sang" : ""}${vua?.h.t === "chonGoi" && vua.h.ma === m.ma ? " dang-dat" : ""}`} onClick={() => dat(m)}>
+              <TheMon m={m} />
+              <div><h3>{tenMon(m)}{!hoa && <small>{can ? `tối đa ${can} lá` : "dùng ngay"}</small>}</h3><MoTaMon m={m} van={van} /></div>
+            </article>
+          );
+        })}
+      </div>
+      <button className="nut nhe" disabled={!!vua} onClick={() => gui({ t: "boGoi" })}>Không lấy nữa</button>
     </section>
   );
 }

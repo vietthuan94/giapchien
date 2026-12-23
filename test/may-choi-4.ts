@@ -2,7 +2,7 @@
 import { chamThu, gacMan, nhanBo, luatBo, saoVan } from "../lib/giap4/cham-diem.ts";
 import { DS_COMBO, type BoBaiId, type Bac, type Combo } from "../lib/giap4/du-lieu.ts";
 import { KHACH, choTrong } from "../lib/giap4/khach.ts";
-import { comboHay, giaDoiHang, giaThat, lam, laTheoId, mocHienTai, soLaTay, vanMoi, viSaoKhong, type HanhDong, type La, type Van } from "../lib/giap4/van-choi.ts";
+import { comboHay, giaDoiHang, giaThat, lam, laTheoId, mocHienTai, soLaDat, soLaTay, vanMoi, viSaoKhong, type HanhDong, type La, type Van } from "../lib/giap4/van-choi.ts";
 
 const MASK = new Map<number, number[]>();
 const mat = (n: number) => {
@@ -19,6 +19,9 @@ const mat = (n: number) => {
   return a;
 };
 
+/** Đặt danh sách bộ thì máy chỉ đánh các bộ đó, để đo xem đánh bừa bộ nhỏ có qua màn được không. */
+export const CHI_DANH: { bo?: Combo[] } = {};
+
 /** Các cách đánh đáng thử: mỗi bộ lấy vài cách, rồi chấm thật. */
 function cachDanh(v: Van, tay: La[], moi: number): La[][] {
   const luat = luatBo(v);
@@ -28,6 +31,7 @@ function cachDanh(v: Van, tay: La[], moi: number): La[][] {
     const la = tay.filter((_, i) => m & (1 << i));
     if (nam && la.length < 5) continue;
     const { combo, an } = nhanBo(la, luat);
+    if (CHI_DANH.bo && !nam && !CHI_DANH.bo.includes(combo)) continue;
     // Lá thừa chỉ đáng đánh kèm khi muốn đổi bài, nên chỉ thử bộ gọn hoặc đủ 5 lá.
     if (an.length !== la.length && la.length !== 5) continue;
     (theo.get(combo) ?? theo.set(combo, []).get(combo)!).push(la);
@@ -37,6 +41,14 @@ function cachDanh(v: Van, tay: La[], moi: number): La[][] {
     const b = Math.max(1, Math.floor(ds.length / moi));
     return ds.filter((_, i) => i % b === 0).slice(0, moi);
   });
+}
+/** Điểm cao nhất nếu chỉ được đánh các bộ này trên tay hiện tại. */
+export function hayNhatVoi(v: Van, bo: Combo[]): number {
+  const cu = CHI_DANH.bo;
+  CHI_DANH.bo = bo;
+  const { diem } = hayNhat(v);
+  CHI_DANH.bo = cu;
+  return Math.max(0, diem);
 }
 function hayNhat(v: Van, moi = 5) {
   let hay = { la: [] as number[], diem: -1, combo: "docHanh" as Combo };
@@ -86,6 +98,16 @@ const NUOI = new Set(["thanh-giong", "banh-chung", "tre-dang-nga", "ke-chuyen", 
 const TIEN = new Set(["ong-dia", "trau-vang", "heo-dat", "co-tam", "ba-cho-vay", "chuot-vat"]);
 const thuong = (v: Van, id: string) => (NUOI.has(id) ? 0.35 * (1 - v.chang / 9) : 0) + (TIEN.has(id) && v.chang < 3 ? 0.3 : 0);
 
+function laPhep(v: Van, p: { loai: string; id: string; la: number[]; chon: number }): number[] {
+  const la = p.la.map((id) => laTheoId(v, id));
+  const theo = [...la].sort((a, b) => v.bo.filter((l) => l.so === b.so).length - v.bo.filter((l) => l.so === a.so).length);
+  const lay = p.loai === "hoa" ? la.filter((l) => !l.hoa).slice(0, p.chon)
+    : p.id === "hoa-vang" ? theo.reverse().filter((l) => !l.hoa).slice(0, 3)
+    : p.id === "phan-than" ? [theo.find((l) => l.hoa) ?? theo[0]]
+    : theo.slice(0, p.chon);
+  return (lay.length ? lay : la.slice(0, 1)).map((l) => l.id);
+}
+
 export function buocMay(v: Van): HanhDong {
   const duoc = (h: HanhDong) => !viSaoKhong(v, h);
   switch (v.pha) {
@@ -106,18 +128,17 @@ export function buocMay(v: Van): HanhDong {
       return { t: "danh", la: b.la };
     }
     case "phep": {
-      const p = v.phep!;
-      const la = p.la.map((id) => laTheoId(v, id));
-      if (p.loai === "hoa") return { t: "lamPhep", la: la.slice(0, p.chon).map((l) => l.id) };
-      const theo = [...la].sort((a, b) => v.bo.filter((l) => l.so === b.so).length - v.bo.filter((l) => l.so === a.so).length);
-      if (p.id === "hoa-vang") return { t: "lamPhep", la: theo.reverse().filter((l) => !l.hoa).slice(0, 3).map((l) => l.id) };
-      if (p.id === "phan-than") return { t: "lamPhep", la: [(theo.find((l) => l.hoa) ?? theo[0]).id] };
-      return { t: "lamPhep", la: theo.slice(0, p.chon).map((l) => l.id) };
+      return { t: "lamPhep", la: laPhep(v, v.phep!) };
     }
     case "goi": {
       const g = v.goi!;
       const ds = [...g.mon.map((m) => ({ ma: m.ma, g: m.loai === "sach" ? (m.id === comboHay(v) ? 9 : 10 - DS_COMBO.indexOf(m.id) / 2) : m.loai === "hoa" ? { quynh: 6, lan: 6, phuong: 7, sung: 8, dao: 6, "huong-duong": 5, sen: 5 }[m.id as string] ?? 2 : m.loai === "khach" ? suc(saoThem(v, m.id, m.chat)) : 5 })), ...g.la.map((l) => ({ ma: l.id, g: l.hoa ? 2 : 1 }))].sort((a, b) => b.g - a.g);
-      for (const d of ds) if (duoc({ t: "chonGoi", ma: d.ma })) return { t: "chonGoi", ma: d.ma };
+      for (const d of ds) {
+        const m = g.mon.find((x) => x.ma === d.ma);
+        const chon = m && soLaDat(m);
+        const h: HanhDong = { t: "chonGoi", ma: d.ma, la: m && chon ? laPhep(v, { loai: m.loai, id: m.id, la: g.tay!, chon }) : undefined };
+        if (duoc(h)) return h;
+      }
       return { t: "boGoi" };
     }
     case "cho": {

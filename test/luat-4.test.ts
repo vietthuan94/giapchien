@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { chamDiem, chamThu, gocBo, nhanBo } from "../lib/giap4/cham-diem.ts";
-import { DS_BO_BAI, DS_PHEP, NAP_AM, PHEP, type Combo, type Hanh } from "../lib/giap4/du-lieu.ts";
+import { COMBO, DS_BO_BAI, DS_PHEP, NAP_AM, PHEP, VAN, type Combo, type Hanh } from "../lib/giap4/du-lieu.ts";
 import { DS_KHACH, DS_TICH, KHACH, TICH, tichCo } from "../lib/giap4/khach.ts";
 import { giaBanLai, lam, laTheoId, mocHienTai, vanMoi, viSaoKhong, type La, type Van } from "../lib/giap4/van-choi.ts";
 import { choiHet } from "./may-choi-4.ts";
@@ -25,6 +25,8 @@ function ban(danh: string, khach: string[] = [], giu = "", doi: Partial<Van> = {
 }
 const cham = (...a: Parameters<typeof ban>) => { const { v, ids } = ban(...a); return chamThu(v, ids); };
 
+const DOI = COMBO.capDoi;
+
 test("nhận đúng 12 bộ", () => {
   const ds: [string, Combo][] = [
     ["1h 3k 6m", "docHanh"], ["1h 1k 6m", "capDoi"], ["1h 1k 6m 6t 9o", "songDoi"], ["4h 4k 4m", "boBa"],
@@ -43,20 +45,26 @@ test("nhận đúng 12 bộ", () => {
 });
 
 test("điểm = (Lực gốc + 10 mỗi lá) × Khí, lá thừa không tính", () => {
-  assert.equal(cham("1h 1k 6m").diem, (10 + 20) * 2);
-  assert.equal(cham("2h 2k 2m 7h 7t").diem, (45 + 50) * 5);
-  assert.equal(cham("1h 1k 6m", ["thach-sanh"]).diem, (10 + 30) * 2);
+  assert.equal(cham("1h 1k 6m").diem, (DOI.luc + 20) * DOI.khi);
+  assert.equal(cham("2h 2k 2m 7h 7t").diem, (COMBO.doanVien.luc + 50) * COMBO.doanVien.khi);
+  assert.equal(cham("1h 1k 6m", ["thach-sanh"]).diem, (DOI.luc + 30) * DOI.khi);
+});
+
+test("đánh toàn Cặp Đôi trần không qua nổi màn đầu, một bộ 5 lá thì qua", () => {
+  const diem = (c: Combo, n: number) => (COMBO[c].luc + n * VAN.lucLa) * COMBO[c].khi;
+  assert.ok(diem("capDoi", 2) * VAN.lanDanh < VAN.moc[0] / 4);
+  for (const c of ["rongRan", "dongHanh", "doanVien"] as Combo[]) assert.ok(diem(c, 5) >= VAN.moc[0], c);
 });
 
 test("khách tính từ trái sang phải, thứ tự đổi kết quả", () => {
-  assert.equal(cham("1h 1k", ["cu-do", "loan-phuong"]).khi, (2 + 4) * 2);
-  assert.equal(cham("1h 1k", ["loan-phuong", "cu-do"]).khi, 2 * 2 + 4);
+  assert.equal(cham("1h 1k", ["cu-do", "loan-phuong"]).khi, (DOI.khi + 4) * 2);
+  assert.equal(cham("1h 1k", ["loan-phuong", "cu-do"]).khi, DOI.khi * 2 + 4);
 });
 
 test("Lý Thông chép người bên phải, Hóa Thân chép người đầu chiếu, không lặp vô tận", () => {
-  assert.equal(cham("1h 1k", ["ly-thong", "loan-phuong"]).khi, 2 * 2 * 2);
-  assert.equal(cham("1h 1k", ["loan-phuong", "hoa-than"]).khi, 2 * 2 * 2);
-  assert.equal(cham("1h 1k", ["hoa-than", "ly-thong", "hoa-than"]).khi, 2);
+  assert.equal(cham("1h 1k", ["ly-thong", "loan-phuong"]).khi, DOI.khi * 2 * 2);
+  assert.equal(cham("1h 1k", ["loan-phuong", "hoa-than"]).khi, DOI.khi * 2 * 2);
+  assert.equal(cham("1h 1k", ["hoa-than", "ly-thong", "hoa-than"]).khi, DOI.khi);
 });
 
 test("chép khách nuôi dần thì dùng chung số, không nuôi gấp đôi", () => {
@@ -75,10 +83,10 @@ test("tính thêm lần: Cờ Lau, Khỉ Bắt Chước, hoa Lan", () => {
 });
 
 test("khách nhìn lá trên tay và khách đổi luật", () => {
-  assert.equal(cham("1h 1k", ["meo-treo-cau"], "4h 4k 7m").khi, 5.12);
-  assert.equal(cham("1h 1k", ["trong-com", "meo-treo-cau"], "4h").khi, 5.12);
-  assert.equal(cham("1h 1k", ["to-tom"], "4h 7h").khi, 6);
-  assert.equal(cham("1h 1k", ["to-tom"], "4h 7k").khi, 2);
+  assert.equal(cham("1h 1k", ["meo-treo-cau"], "4h 4k 7m").khi, DOI.khi * 2.56);
+  assert.equal(cham("1h 1k", ["trong-com", "meo-treo-cau"], "4h").khi, DOI.khi * 2.56);
+  assert.equal(cham("1h 1k", ["to-tom"], "4h 7h").khi, DOI.khi * 3);
+  assert.equal(cham("1h 1k", ["to-tom"], "4h 7k").khi, DOI.khi);
 });
 
 test("mọi tích xưa nhắc tới khách có thật, ngồi vừa chiếu, và được thưởng", () => {
@@ -122,14 +130,14 @@ test("khách không làm gì khi chấm điểm thì phải có tác dụng khá
 });
 
 test("khách có tác dụng nằm trong luật", () => {
-  const { v, ids } = ban("5h 5k", ["coc-kien-troi"], "", { conDanh: 1, diem: 200 });
+  const { v, ids } = ban("5h 5k", ["coc-kien-troi"], "", { conDanh: 1, diem: VAN.moc[0] / 2 });
   const c = lam(v, { t: "danh", la: ids }).van;
   assert.equal(c.pha, "tongKet");
   assert.equal(c.khach.length, 0);
   const b = ban("5h 5k", ["but"], "", { diem: 1e6 });
   assert.equal(lam(b.v, { t: "danh", la: b.ids }).van.bo.filter((l) => l.hoa).length, 1);
   const g = ban("5h 5k", ["le-loi"], "", { man: 2, gac: 15 });
-  assert.deepEqual(gocBo(g.v, "capDoi"), { luc: 10, khi: 2 });
+  assert.deepEqual(gocBo(g.v, "capDoi"), { luc: DOI.luc, khi: DOI.khi });
   const l = ban("5h 5k", ["cu-do", "lieu-hanh"], "", { man: 2, gac: 6, diem: 1e6 });
   assert.deepEqual(lam(l.v, { t: "danh", la: l.ids }).van.khach.map((k) => k.chat), [undefined, undefined, "via"]);
 });
@@ -156,9 +164,9 @@ test("Khuôn Gỗ in thêm lá, Hoa Phượng cháy mất, bộ bài và tay lu�
 
 test("người gác đêm", () => {
   const m = { man: 2 };
-  assert.equal(cham("1h 1k", ["cu-do", "loan-phuong"], "", { ...m, gac: 3 }).khi, 4, "Hổ khóa người đầu chiếu");
-  assert.equal(cham("1h 1k", [], "", { ...m, gac: 5, hanhCam: "hoa" }).luc, 20, "Rồng phong ấn màu Hỏa");
-  assert.equal(cham("1h 1k", [], "", { ...m, gac: 10, lanThu: 0 }).diem, 30, "Gà cho nửa điểm");
+  assert.equal(cham("1h 1k", ["cu-do", "loan-phuong"], "", { ...m, gac: 3 }).khi, DOI.khi * 2, "Hổ khóa người đầu chiếu");
+  assert.equal(cham("1h 1k", [], "", { ...m, gac: 5, hanhCam: "hoa" }).luc, DOI.luc + 10, "Rồng phong ấn màu Hỏa");
+  assert.equal(cham("1h 1k", [], "", { ...m, gac: 10, lanThu: 0 }).diem, ((DOI.luc + 20) * DOI.khi) / 2, "Gà cho nửa điểm");
   const n = ban("1h 1k", [], "", { ...m, gac: 7 });
   assert.match(viSaoKhong(n.v, { t: "danh", la: n.ids })!, /đủ 5 lá/);
   assert.equal(viSaoKhong({ ...n.v, khach: [{ ma: 1, id: "le-loi", tich: 0, gia: 9 }] }, { t: "danh", la: n.ids }), undefined);
@@ -185,13 +193,34 @@ test("phép và hoa dùng ngay trên 8 lá, xong thì quay lại chợ", () => {
   const v = cho();
   v.cho!.goi[0] = { ma: 9001, id: "hoa-lon", gia: 5 };
   let g = lam(v, { t: "muaGoi", ma: 9001 }).van;
+  assert.equal(g.goi!.tay!.length, 8, "8 lá bày sẵn");
+  assert.ok(lam(g, { t: "chonGoi", ma: g.goi!.mon[0].ma }).loi, "phải chọn lá trước");
+  assert.ok(lam(g, { t: "chonGoi", ma: g.goi!.mon[0].ma, la: g.goi!.tay!.slice(0, 3) }).loi, "tối đa 2 lá");
   for (let i = 0; i < 2; i++) {
-    g = lam(g, { t: "chonGoi", ma: g.goi!.mon[0].ma }).van;
-    assert.equal(g.pha, "phep");
-    g = lam(g, { t: "lamPhep", la: g.phep!.la.slice(0, 2) }).van;
+    const [hoa, la] = [g.goi!.mon[0], g.goi!.tay!.slice(i * 2, i * 2 + 2)];
+    g = lam(g, { t: "chonGoi", ma: hoa.ma, la }).van;
+    for (const id of la) assert.equal(g.bo.find((l) => l.id === id)!.hoa, hoa.id);
   }
   assert.equal(g.pha, "cho");
   assert.equal(g.bo.filter((l) => l.hoa).length, 4);
+});
+
+test("Gói Phép: đặt thẳng lên lá đã chọn, phép không cần lá thì dùng ngay", () => {
+  let { v } = ban("5h 5k", ["cu-do"], "", { diem: 1e6 });
+  v = lam(lam(v, { t: "danh", la: v.tay }).van, { t: "nhanThuong" }).van;
+  v.loc = 99;
+  v.cho!.goi[0] = { ma: 9001, id: "phep", gia: 4 };
+  const mo = lam(v, { t: "muaGoi", ma: 9001 }).van;
+  for (const id of DS_PHEP) {
+    const g = structuredClone(mo);
+    g.goi!.mon[0] = { ma: 9002, loai: "phep", id, gia: 0 };
+    const can = PHEP[id].chon;
+    const la = can ? g.goi!.tay!.slice(0, can) : undefined;
+    const r = lam(g, { t: "chonGoi", ma: 9002, la });
+    assert.equal(r.loi, undefined, id);
+    assert.equal(r.van.pha, "cho", id);
+    if (PHEP[id].hanh) for (const x of la!) assert.equal(r.van.bo.find((l) => l.id === x)!.hanh, PHEP[id].hanh);
+  }
 });
 
 test("mỗi chặng một nạp âm, mua rồi thì ô để trống", () => {

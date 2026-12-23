@@ -64,7 +64,8 @@ export type Van = {
   choChat: boolean;
   dem: { sach: number; phep: number; danh: number };
   cho?: { mon: Mon[]; goi: GoiBay[]; napAm?: { id: NapAmId; ban?: boolean }; doiHang: number; daMua: boolean };
-  goi?: { id: GoiId; mon: Mon[]; la: La[]; con: number; veLai: Pha };
+  /** `tay`: 8 lá bày sẵn trong Gói Hoa, Gói Phép để đặt hoa hay phép lên. */
+  goi?: { id: GoiId; mon: Mon[]; la: La[]; tay?: number[]; con: number; veLai: Pha };
   phep?: { loai: "phep"; id: PhepId; la: number[]; chon: number; veLai: Pha } | { loai: "hoa"; id: HoaId; la: number[]; chon: number; veLai: Pha };
   tin?: string[]; // những chuyện vừa xảy ra ngoài lúc chấm điểm, để giao diện báo
   ketMan?: { dong: [string, number][]; cocCuu: boolean };
