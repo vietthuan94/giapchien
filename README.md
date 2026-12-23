@@ -21,9 +21,11 @@ npm run do-kho   # cho máy chơi thử nhiều ván, xem tỉ lệ thắng
 | Giao diện bàn chơi | `app/choi/tro-choi.tsx`, `app/choi/choi.css` |
 | Icon hoa, icon lá chức năng | `app/choi/hinh.tsx` |
 
-## Hai bộ chơi
+## Ba bộ chơi
 
-Màn mở đầu cho chọn Giáp 1 (`/choi`, bảng trên) hoặc Giáp 2 (`/choi/giap-2`). Giáp 2 có luật riêng, không dùng số trên lá: số liệu ở `lib/giap2/du-lieu.ts`, luật và diễn biến ván ở `lib/giap2/van-choi.ts`, giao diện ở `app/choi/giap-2`. Đo độ khó bằng `node test/do-kho-2.ts 60`. Trang `/quan-ly` hiện chỉ sửa được số của Giáp 1.
+Màn mở đầu cho chọn Giáp 1 (`/choi`, bảng trên), Giáp 2 (`/choi/giap-2`) hoặc Giáp 3 (`/choi/giap-3`). Giáp 2 có luật riêng, không dùng số trên lá: số liệu ở `lib/giap2/du-lieu.ts`, luật và diễn biến ván ở `lib/giap2/van-choi.ts`, giao diện ở `app/choi/giap-2`. Đo độ khó bằng `node test/do-kho-2.ts 60`. Trang `/quan-ly` hiện chỉ sửa được số của Giáp 1.
+
+Giáp 3 là lối chơi lật bài rồi dừng đúng lúc: mỗi con giáp có một ghế, lật 2 lá chọn 1 con vào ghế, lật ra toàn con đã có ghế thì tan hội. Số liệu ở `lib/giap3/du-lieu.ts`, luật ở `lib/giap3/van-choi.ts`, giao diện ở `app/choi/giap-3`. Đo độ khó bằng `node test/do-kho-3.ts 300`. Tranh riêng của Giáp 3 đặt ở `public/tranh/giap-3` và `public/tranh/hoi`, cách tạo: xem `tranh/PROMPT-GIAP-3.md`.
 
 ## Hình
 

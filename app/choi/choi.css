@@ -323,11 +323,11 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
 .mo-chu { align-self: center; padding: 24px 24px 24px clamp(20px, 5vw, 90px); display: grid; gap: 20px; justify-items: start; }
 .mo-chu h1 { font-size: clamp(84px, 13vw, 180px); line-height: 0.95; color: #97411b; font-weight: 800; }
 .mo-chu > p { font-size: 19px; max-width: 27em; }
-.chon-bo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(600px, 100%); }
-.chon-bo a { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: center; padding: 10px; border: 2px solid rgb(43 26 18 / 0.35); border-radius: 11px; color: var(--muc); text-decoration: none; font-size: 15px; line-height: 1.3; }
+.chon-bo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(660px, 100%); }
+.chon-bo a { display: grid; align-content: start; gap: 8px; padding: 10px; border: 2px solid rgb(43 26 18 / 0.35); border-radius: 11px; color: var(--muc); text-decoration: none; font-size: 15px; line-height: 1.3; }
 .chon-bo a[aria-current] { border-color: var(--muc); background: var(--be-nhat); box-shadow: 0 4px 0 var(--muc); }
 .chon-bo b { display: block; font-size: 24px; line-height: 1.2; }
-.bo-hinh { display: grid; place-items: center; aspect-ratio: 0.72; border: 4px solid var(--be); border-radius: 7px; background-size: cover; box-shadow: 0 0 0 1px var(--muc); }
+.bo-hinh { width: 66px; display: grid; place-items: center; aspect-ratio: 0.72; border: 4px solid var(--be); border-radius: 7px; background-size: cover; box-shadow: 0 0 0 1px var(--muc); }
 .bo-hinh img { width: 92%; }
 .mo-tranh { position: relative; background: #97411b; border-left: 6px solid var(--muc); overflow: hidden; }
 .mo-tranh img { position: absolute; width: min(48%, 50dvh); top: 50%; left: 50%; border-radius: 5%/3.6%; box-shadow: 0 0 0 1px var(--muc), 0 14px 30px rgb(30 17 8 / 0.5); animation: chia-bai 0.5s backwards; }
@@ -493,7 +493,8 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
   .mo-chu h1 { font-size: 84px; }
   .mo-chu > p { font-size: 17px; }
   .chon-bo { gap: 8px; }
-  .chon-bo a { grid-template-columns: 1fr; justify-items: start; align-content: start; font-size: 14px; }
+  .chon-bo a { padding: 8px; font-size: 13px; line-height: 1.25; }
+  .chon-bo b { font-size: 20px; }
   .bo-hinh { width: 52px; }
 }
 /* Laptop thấp: bớt khoảng trống trong bảng bên để không phải cuộn. */
