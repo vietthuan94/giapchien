@@ -561,6 +561,7 @@ function Chieu({ van, dien, khoa, soi, setSoi, gui }: { van: Van; dien?: Dien; k
     const d = i > keo.tu && i <= keo.den ? -1 : i < keo.tu && i >= keo.den ? 1 : 0;
     return { transform: `translateX(${d * keo.buoc}px)` };
   };
+  const tich = tichCo(van.khach);
   const bat = (ma: number) => {
     if (vuaKeo.current) return void (vuaKeo.current = false);
     if (!khoa) setSoi(soi === ma ? undefined : ma);
@@ -594,7 +595,7 @@ function Chieu({ van, dien, khoa, soi, setSoi, gui }: { van: Van; dien?: Dien; k
           );
         })}
         {Array.from({ length: SO.choChieu - van.khach.length }, (_, i) => <span key={`t${i}`} className="o-trong" />)}
-        <span className="nhan-o">Chiếu {van.khach.length}/{SO.choChieu}{tichCo(van.khach).map((t) => <b key={t}> · {TICH[t].ten} {chuThem(TICH[t].them)}</b>)}</span>
+        {tich.length > 0 && <span className="tich-dang">{tich.map((t) => <b key={t}>{TICH[t].ten} {chuThem(TICH[t].them)}</b>)}</span>}
       </div>
     </section>
   );
@@ -627,16 +628,27 @@ function TongKet({ van, gui }: { van: Van; gui: Gui }) {
   );
 }
 
-function HangBan({ hinh, ten, mota, gia, goc, ban, loi, mua }: { hinh: ReactNode; ten: string; mota: ReactNode; gia: number; goc: number; ban?: boolean; loi?: string; mua: () => void }) {
+type HangCho = { ma: number; hinh: ReactNode; ten: string; mota: ReactNode; gia: number; goc: number; ban?: boolean; loi?: string; mua: () => void };
+
+/** Một kệ hàng. Màn hình rộng ghi tác dụng cạnh hình; điện thoại chỉ có hình và giá, bấm vào hình mới hiện tác dụng. */
+function Ke({ hang, lop, soi, setSoi }: { hang: HangCho[]; lop: string; soi?: number; setSoi: (ma?: number) => void }) {
+  const xem = hang.find((h) => h.ma === soi);
   return (
-    <article className={`hang${ban ? " da-ban" : ""}`}>
-      {hinh}
-      <div>
-        <h3>{ten}</h3>
-        <div className="mota">{mota}</div>
-        <button className="nut" disabled={ban || loi === "Không đủ Lộc"} onClick={mua}>{ban ? "Đã mua" : <>Mua {gia} Lộc{gia < goc && <s>{goc}</s>}</>}</button>
-      </div>
-    </article>
+    <div className={`ke ${lop}`}>
+      {hang.map((h) => (
+        <article key={h.ma} className={`hang${h.ban ? " da-ban" : ""}`}>
+          <button type="button" className="xem-hang" aria-label={`Xem ${h.ten}`} aria-expanded={soi === h.ma} onClick={() => setSoi(soi === h.ma ? undefined : h.ma)}>{h.hinh}</button>
+          <div>
+            <h3>{h.ten}</h3>
+            <div className="mota">{h.mota}</div>
+            <button className="nut" aria-label={h.ban ? `Đã mua ${h.ten}` : `Mua ${h.ten}, ${h.gia} Lộc`} disabled={h.ban || h.loi === "Không đủ Lộc"} onClick={h.mua}>
+              {h.ban ? "Đã mua" : <><span className="rong">Mua {h.gia} Lộc</span><span className="gon"><HinhLoc />{h.gia}</span>{h.gia < h.goc && <s>{h.goc}</s>}</>}
+            </button>
+          </div>
+        </article>
+      ))}
+      {xem && <div className="bong"><h3>{xem.ten}</h3><div>{xem.mota}</div></div>}
+    </div>
   );
 }
 
@@ -646,27 +658,50 @@ const moTaCo = (van: Van, s: number) => <>Lên cấp {van.cap[s] + 2}: mỗi l�
 function Cho({ van, gui }: { van: Van; gui: Gui }) {
   const c = van.cho!;
   const doi = giaDoiHang(van);
-  const toi = (van.thang + 1) % 12;
+  const [soi, setSoi] = useState<number>();
+  useEffect(() => {
+    if (soi === undefined) return;
+    const bam = (e: Event) => void (!(e.target as Element).closest(".xem-hang") && setSoi(undefined));
+    const phim = (e: KeyboardEvent) => e.key === "Escape" && setSoi(undefined);
+    document.addEventListener("click", bam);
+    document.addEventListener("keydown", phim);
+    return () => {
+      document.removeEventListener("click", bam);
+      document.removeEventListener("keydown", phim);
+    };
+  }, [soi]);
+  const mon = c.mon.map((m): HangCho => {
+    const h: HanhDong = { t: "mua", ma: m.ma };
+    const chung = { ma: m.ma, gia: giaThat(van, m.gia), goc: m.gia, ban: m.ban, loi: viSaoKhong(van, h), mua: () => gui(h) };
+    if (m.loai === "khach") return { ...chung, hinh: <TheKhach3 id={m.id} />, ten: KHACH[m.id].ten, mota: <><ToMau chu={KHACH[m.id].mota} />{!m.ban && <DongTich id={m.id} van={van} />}</> };
+    const ten = `Cỗ cho ${tenChi(m.so)}`;
+    return { ...chung, hinh: <span className="the-co"><HinhCo so={m.so} /><b>{ten}</b><i>cấp {van.cap[m.so] + (m.ban ? 1 : 2)}</i></span>, ten, mota: m.ban ? `Đã lên cấp ${van.cap[m.so] + 1}.` : moTaCo(van, m.so) };
+  });
+  const goi = c.goi.map((g): HangCho => {
+    const h: HanhDong = { t: "muaGoi", ma: g.ma };
+    return { ma: g.ma, hinh: <HinhGoi3 id={g.id} />, ten: GOI[g.id].ten, mota: GOI[g.id].mota, gia: giaThat(van, g.gia), goc: g.gia, ban: g.ban, loi: viSaoKhong(van, h), mua: () => gui(h) };
+  });
   return (
     <section className="cho">
       <div className="cho-dau">
         <h2>Chợ phiên</h2>
-        <button className="nut" disabled={van.loc < doi} onClick={() => gui({ t: "doiHang" })}>Đổi hàng, {doi} Lộc</button>
-        <button className="nut do" onClick={() => gui({ t: "roiCho" })}>Sang tháng {TEN_THANG[toi]}</button>
+        <button className="nut doi-hang" aria-label={`Đổi hàng, ${doi} Lộc`} disabled={van.loc < doi} onClick={() => gui({ t: "doiHang" })}><HinhDoi /><span className="rong">Đổi hàng, {doi} Lộc</span><span className="gon"><HinhLoc />{doi}</span></button>
+        <button className="nut do" onClick={() => gui({ t: "roiCho" })}><span className="rong">Sang tháng {TEN_THANG[(van.thang + 1) % 12]}</span><span className="gon">Qua màn</span></button>
       </div>
       <div className="quay">
-        {c.mon.map((m) => (
-          <HangBan
-            key={m.ma} hinh={m.loai === "khach" ? <TheKhach3 id={m.id} /> : <HinhCo so={m.so} />} ten={m.loai === "khach" ? KHACH[m.id].ten : `Cỗ cho ${tenChi(m.so)}`}
-            mota={m.loai === "khach" ? <><ToMau chu={KHACH[m.id].mota} />{!m.ban && <DongTich id={m.id} van={van} />}</> : m.ban ? `Đã lên cấp ${van.cap[m.so] + 1}.` : moTaCo(van, m.so)}
-            gia={giaThat(van, m.gia)} goc={m.gia} ban={m.ban} loi={viSaoKhong(van, { t: "mua", ma: m.ma })} mua={() => gui({ t: "mua", ma: m.ma })}
-          />
-        ))}
-        {c.goi.map((g) => <HangBan key={g.ma} hinh={<HinhGoi3 id={g.id} />} ten={GOI[g.id].ten} mota={GOI[g.id].mota} gia={giaThat(van, g.gia)} goc={g.gia} ban={g.ban} loi={viSaoKhong(van, { t: "muaGoi", ma: g.ma })} mua={() => gui({ t: "muaGoi", ma: g.ma })} />)}
+        <Ke lop="ke-mon" hang={mon} soi={soi} setSoi={setSoi} />
+        <Ke lop="ke-goi" hang={goi} soi={soi} setSoi={setSoi} />
       </div>
     </section>
   );
 }
+
+/** Mũi tên xoay vòng: đổi hàng mới. */
+const HinhDoi = () => (
+  <svg className="hinh-doi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3.200" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20 12a8 8 0 1 1-2.500-5.800" /><path d="M20.500 2.500v5h-5" />
+  </svg>
+);
 
 function MoGoi({ van, gui }: { van: Van; gui: Gui }) {
   const g = van.goi!;
