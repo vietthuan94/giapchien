@@ -146,7 +146,7 @@ test("lá chức năng", () => {
 });
 
 test("boss và giải hạn", () => {
-  assert.equal(cham([la(9, "kim"), la(1, "moc"), la(5, "tho")], { boss: [2] }).luc, 50, "có Tý nên giải được Sửu");
+  assert.equal(cham([la(9, "kim"), la(1, "moc"), la(5, "tho")], { boss: [2] }).luc, 50, "có Tí nên giải được Sửu");
   assert.equal(cham([la(3, "kim"), la(7, "moc"), la(11, "tho")], { boss: [2] }).luc, 18 + 21);
   assert.equal(cham([la(12, "kim")], { boss: [7] }).diem, 9);
   assert.equal(cham([la(12, "kim")], { boss: [8] }).luc, 5);
@@ -308,7 +308,7 @@ test("gợi ý chỉ chỉ lá ghép trọn bộ với mọi lá đang chọn", 
   const [ty, suu, thin, than, ngo, dan] = [la(1, "kim"), la(2, "moc"), la(5, "tho"), la(9, "hoa"), la(7, "thuy"), la(3, "kim")];
   const ds = boTrenTay([ty, suu, thin, than, ngo, dan]);
   const y = (...c: La[]) => [...goiYTiep(ds, c.map((l) => l.id))].map(([id, g]) => [id, g.join()]).sort();
-  // Ngọ xung Tý nhưng thiếu Mão, Dậu nên không hiện.
+  // Ngọ xung Tí nhưng thiếu Mão, Dậu nên không hiện.
   assert.deepEqual(y(ty), [[suu.id, "nhi"], [thin.id, "tam"], [than.id, "tam"]]);
   assert.deepEqual(y(ty, thin), [[than.id, "tam"]]);
   assert.deepEqual(y(ty, dan), []);

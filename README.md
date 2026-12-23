@@ -41,7 +41,7 @@ Giáp 4 là bộ sâu nhất, theo khung Balatro: ghép lá cùng con, cùng mà
 
 ## Hình
 
-- `public/the/<hành>-<số>.webp`: 60 lá con giáp, số 1 (Tý) đến 12 (Hợi). `public/the/nho` là bản nhỏ dùng trong ván.
+- `public/the/<hành>-<số>.webp`: 60 lá con giáp, số 1 (Tí) đến 12 (Hợi). `public/the/nho` là bản nhỏ dùng trong ván.
 - `public/tranh`: tranh lá chức năng và lá ngũ hành. Thiếu ảnh nào thì game dùng icon. Mỗi lần build, `scripts/nen-tranh.mjs` tự nén các ảnh này vào `public/tranh-nhe` cho nhẹ, bản gốc giữ nguyên. Cách tạo: xem `tranh/PROMPT.md`. Hình hoa, gói (PNG nền trong suốt) nằm ở `public/tranh/hoa`, `goi`, cách tạo: xem `tranh/PROMPT-ICON.md`. Tranh 30 nạp âm (vuông, game tự cắt tròn) nằm ở `public/tranh/nap-am`, cách tạo: xem `tranh/PROMPT-NAP-AM.md`.
 
 ## Trang quản lý thẻ bài

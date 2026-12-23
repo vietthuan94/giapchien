@@ -16,23 +16,22 @@ export const TEN_HANH: Record<Hanh, string> = { hoa: "Hỏa", kim: "Kim", tho: "
 export const VONG_SINH: Hanh[] = ["moc", "hoa", "tho", "kim", "thuy"];
 export const hanhSinhRa = (h: Hanh): Hanh => VONG_SINH[(VONG_SINH.indexOf(h) + 1) % 5];
 
-/** Con giáp đánh số 1 (Tý) đến 12 (Hợi), đúng như số in trên lá. */
+/** Con giáp đánh số 1 (Tí) đến 12 (Hợi), đúng như số in trên lá. */
 export const CON_GIAP = [
-  { chi: "Tý", con: "Chuột" },
-  { chi: "Sửu", con: "Trâu" },
-  { chi: "Dần", con: "Hổ" },
-  { chi: "Mão", con: "Mèo" },
-  { chi: "Thìn", con: "Rồng" },
-  { chi: "Tỵ", con: "Rắn" },
-  { chi: "Ngọ", con: "Ngựa" },
-  { chi: "Mùi", con: "Dê" },
-  { chi: "Thân", con: "Khỉ" },
-  { chi: "Dậu", con: "Gà" },
-  { chi: "Tuất", con: "Chó" },
-  { chi: "Hợi", con: "Heo" },
+  { chi: "Tí" },
+  { chi: "Sửu" },
+  { chi: "Dần" },
+  { chi: "Mão" },
+  { chi: "Thìn" },
+  { chi: "Tỵ" },
+  { chi: "Ngọ" },
+  { chi: "Mùi" },
+  { chi: "Thân" },
+  { chi: "Dậu" },
+  { chi: "Tuất" },
+  { chi: "Hợi" },
 ];
 export const tenChi = (so: number) => CON_GIAP[so - 1].chi;
-export const tenCon = (so: number) => CON_GIAP[so - 1].con;
 
 export const NHOM_NHI_HOP = [[1, 2], [3, 12], [4, 11], [5, 10], [6, 9], [7, 8]];
 export const NHOM_TAM_HOP = [[9, 1, 5], [3, 7, 11], [6, 10, 2], [12, 4, 8]];
@@ -117,7 +116,7 @@ export const CHUC_NANG: Record<ChucNangId, { ten: string; hang: Hang; readonly m
   "xoay-can-khon": { ten: "Xoay Càn Khôn", hang: "quy", mota: "Trước mỗi lần đánh, được xoay 1 lá sang hành mà nó sinh ra, đến hết màn." },
   "hoa-than": { ten: "Hóa Thân Linh Thú", hang: "hiem", mota: "Lần đánh đầu tiên của mỗi màn, 1 lá được coi là con giáp bất kỳ để ghép thành combo cao nhất." },
   "chu-cuoi": { ten: "Chú Cuội", hang: "thuong", get mota() { return `Đánh ${COMBO.docHanh.ten} (không ghép được bộ nào) thì +${S.cuoiKhi} Khí.`; } },
-  "dam-cuoi-chuot": { ten: "Đám Cưới Chuột", hang: "thuong", get mota() { return `Bộ ăn điểm có Tý hoặc Sửu thì +${S.chuotKhi} Khí.`; } },
+  "dam-cuoi-chuot": { ten: "Đám Cưới Chuột", hang: "thuong", get mota() { return `Bộ ăn điểm có Tí hoặc Sửu thì +${S.chuotKhi} Khí.`; } },
   "trang-quynh": { ten: "Trạng Quỳnh", hang: "thuong", get mota() { return `Đánh đúng 3 lá thì +${S.quynhLuc} Lực và +${S.quynhKhi} Khí.`; } },
   "co-tam": { ten: "Cô Tấm", hang: "thuong", get mota() { return `Qua màn, mỗi lần đổi chưa dùng cho ${S.tamLoc} Lộc.`; } },
   "ong-dia": { ten: "Ông Địa", hang: "thuong", mota: "Món đầu tiên mua trong mỗi phiên chợ giảm nửa giá." },
@@ -236,7 +235,7 @@ export const TAC_DUNG: Record<TacDung, { nhan: string; max: number; mota: (n: Na
   khiCuoi: { nhan: "Khí ở lần đánh cuối", max: 50, mota: (n) => `Lần đánh cuối cùng của mỗi màn +${n.so} Khí.` },
 };
 
-/** Đúng thứ tự lục thập hoa giáp: dòng đầu là Giáp Tý, Ất Sửu, mỗi dòng sau tiến hai năm. */
+/** Đúng thứ tự lục thập hoa giáp: dòng đầu là Giáp Tí, Ất Sửu, mỗi dòng sau tiến hai năm. */
 const BANG_NAP_AM: [NapAmId, string, string, Hanh, TacDung, number][] = [
   ["hai-trung-kim", "Hải Trung Kim", "Vàng dưới biển", "kim", "giam", 25],
   ["lu-trung-hoa", "Lư Trung Hỏa", "Lửa trong lò", "hoa", "khiHanh", 1],

@@ -97,7 +97,7 @@ const soLaTay = (v: Van, boss: number[]) => SO.tay + congNapAm(v, "tay") + (coKh
 
 // ---------- Nối đoàn ----------
 
-/** Hoa Cúc, hoặc lá Rồng khi có Hóa Thân Linh Thú: nối được với mọi lá. */
+/** Hoa Cúc, hoặc lá Thìn khi có Hóa Thân Linh Thú: nối được với mọi lá. */
 export const noiMoiLa = (v: Van, l: La) => (l.hoa === "cuc" && !bossCon(v, [l]).includes(11)) || (l.so === 5 && coKhach(v, "hoa-than"));
 
 type Noi = { noi: boolean; loi?: string };
@@ -141,18 +141,6 @@ export function moiDoan(v: Van, thay: (ids: number[]) => void) {
     for (const id of v.tay) if (!ids.includes(id) && !xetDoan(v, [...ids, id]).loi) di([...ids, id]);
   };
   di([]);
-}
-/** Đoàn dài nhất có chứa các lá đã chọn, ưu tiên khép vòng. */
-export function goiYDoan(v: Van, da: number[]): number[] {
-  let hay: number[] = [];
-  let cao = -1;
-  moiDoan(v, (ids) => {
-    if (!da.every((id) => ids.includes(id))) return;
-    const k = gocLuot(v, ids);
-    const quy = k.dai + k.vong * 3;
-    if (quy > cao) [hay, cao] = [ids, quy];
-  });
-  return hay;
 }
 
 // ---------- Chấm điểm ----------

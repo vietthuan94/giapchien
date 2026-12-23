@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import {
   BOSS, CHUC_NANG, COMBO, CON_GIAP, DS_CHUC_NANG, DS_HOA, DS_NAP_AM, DS_NGU_HANH, DS_QUA, GIA_HANG, GOI, HANH, HOA,
-  LA_NGU_HANH, NAP_AM, NHOM_TAM_HOP, NHOM_TU_XUNG, QUA, TEN_HANG, TEN_HANH, THU_TU_COMBO, TI_LE_GOI, TI_LE_HANG, VAN, giaMua, khiTheoLa, nhiHopVoi, tenChi, tenCon,
+  LA_NGU_HANH, NAP_AM, NHOM_TAM_HOP, NHOM_TU_XUNG, QUA, TEN_HANG, TEN_HANH, THU_TU_COMBO, TI_LE_GOI, TI_LE_HANG, VAN, giaMua, khiTheoLa, nhiHopVoi, tenChi,
   type Combo, type GoiId, type Hang,
 } from "../../lib/giap/du-lieu.ts";
 import { giaBanLai } from "../../lib/giap/van-choi.ts";
@@ -23,8 +23,7 @@ export type Muc = {
 };
 export type Nhom = { id: string; ten: string; donVi: string; gioiThieu: string; kieu: "the" | "bo" | "combo" | "chu"; muc: Muc[] };
 
-const con = (so: number) => `${tenChi(so)} (${tenCon(so)})`;
-const nhomCua = (ds: number[][], so: number) => ds.find((n) => n.includes(so))!.filter((x) => x !== so).map(con).join(", ");
+const nhomCua = (ds: number[][], so: number) => ds.find((n) => n.includes(so))!.filter((x) => x !== so).map(tenChi).join(", ");
 const phanTram = (n: number, tong: Record<string, number>) => `${Math.round((n / Object.values(tong).reduce((a, b) => a + b, 0)) * 100)}%`;
 const loc = (n: number) => `${n} Lộc`;
 const nangBoi = (c: Combo) => DS_NGU_HANH.filter((n) => LA_NGU_HANH[n].nang.includes(c)).map((n) => LA_NGU_HANH[n].ten).join(", ");
@@ -93,7 +92,7 @@ export const danhMuc = (): Nhom[] => [
     gioiThieu: `Màn Đêm mỗi chặng có một con giáp gác với luật riêng. Chặng ${VAN.soChang} có hai con cùng gác.`,
     muc: CON_GIAP.map((c, i) => ({
       ma: `boss/${i + 1}`, ten: `${c.chi} gác đêm`, mota: BOSS[i + 1].luat, hinh: <img src={anh(`con/${i + 1}.webp`)} alt="" loading="lazy" />,
-      chiTiet: [["Con vật", c.con], ["Cách giải", `Đánh kèm ${con(nhiHopVoi(i + 1))}, lần đánh đó không bị luật này`]],
+      chiTiet: [["Cách giải", `Đánh kèm ${tenChi(nhiHopVoi(i + 1))}, lần đánh đó không bị luật này`]],
     })),
   },
   {
@@ -102,9 +101,9 @@ export const danhMuc = (): Nhom[] => [
     muc: HANH.flatMap((hanh) => CON_GIAP.map((c, i) => {
       const so = i + 1;
       return {
-        ma: `con-giap/${hanh}-${so}`, ten: `${c.chi} ${TEN_HANH[hanh]}`, mota: `Con ${c.con}, hành ${TEN_HANH[hanh]}, số ${so}.`, phan: TEN_HANH[hanh],
+        ma: `con-giap/${hanh}-${so}`, ten: `${c.chi} ${TEN_HANH[hanh]}`, mota: `Hành ${TEN_HANH[hanh]}, số ${so}.`, phan: TEN_HANH[hanh],
         hinh: <LaBai la={{ id: so, so, hanh, cong: 0 }} />, hinhTo: <img src={anh(`the/${hanh}-${so}.webp`)} alt="" />,
-        chiTiet: [["Ăn điểm", `+${so} Lực`], ["Nhị Hợp với", con(nhiHopVoi(so))], ["Tam Hợp với", nhomCua(NHOM_TAM_HOP, so)], ["Tứ Hành Xung với", nhomCua(NHOM_TU_XUNG, so)]] as [string, string][],
+        chiTiet: [["Ăn điểm", `+${so} Lực`], ["Nhị Hợp với", tenChi(nhiHopVoi(so))], ["Tam Hợp với", nhomCua(NHOM_TAM_HOP, so)], ["Tứ Hành Xung với", nhomCua(NHOM_TU_XUNG, so)]] as [string, string][],
       };
     })),
   },

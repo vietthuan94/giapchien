@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { HOA as HOA_1, tenCon } from "../../../lib/giap/du-lieu.ts";
+import { HOA as HOA_1, tenChi } from "../../../lib/giap/du-lieu.ts";
 import { CON, HOA, NEN_HANG, hangCua, type GoiId } from "../../../lib/giap3/du-lieu.ts";
 import type { La } from "../../../lib/giap3/van-choi.ts";
 import { HinhGoi, HinhHoa } from "../hinh.tsx";
@@ -17,7 +17,7 @@ const nen = (so: number): CSSProperties => ({ backgroundImage: `url("${nenHang(s
 
 /** Chữ in trên lá: tài của con, kèm hoa và cấp nếu có. */
 export const moTaLa = (l: La, cap: number) =>
-  `${tenCon(l.so)}: ${CON[l.so].tai}${l.hoa ? ` ${HOA_1[l.hoa].ten}: ${HOA[l.hoa].mota}` : ""}${cap ? ` Cấp ${cap + 1}.` : ""}`;
+  `${tenChi(l.so)}: ${CON[l.so].tai}${l.hoa ? ` ${HOA_1[l.hoa].ten}: ${HOA[l.hoa].mota}` : ""}${cap ? ` Cấp ${cap + 1}.` : ""}`;
 
 /** Lá lớn, chữ đọc được ngay: dùng khi lật bài, mở gói và trong sổ. */
 export function LaHoi({ so, la, cap = 0, ran, nhan, lop = "", kieu, bam, chon, tat }: {
@@ -27,7 +27,7 @@ export function LaHoi({ so, la, cap = 0, ran, nhan, lop = "", kieu, bam, chon, t
     <>
       <span className="lh-hinh" style={nen(so)}><img src={hinhCon(so)} alt="" draggable={false} /></span>
       <span className="lh-chu">
-        <b>{tenCon(so)}{cap > 0 && <i>cấp {cap + 1}</i>}</b>
+        <b>{tenChi(so)}{cap > 0 && <i>cấp {cap + 1}</i>}</b>
         <span>{so === 6 && ran !== undefined ? <ToMau chu={`+${ran} Lực, lớn dần`} /> : <ToMau chu={CON[so].gon} />}</span>
         {la && la.cong > 0 && <span><ToMau chu={`Lá này +${la.cong} Lực`} /></span>}
       </span>
@@ -36,7 +36,7 @@ export function LaHoi({ so, la, cap = 0, ran, nhan, lop = "", kieu, bam, chon, t
     </>
   );
   const ten = `la-hoi ${lop}`;
-  const mota = la ? moTaLa(la, cap) : `${tenCon(so)}: ${CON[so].tai}`;
+  const mota = la ? moTaLa(la, cap) : `${tenChi(so)}: ${CON[so].tai}`;
   return bam
     ? <button type="button" className={ten} style={kieu} onClick={bam} disabled={tat} aria-pressed={chon} aria-label={mota} title={mota}>{trong}</button>
     : <span className={ten} style={kieu} role="img" aria-label={mota} title={mota}>{trong}</span>;

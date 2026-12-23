@@ -3,11 +3,11 @@
  * của bộ, hoa, phép, người gác thì chỉ cần sửa file này.
  */
 import {
-  CON_GIAP, HANH, NAP_AM as NAP_AM_1, TAC_DUNG, TEN_HANH, tenCon,
+  CON_GIAP, HANH, NAP_AM as NAP_AM_1, TAC_DUNG, TEN_HANH, tenChi,
   type Hanh, type HoaId, type NapAm, type NapAmId, type TacDung,
 } from "../giap/du-lieu.ts";
 
-export { CON_GIAP, HANH, TEN_HANH, tenCon, type Hanh, type HoaId, type NapAmId };
+export { CON_GIAP, HANH, TEN_HANH, tenChi, type Hanh, type HoaId, type NapAmId };
 
 export const so = (n: number) => (n >= 1e12 ? n.toExponential(2).replace(".", ",").replace("e+", "e") : n.toLocaleString("vi-VN", { maximumFractionDigits: n < 1000 ? 2 : 0 }));
 
@@ -25,7 +25,7 @@ export const COMBO: Record<Combo, { ten: string; luc: number; khi: number; capLu
   tuQuy: { ten: "Tứ Quý", luc: 60, khi: 7, capLuc: 30, capKhi: 3, mota: "4 lá cùng một con", mau: [[7, "hoa"], [7, "kim"], [7, "thuy"], [7, "moc"]] },
   doanVien: { ten: "Đoàn Viên", luc: 45, khi: 5, capLuc: 25, capKhi: 2, mota: "3 lá cùng con và 2 lá cùng con khác", mau: [[12, "hoa"], [12, "kim"], [12, "moc"], [2, "tho"], [2, "thuy"]] },
   dongHanh: { ten: "Đồng Hành", luc: 45, khi: 5, capLuc: 20, capKhi: 2, mota: "5 lá cùng màu", mau: [[1, "thuy"], [4, "thuy"], [8, "thuy"], [9, "thuy"], [11, "thuy"]] },
-  rongRan: { ten: "Rồng Rắn", luc: 35, khi: 4, capLuc: 30, capKhi: 3, mota: "5 con đứng liền nhau theo thứ tự 12 con giáp, hết Heo quay lại Chuột", mau: [[11, "kim"], [12, "moc"], [1, "hoa"], [2, "thuy"], [3, "tho"]] },
+  rongRan: { ten: "Rồng Rắn", luc: 35, khi: 4, capLuc: 30, capKhi: 3, mota: "5 con đứng liền nhau theo thứ tự 12 con giáp, hết Hợi quay lại Tí", mau: [[11, "kim"], [12, "moc"], [1, "hoa"], [2, "thuy"], [3, "tho"]] },
   boBa: { ten: "Bộ Ba", luc: 30, khi: 3, capLuc: 20, capKhi: 2, mota: "3 lá cùng một con", mau: [[10, "hoa"], [10, "kim"], [10, "thuy"]] },
   songDoi: { ten: "Song Đôi", luc: 20, khi: 2, capLuc: 20, capKhi: 1, mota: "2 cặp, mỗi cặp cùng một con", mau: [[4, "hoa"], [4, "thuy"], [8, "kim"], [8, "moc"]] },
   capDoi: { ten: "Cặp Đôi", luc: 10, khi: 2, capLuc: 15, capKhi: 1, mota: "2 lá cùng một con", mau: [[1, "hoa"], [1, "moc"]] },
@@ -67,7 +67,7 @@ export const BO_BAI: Record<BoBaiId, { ten: string; mota: string; mo: number; co
   "giap-co": { ten: "Giáp Cổ", mota: "Đủ 60 lá. Thêm 1 lần đổi mỗi màn.", mo: 0, con: 5, hanh: "hoa" },
   "phu-quy": { ten: "Phú Quý", mota: "Đủ 60 lá. Vào ván có thêm 10 Lộc.", mo: 0, con: 12, hanh: "kim" },
   "nuoc-lua": { ten: "Nước Lửa", mota: "48 lá, chỉ có Hỏa và Thủy. Đồng Hành ra liên tục.", mo: 2, con: 9, hanh: "thuy" },
-  "bat-quai": { ten: "Bát Quái", mota: "40 lá, chỉ có 8 con từ Chuột đến Dê. Dễ gom lá cùng con.", mo: 5, con: 3, hanh: "tho" },
+  "bat-quai": { ten: "Bát Quái", mota: "40 lá, chỉ có 8 con từ Tí đến Mùi. Dễ gom lá cùng con.", mo: 5, con: 3, hanh: "tho" },
   "chieu-rong": { ten: "Chiếu Rộng", mota: "Thêm 1 chỗ trên chiếu, bớt 1 lần đánh mỗi màn.", mo: 9, con: 2, hanh: "moc" },
   "hoa-dang": { ten: "Hoa Đăng", mota: "15 lá trong bộ có sẵn hoa ngẫu nhiên.", mo: 14, con: 4, hanh: "hoa" },
   "ban-duong": { ten: "Bạn Đường", mota: "Vào ván có sẵn 2 khách. Lộc để dành không sinh lãi.", mo: 20, con: 11, hanh: "tho" },
@@ -164,7 +164,7 @@ const SO_RIENG: Partial<Record<TacDung, number>> = { lucHanh: 15, khiHanh: 2, kh
 export const NAP_AM = Object.fromEntries((Object.entries(NAP_AM_1) as [NapAmId, NapAm][]).map(([id, g]) => {
   const n = { ten: g.ten, nghia: g.nghia, hanh: g.hanh, con: g.con, tacDung: g.tacDung, so: SO_RIENG[g.tacDung] ?? g.so };
   const mota = n.tacDung === "tui" ? "Lá trong Gói Con Giáp luôn mang sẵn hoa."
-    : TAC_DUNG[n.tacDung].mota({ ...g, so: n.so }).replace("ăn điểm", "được tính").replace(/(Mỗi lá )(.+?)( được)/, (_, a, b, c) => a + (n.tacDung === "khiCon" ? n.con.map(tenCon).join(" hoặc ") : b) + c);
+    : TAC_DUNG[n.tacDung].mota({ ...g, so: n.so }).replace("ăn điểm", "được tính").replace(/(Mỗi lá )(.+?)( được)/, (_, a, b, c) => a + (n.tacDung === "khiCon" ? n.con.map(tenChi).join(" hoặc ") : b) + c);
   return [id, { ...n, mota }];
 })) as Record<NapAmId, { ten: string; nghia: string; hanh: Hanh; con: [number, number]; tacDung: TacDung; so: number; mota: string }>;
 export const DS_NAP_AM = Object.keys(NAP_AM) as NapAmId[];
@@ -174,18 +174,18 @@ export const GIA_NAP_AM = 10;
 
 /** 1 đến 12 là con giáp. Từ 13 là yêu quái trong Lĩnh Nam chích quái, chỉ gác chặng cuối. */
 export const GAC: Record<number, { ten: string; luat: string; con: number }> = {
-  1: { ten: "Chuột gác đêm", luat: "Sau mỗi lần đánh, mất ngẫu nhiên 1 lá trên tay.", con: 1 },
-  2: { ten: "Trâu gác đêm", luat: "Mốc điểm cao gấp rưỡi.", con: 2 },
-  3: { ten: "Hổ gác đêm", luat: "Khách ngồi đầu chiếu không hoạt động.", con: 3 },
-  4: { ten: "Mèo gác đêm", luat: "Lá mới rút nằm úp cho đến lần đánh sau.", con: 4 },
-  5: { ten: "Rồng gác đêm", luat: "Một màu bị phong ấn, lá màu đó không cho gì.", con: 5 },
-  6: { ten: "Rắn gác đêm", luat: "Bộ đã đánh trong màn này mà đánh lại thì chỉ còn nửa Lực và nửa Khí gốc.", con: 6 },
-  7: { ten: "Ngựa gác đêm", luat: "Lần nào cũng phải đánh đủ 5 lá.", con: 7 },
-  8: { ten: "Dê gác đêm", luat: "Không có lần đổi bài nào.", con: 8 },
-  9: { ten: "Khỉ gác đêm", luat: "Sau mỗi lần đánh, 2 lá trên tay đổi màu.", con: 9 },
-  10: { ten: "Gà gác đêm", luat: "Lần đánh đầu tiên chỉ được nửa điểm.", con: 10 },
-  11: { ten: "Chó gác đêm", luat: "Cầm ít hơn 1 lá trên tay.", con: 11 },
-  12: { ten: "Heo gác đêm", luat: "Mỗi lá đánh ra tốn 1 Lộc, hết Lộc thì thôi.", con: 12 },
+  1: { ten: "Tí gác đêm", luat: "Sau mỗi lần đánh, mất ngẫu nhiên 1 lá trên tay.", con: 1 },
+  2: { ten: "Sửu gác đêm", luat: "Mốc điểm cao gấp rưỡi.", con: 2 },
+  3: { ten: "Dần gác đêm", luat: "Khách ngồi đầu chiếu không hoạt động.", con: 3 },
+  4: { ten: "Mão gác đêm", luat: "Lá mới rút nằm úp cho đến lần đánh sau.", con: 4 },
+  5: { ten: "Thìn gác đêm", luat: "Một màu bị phong ấn, lá màu đó không cho gì.", con: 5 },
+  6: { ten: "Tỵ gác đêm", luat: "Bộ đã đánh trong màn này mà đánh lại thì chỉ còn nửa Lực và nửa Khí gốc.", con: 6 },
+  7: { ten: "Ngọ gác đêm", luat: "Lần nào cũng phải đánh đủ 5 lá.", con: 7 },
+  8: { ten: "Mùi gác đêm", luat: "Không có lần đổi bài nào.", con: 8 },
+  9: { ten: "Thân gác đêm", luat: "Sau mỗi lần đánh, 2 lá trên tay đổi màu.", con: 9 },
+  10: { ten: "Dậu gác đêm", luat: "Lần đánh đầu tiên chỉ được nửa điểm.", con: 10 },
+  11: { ten: "Tuất gác đêm", luat: "Cầm ít hơn 1 lá trên tay.", con: 11 },
+  12: { ten: "Hợi gác đêm", luat: "Mỗi lá đánh ra tốn 1 Lộc, hết Lộc thì thôi.", con: 12 },
   13: { ten: "Ngư Tinh", luat: "Mốc điểm cao gấp rưỡi.", con: 5 },
   14: { ten: "Hồ Tinh", luat: "Mỗi lần đánh, một khách ngẫu nhiên bị mê hoặc, không hoạt động.", con: 11 },
   15: { ten: "Mộc Tinh", luat: "Lực gốc và Khí gốc của mọi bộ còn một nửa.", con: 9 },

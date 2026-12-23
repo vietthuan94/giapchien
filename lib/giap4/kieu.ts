@@ -3,7 +3,7 @@ import type { KhachId } from "./khach.ts";
 
 export type La = {
   id: number;
-  so: number; // 1 Chuột ... 12 Heo
+  so: number; // 1 Tí ... 12 Hợi
   hanh: Hanh;
   cong: number; // Lực được cộng thêm mãi mãi
   hoa?: HoaId;

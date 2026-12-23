@@ -3,7 +3,7 @@
  * (móc) được gọi đúng lúc. Thêm khách mới chỉ cần thêm một dòng vào KHACH.
  */
 import { NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG } from "../giap/du-lieu.ts";
-import { COMBO, GIA_HANG, HANH, NAP_AM, TEN_HANH, VAN, so, tenCon, type Combo, type Hang, type Hanh } from "./du-lieu.ts";
+import { COMBO, GIA_HANG, HANH, NAP_AM, TEN_HANH, VAN, so, tenChi, type Combo, type Hang, type Hanh } from "./du-lieu.ts";
 import type { KhachNgoi, La, Van } from "./kieu.ts";
 
 /** Phần cộng thêm: l Lực, k Khí, x nhân Khí, loc Lộc. */
@@ -64,7 +64,7 @@ const co = (c: Combo, t: Them) => (s: S): Tra => s.chua.has(c) && t;
 const mau = (h: Hanh, t: Them) => (l: La, s: S): Tra => s.la(l, h) && t;
 const con = (n: number, t: Them) => (l: La): Tra => l.so === n && t;
 const du = (an: La[], nhom: number[][]) => nhom.some((n) => n.every((x) => an.some((l) => l.so === x)));
-const ke = (nhom: number[][]) => nhom.map((n) => n.map(tenCon).join(" ")).join(", ");
+const ke = (nhom: number[][]) => nhom.map((n) => n.map(tenChi).join(" ")).join(", ");
 const cong = (k: K, n = 1) => void (k.tich += n);
 const dangK = (k: K) => `+${so(k.tich)} Khí`;
 const dangL = (k: K) => `+${so(k.tich)} Lực`;
@@ -97,12 +97,12 @@ export const KHACH: Record<KhachId, Khach> = {
   "lai-do": { ten: "Lái Đò", hang: "thuong", tam: "nap-am/dai-khe-thuy", mota: "Mỗi lá Thủy được tính: +3 Khí.", la: mau("thuy", { k: 3 }) },
   "mai-an-tiem": { ten: "Mai An Tiêm", hang: "thuong", mota: "Mỗi lá Mộc được tính: +3 Khí.", la: mau("moc", { k: 3 }) },
   // Con giáp
-  "chuot-vat": { ten: "Chuột Sa Chĩnh Gạo", hang: "thuong", tam: "con/1", mota: "Mỗi lá Chuột được tính: +2 Lộc.", la: con(1, { loc: 2 }) },
-  "dau-co-nghiep": { ten: "Đầu Cơ Nghiệp", hang: "thuong", tam: "con/2", mota: "Mỗi lá Trâu được tính: +60 Lực.", la: con(2, { l: 60 }) },
-  "lon-am-duong": { ten: "Lợn Âm Dương", hang: "thuong", tam: "con/12", mota: "Mỗi lá Heo được tính: +20 Lực và +5 Khí.", la: con(12, { l: 20, k: 5 }) },
-  "ngua-sat": { ten: "Ngựa Sắt", hang: "thuong", tam: "con/7", mota: "Mỗi lá Ngựa được tính: +8 Khí.", la: con(7, { k: 8 }) },
-  "cho-da": { ten: "Chó Đá Canh Cổng", hang: "thuong", tam: "con/11", mota: "Mỗi lá Chó còn giữ trên tay: +8 Khí.", tay: con(11, { k: 8 }) },
-  "ga-gay": { ten: "Gà Gọi Mặt Trời", hang: "thuong", tam: "con/10", mota: "Lần đánh đầu tiên của màn, mỗi lá Gà được tính: +15 Khí.", la: (l, s) => s.dau && l.so === 10 && { k: 15 } },
+  "chuot-vat": { ten: "Chuột Sa Chĩnh Gạo", hang: "thuong", tam: "con/1", mota: "Mỗi lá Tí được tính: +2 Lộc.", la: con(1, { loc: 2 }) },
+  "dau-co-nghiep": { ten: "Đầu Cơ Nghiệp", hang: "thuong", tam: "con/2", mota: "Mỗi lá Sửu được tính: +60 Lực.", la: con(2, { l: 60 }) },
+  "lon-am-duong": { ten: "Lợn Âm Dương", hang: "thuong", tam: "con/12", mota: "Mỗi lá Hợi được tính: +20 Lực và +5 Khí.", la: con(12, { l: 20, k: 5 }) },
+  "ngua-sat": { ten: "Ngựa Sắt", hang: "thuong", tam: "con/7", mota: "Mỗi lá Ngọ được tính: +8 Khí.", la: con(7, { k: 8 }) },
+  "cho-da": { ten: "Chó Đá Canh Cổng", hang: "thuong", tam: "con/11", mota: "Mỗi lá Tuất còn giữ trên tay: +8 Khí.", tay: con(11, { k: 8 }) },
+  "ga-gay": { ten: "Gà Gọi Mặt Trời", hang: "thuong", tam: "con/10", mota: "Lần đánh đầu tiên của màn, mỗi lá Dậu được tính: +15 Khí.", la: (l, s) => s.dau && l.so === 10 && { k: 15 } },
   // Cách đánh
   "chu-cuoi": { ten: "Chú Cuội", hang: "thuong", mota: `Đánh ra ${T.docHanh.ten}: +15 Khí.`, cuoi: (s) => s.combo === "docHanh" && { k: 15 } },
   "trang-quynh": { ten: "Trạng Quỳnh", hang: "thuong", mota: "Đánh không quá 3 lá: +15 Khí.", cuoi: (s) => s.danh.length <= 3 && { k: 15 } },
@@ -160,19 +160,19 @@ export const KHACH: Record<KhachId, Khach> = {
   "dieu-sao": { ten: "Diều Sáo", hang: "quy", tam: "nap-am/tung-bach-moc", tich0: 1, mota: "Đánh bộ khác lần ngay trước: thêm ×0,25 Khí. Đánh trùng thì rơi về ×1.", truoc: (s, k) => void (k.tich = s.v.comboTruoc === s.combo ? 1 : k.tich + 0.25), cuoi: (_, k) => ({ x: k.tich }), dang: dangX },
   "to-tom": { ten: "Tổ Tôm", hang: "quy", tam: "nap-am/bach-lap-kim", mota: "Có từ 2 lá còn giữ trên tay và tất cả cùng một màu: ×3 Khí.", cuoi: (s) => s.tay.length >= 2 && HANH.some((h) => s.tay.every((l) => s.la(l, h))) && { x: 3 } },
   "boi-kieu": { ten: "Bói Kiều", hang: "quy", tam: "hoa/lan", mota: "Mỗi màn ứng một màu. Mỗi lá màu đó được tính: ×1,4 Khí.", la: (l, s) => s.la(l, s.v.bao.hanh) && { x: 1.4 }, dang: (_, v) => TEN_HANH[v.bao.hanh] },
-  "thay-so": { ten: "Thầy Số Tử Vi", hang: "quy", tam: "nap-am/thien-ha-thuy", mota: "Mỗi màn ứng một con giáp. Mỗi lá con đó bị đổi bỏ: +4 Lộc.", doi: (v, _, la) => void (v.loc += 4 * la.filter((l) => l.so === v.bao.con).length), dang: (_, v) => tenCon(v.bao.con) },
+  "thay-so": { ten: "Thầy Số Tử Vi", hang: "quy", tam: "nap-am/thien-ha-thuy", mota: "Mỗi màn ứng một con giáp. Mỗi lá con đó bị đổi bỏ: +4 Lộc.", doi: (v, _, la) => void (v.loc += 4 * la.filter((l) => l.so === v.bao.con).length), dang: (_, v) => tenChi(v.bao.con) },
   "tranh-dong-ho": { ten: "Tranh Đông Hồ", hang: "quy", tam: "con/10", mota: "Lá đầu tiên được tính: ×1,6 Khí.", la: (l, s) => s.an[0] === l && { x: 1.6 } },
   "co-hang-hoa": { ten: "Cô Hàng Hoa", hang: "quy", tam: "goi/goi-hoa", mota: "Mỗi lá mang hoa được tính: +20 Lực và +4 Khí.", la: (l) => !!l.hoa && { l: 20, k: 4 } },
   "vuon-thuong-uyen": { ten: "Vườn Thượng Uyển", hang: "quy", tam: "hoa/mai", mota: "Mỗi lá mang hoa trong cả bộ bài: thêm ×0,1 Khí.", cuoi: (s) => ({ x: 1 + s.v.bo.filter((l) => l.hoa).length / 10 }), dang: (_, v) => `×${so(1 + v.bo.filter((l) => l.hoa).length / 10)} Khí` },
   "thien-loi": { ten: "Thiên Lôi", hang: "quy", tam: "nap-am/tich-lich-hoa", mota: "Mỗi lá Kim được tính có 1 phần 2 khả năng cho ×1,5 Khí.", la: (l, s) => s.la(l, "kim") && s.xs(1 / 2) && { x: 1.5 } },
-  "ran-lot-da": { ten: "Rắn Lột Da", hang: "quy", tam: "con/6", mota: "Mỗi lá Rắn được tính thêm 2 lần nữa, mỗi lần +4 Khí.", lap: (l) => (l.so === 6 ? 2 : 0), la: con(6, { k: 4 }) },
-  "khi-bat-chuoc": { ten: "Khỉ Bắt Chước", hang: "quy", tam: "con/9", mota: "Đánh ra có Khỉ: các lá đứng cạnh Khỉ được tính thêm 1 lần nữa.", lap: (l, s) => { const i = s.danh.indexOf(l); return l.so !== 9 && (s.danh[i - 1]?.so === 9 || s.danh[i + 1]?.so === 9) ? 1 : 0; } },
-  "bit-mat-bat-de": { ten: "Bịt Mắt Bắt Dê", hang: "quy", tam: "con/8", tich0: 0, mota: "Mỗi lá Dê được tính làm thẻ này thêm +2 Khí mãi mãi.", truoc: (s, k) => cong(k, 2 * s.an.filter((l) => l.so === 8).length), cuoi: (_, k) => ({ k: k.tich }), dang: dangK },
-  "rong-tien": { ten: "Con Rồng Cháu Tiên", hang: "quy", mota: "Các lá được tính có Rồng: ×2 Khí.", cuoi: (s) => s.an.some((l) => l.so === 5) && { x: 2 } },
+  "ran-lot-da": { ten: "Rắn Lột Da", hang: "quy", tam: "con/6", mota: "Mỗi lá Tỵ được tính thêm 2 lần nữa, mỗi lần +4 Khí.", lap: (l) => (l.so === 6 ? 2 : 0), la: con(6, { k: 4 }) },
+  "khi-bat-chuoc": { ten: "Khỉ Bắt Chước", hang: "quy", tam: "con/9", mota: "Đánh ra có Thân: các lá đứng cạnh Thân được tính thêm 1 lần nữa.", lap: (l, s) => { const i = s.danh.indexOf(l); return l.so !== 9 && (s.danh[i - 1]?.so === 9 || s.danh[i + 1]?.so === 9) ? 1 : 0; } },
+  "bit-mat-bat-de": { ten: "Bịt Mắt Bắt Dê", hang: "quy", tam: "con/8", tich0: 0, mota: "Mỗi lá Mùi được tính làm thẻ này thêm +2 Khí mãi mãi.", truoc: (s, k) => cong(k, 2 * s.an.filter((l) => l.so === 8).length), cuoi: (_, k) => ({ k: k.tich }), dang: dangK },
+  "rong-tien": { ten: "Con Rồng Cháu Tiên", hang: "quy", mota: "Các lá được tính có Thìn: ×2 Khí.", cuoi: (s) => s.an.some((l) => l.so === 5) && { x: 2 } },
   "coc-kien-troi": { ten: "Cóc Kiện Trời", hang: "quy", mota: "Hết lượt mà đạt từ 50% mốc thì vẫn qua màn, sau đó Cóc rời chiếu." },
   but: { ten: "Ông Bụt", hang: "quy", tam: "nap-am/thach-luu-moc", mota: "Qua màn, một lá vừa được tính ở lần đánh cuối nở một hoa ngẫu nhiên." },
   "tho-nhuom": { ten: "Thợ Nhuộm", hang: "quy", tam: "hoa/sim", mota: "Hỏa và Thổ coi như cùng màu. Thủy và Mộc coi như cùng màu." },
-  "cau-khi": { ten: "Cầu Khỉ", hang: "quy", tam: "nap-am/dai-khe-thuy", mota: `${T.rongRan.ten} được phép nhảy cách 1 con. Ví dụ Chuột, Hổ, Mèo, Rắn, Ngựa.` },
+  "cau-khi": { ten: "Cầu Khỉ", hang: "quy", tam: "nap-am/dai-khe-thuy", mota: `${T.rongRan.ten} được phép nhảy cách 1 con. Ví dụ Tí, Dần, Mão, Tỵ, Ngọ.` },
   "my-chau": { ten: "Mỵ Châu", hang: "quy", tam: "con/10", mota: "Mỗi lá được tính thêm +5 Lực mãi mãi, như rắc lông ngỗng.", truoc: (s) => s.an.forEach((l) => (l.cong += 5)) },
   "trong-thuy": { ten: "Trọng Thủy", hang: "quy", tam: "nap-am/kiem-phong-kim", tich0: 0, mota: "Vào màn, đuổi khách ngồi ngay bên phải và lấy gấp đôi giá bán của người đó làm Khí, giữ mãi.",
     vaoMan: (v, k) => { const p = v.khach[v.khach.indexOf(k) + 1]; if (!p || p.mat) return; p.mat = true; cong(k, 2 * giaBan(p.gia)); (v.tin ??= []).push(`Trọng Thủy đã đuổi ${KHACH[p.id].ten}.`); }, cuoi: (_, k) => ({ k: k.tich }), dang: dangK },
@@ -203,8 +203,8 @@ export const KHACH: Record<KhachId, Khach> = {
   "tu-tru": { ten: "Tứ Trụ", hang: "hiem", tam: "nap-am/oc-thuong-tho", mota: `Bài đánh ra có ${T.tuQuy.ten}: ×4 Khí.`, cuoi: co("tuQuy", { x: 4 }) },
   "rong-thoi-ly": { ten: "Rồng Thời Lý", hang: "hiem", tam: "con/5", mota: `Bài đánh ra có ${T.rongRan.ten}: ×3 Khí.`, cuoi: co("rongRan", { x: 3 }) },
   "ngu-ho": { ten: "Ngũ Hổ", hang: "hiem", tam: "con/3", mota: `Bài đánh ra có ${T.dongHanh.ten}: ×2,5 Khí.`, cuoi: co("dongHanh", { x: 2.5 }) },
-  "ong-ba-muoi": { ten: "Ông Ba Mươi", hang: "hiem", tam: "con/3", mota: "Mỗi lá Hổ được tính: ×1,6 Khí.", la: con(3, { x: 1.6 }) },
-  "meo-treo-cau": { ten: "Con Mèo Trèo Cây Cau", hang: "hiem", tam: "con/4", mota: "Mỗi lá Mèo còn giữ trên tay: ×1,6 Khí.", tay: con(4, { x: 1.6 }) },
+  "ong-ba-muoi": { ten: "Ông Ba Mươi", hang: "hiem", tam: "con/3", mota: "Mỗi lá Dần được tính: ×1,6 Khí.", la: con(3, { x: 1.6 }) },
+  "meo-treo-cau": { ten: "Con Mèo Trèo Cây Cau", hang: "hiem", tam: "con/4", mota: "Mỗi lá Mão còn giữ trên tay: ×1,6 Khí.", tay: con(4, { x: 1.6 }) },
   "ly-thong": { ten: "Lý Thông", hang: "hiem", mota: "Cướp công: chép tác dụng của khách ngồi ngay bên phải." },
   "hoa-than": { ten: "Hóa Thân", hang: "hiem", mota: "Chép tác dụng của khách ngồi đầu chiếu." },
   "xoay-can-khon": { ten: "Xoay Càn Khôn", hang: "hiem", mota: `${T.dongHanh.ten} và ${T.rongRan.ten} chỉ cần 4 lá.` },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   BAC, BO_BAI, CHAT, COMBO, COMBO_KIN, DS_BAC, DS_BO_BAI, DS_CHAT, DS_COMBO, DS_HOA, DS_NAP_AM, DS_PHEP, GAC, GIA_NAP_AM, GOI, HANH, HOA, NAP_AM, PHEP,
   QUA, TEN_HANG, TEN_HANH, TEN_MAN, VAN, so, type Bac, type BoBaiId, type Combo, type GoiId, type Hang,
@@ -26,7 +26,7 @@ const KHOA_CAI = "giap4-cai-dat";
 const KHOA_SO = "giap4-so";
 
 type Xep = "con" | "mau";
-type Cai = { xep: Xep; tieng: boolean; toc: 1 | 2 | 4; daXemLuat?: boolean; anGoiY?: boolean };
+type Cai = { xep: Xep; tieng: boolean; toc: 1 | 2 | 4; daXemLuat?: boolean };
 type Dien = { kq: KetQua; la: La[]; i: number; sau: Van };
 type Mo = "combo" | "bo" | "napAm" | "luat" | "boVan" | "so";
 
@@ -192,7 +192,7 @@ export default function TroChoi({ tranh = {} }: { tranh?: KhoTranh }) {
       <Chieu van={van} dien={dien} tinh={tinh} soi={soi} setSoi={setSoi} gui={gui} />
       <div className="san">
         {van.pha === "chonMan" && <ChonMan van={van} gui={gui} />}
-        {van.pha === "choi" && <BanChoi van={van} dien={dien} setDien={setDien} tinh={tinh} chon={chon} setChon={setChon} gui={gui} nhan={nhan} cai={cai} setCai={setCai} xepLai={xepLai} moBo={() => setMo("bo")} />}
+        {van.pha === "choi" && <BanChoi van={van} dien={dien} setDien={setDien} tinh={tinh} chon={chon} setChon={setChon} gui={gui} nhan={nhan} cai={cai} xepLai={xepLai} moBo={() => setMo("bo")} />}
         {van.pha === "tongKet" && <TongKet van={van} gui={gui} />}
         {van.pha === "cho" && <Cho van={van} gui={gui} />}
         {van.pha === "goi" && <MoGoi van={van} gui={gui} />}
@@ -409,24 +409,8 @@ function ChonMan({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
 
 // ---------- Bàn chơi ----------
 
-/** Các bộ có sẵn trên tay, mỗi loại một cách, bộ cao đứng trước. */
-function boTrenTay(van: Van): { combo: Combo; la: number[] }[] {
-  const tay = van.tay.map((id) => laTheoId(van, id)).filter((l) => !l.up);
-  const luat = { ...luatBo(van), tatCa: false };
-  const co = new Map<Combo, { la: number[]; q: number }>();
-  for (let m = 1; m < 1 << tay.length; m++) {
-    const la = tay.filter((_, i) => m & (1 << i));
-    if (la.length < 2 || la.length > VAN.chonToiDa) continue;
-    const { combo, an } = nhanBo(la, luat);
-    if (combo === "docHanh" || an.length !== la.length) continue;
-    const q = la.reduce((s, l) => s + (l.hoa ? 30 : 0) + l.cong, 0);
-    if (q > (co.get(combo)?.q ?? -1)) co.set(combo, { la: la.map((l) => l.id), q });
-  }
-  return DS_COMBO.flatMap((c) => (co.has(c) ? [{ combo: c, la: co.get(c)!.la }] : [])).slice(0, 5);
-}
-
-function BanChoi({ van, dien, setDien, tinh, chon, setChon, gui, nhan, cai, setCai, xepLai, moBo }: {
-  van: Van; dien?: Dien; setDien: (d: Dien) => void; tinh: Tinh; chon: number[]; setChon: (c: number[]) => void; gui: (h: HanhDong) => void; nhan: (s: string) => void; cai: Cai; setCai: (c: Cai) => void; xepLai: (x: Xep) => void; moBo: () => void;
+function BanChoi({ van, dien, setDien, tinh, chon, setChon, gui, nhan, cai, xepLai, moBo }: {
+  van: Van; dien?: Dien; setDien: (d: Dien) => void; tinh: Tinh; chon: number[]; setChon: (c: number[]) => void; gui: (h: HanhDong) => void; nhan: (s: string) => void; cai: Cai; xepLai: (x: Xep) => void; moBo: () => void;
 }) {
   const { buoc, xong } = tinh;
   // Mỗi lá giữ nguyên chỗ trong trang, chỉ đổi vị trí --i, nên xếp lại hay đánh bài thì lá trượt chứ không nhảy.
@@ -446,7 +430,6 @@ function BanChoi({ van, dien, setDien, tinh, chon, setChon, gui, nhan, cai, setC
     return () => document.removeEventListener("pointerdown", dong);
   }, [giu]);
   const laGiu = dien ? undefined : tay.find(({ l }) => l.id === giu && !l.up)?.l;
-  const ds = useMemo(() => boTrenTay(van), [van]);
   const tich = !xong && buoc?.loai === "tich" ? buoc : undefined;
 
   return (
@@ -460,16 +443,6 @@ function BanChoi({ van, dien, setDien, tinh, chon, setChon, gui, nhan, cai, setC
         </div>
         {tich && <div className="tich-no" key={tich.tich}><span>{TICH[tich.tich!].ten}</span><Noi chu={tich.chu} /></div>}
         {dien && !xong && <p className="bo-qua-dien">Bấm vào bàn để xem luôn kết quả</p>}
-        {!dien && (cai.anGoiY ? <div className="bo-tay"><button className="an-goi-y" onClick={() => setCai({ ...cai, anGoiY: false })}>Hiện bộ có sẵn trên tay</button></div> : (
-          <div className="bo-tay">
-            <p className={ds.length ? "co" : undefined}>{ds.length ? "Trên tay có sẵn" : "Chưa có bộ nào, thử đổi vài lá"}</p>
-            {ds.map(({ combo, la }) => {
-              const dang = la.length === chon.length && la.every((id) => chon.includes(id));
-              return <button key={combo} className="bo-san" aria-pressed={dang} onClick={() => { setChon(dang ? [] : la); keuChon(); }}>{COMBO[combo].ten}</button>;
-            })}
-            <button className="an-goi-y" onClick={() => setCai({ ...cai, anGoiY: true })}>Ẩn</button>
-          </div>
-        ))}
         <div className="rut"><ChongBai van={van} mo={moBo} /></div>
         {laGiu && <XemLa la={laGiu} />}
       </div>
@@ -869,7 +842,7 @@ function Luat() {
     <div className="luat">
       <h3>Chơi trong 3 bước</h3>
       <ol>
-        <li><b>Chọn 1 đến 5 lá</b> để ghép thành bộ. Chỉ cần nhìn hai thứ: <b>cùng con</b> hay <b>cùng màu</b>. Chưa quen thì bấm tên bộ ở giữa bàn, game chọn giúp.</li>
+        <li><b>Chọn 1 đến 5 lá</b> để ghép thành bộ. Chỉ cần nhìn hai thứ: <b>cùng con</b> hay <b>cùng màu</b>.</li>
         <li><b>Bấm Đánh</b> để ăn điểm, hoặc <b>Đổi bài</b> để bỏ các lá đang chọn và rút lá mới.</li>
         <li><b>Đủ điểm của màn</b> thì qua, rồi vào chợ mời khách lên chiếu. Hết lượt đánh mà thiếu điểm thì ván kết thúc.</li>
       </ol>

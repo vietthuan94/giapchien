@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent } from "react";
-import { CHUC_NANG, HANH, HOA, LA_NGU_HANH, TEN_HANG, TEN_HANH, tenChi, tenCon, type ChucNangId, type HoaId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
+import { CHUC_NANG, HANH, HOA, LA_NGU_HANH, TEN_HANG, TEN_HANH, tenChi, type ChucNangId, type HoaId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
 import { soCua, type La } from "../../lib/giap/cham-diem.ts";
 import { NHOM, type LoaiNhom } from "../../lib/giap/goi-y.ts";
 import { HinhChucNang, HinhHanh, HinhHoa } from "./hinh.tsx";
@@ -50,7 +50,7 @@ export function LaBai({ la, chon, goiY, bay, onClick, onGiu, chu, tat, kieu }: {
     daGiu.current = false;
     if (!boQua) onClick?.();
   };
-  const mota = la.up ? "Lá úp" : `${tenLa(la)}, con ${tenCon(la.so)}, số ${soCua(la)}${la.hoa ? `, ${HOA[la.hoa].ten}` : ""}`;
+  const mota = la.up ? "Lá úp" : `${tenLa(la)}, con ${tenChi(la.so)}, số ${soCua(la)}${la.hoa ? `, ${HOA[la.hoa].ten}` : ""}`;
   const trong = la.up ? (
     <img src={anh("khung/mat-sau.webp")} alt="" decoding="sync" onError={anHinh} draggable={false} />
   ) : (

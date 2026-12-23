@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { ChucNangId, Hanh, HoaId } from "../lib/giap/du-lieu.ts";
 import { DS_NAP_AM, SO, dauCua } from "../lib/giap2/du-lieu.ts";
-import { goiYDoan, laTheoId, lam, mocHienTai, themLa, vanMoi, viSaoKhong, xemDiem, xetDoan, type La, type Van } from "../lib/giap2/van-choi.ts";
+import { laTheoId, lam, mocHienTai, themLa, vanMoi, viSaoKhong, xemDiem, xetDoan, type La, type Van } from "../lib/giap2/van-choi.ts";
 import { choiHet } from "./may-choi-2.ts";
 
 /** Ván đang chơi với đúng các lá cho trước trên tay. */
@@ -31,7 +31,6 @@ test("lá sau phải là hành lá trước sinh ra, hết Thủy quay lại M�
   assert.ok(viSaoKhong(v, { t: "danh", la: id(0, 1, 2, 3, 4, 5) }), "tối đa 5 lá");
   assert.deepEqual(themLa(v, id(1), 900), id(0, 1), "không nối được vào cuối thì đứng lên đầu");
   assert.equal(themLa(v, id(1), 903), undefined);
-  assert.equal(goiYDoan(v, []).length, 5);
 });
 
 test("điểm: Lực × số lá cả đoàn, trọn vòng nhân đôi, đôi bạn thêm Lực", () => {
@@ -40,7 +39,7 @@ test("điểm: Lực × số lá cả đoàn, trọn vòng nhân đôi, đôi b�
   assert.deepEqual(d(0), [30, 1, 30]);
   assert.deepEqual(d(0, 1, 2), [50, 3, 150]);
   assert.deepEqual(d(0, 1, 2, 3, 4), [70, 10, 700]);
-  assert.equal(xemDiem(tay([[1, "moc"], [2, "hoa"]]), id(0, 1)).luc, 60, "Chuột và Trâu là đôi bạn");
+  assert.equal(xemDiem(tay([[1, "moc"], [2, "hoa"]]), id(0, 1)).luc, 60, "Tí và Sửu là đôi bạn");
   assert.equal(xemDiem(tay([[1, "moc"], [1, "hoa"]]), id(0, 1)).doi, 1, "cùng con cũng cùng dấu");
 });
 
@@ -72,7 +71,7 @@ test("lá chức năng cộng trước, trọn vòng nhân sau cùng", () => {
 test("boss: có lá cùng dấu thì được tha", () => {
   assert.ok(xetDoan(tay(VONG, [], [2]), id(1, 2, 3, 4)).loi === undefined);
   assert.ok(xetDoan(tay([[3, "moc"], ...VONG.slice(1)], [], [2]), id(0, 1, 2, 3, 4)).loi, "Sửu: tối đa 4 lá");
-  assert.equal(xetDoan(tay(VONG, [], [2]), id(0, 1, 2, 3, 4)).loi, undefined, "có Chuột nên được tha");
+  assert.equal(xetDoan(tay(VONG, [], [2]), id(0, 1, 2, 3, 4)).loi, undefined, "có Tí nên được tha");
   assert.equal(xemDiem(tay([[1, "moc"]], [], [7]), id(0)).diem, 15);
   assert.equal(dauCua(2), 1);
 });

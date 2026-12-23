@@ -5,7 +5,7 @@ import {
 
 export type La = {
   id: number;
-  so: number; // 1 Tý ... 12 Hợi
+  so: number; // 1 Tí ... 12 Hợi
   hanh: Hanh;
   cong: number; // số được cộng thêm vĩnh viễn
   hoa?: HoaId;
