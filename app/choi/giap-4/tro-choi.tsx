@@ -46,7 +46,8 @@ function ghi(khoa: string, x: unknown) {
 }
 
 /** Mỗi bước chấm điểm hiện bao lâu. Bước nhân Khí dừng lâu hơn để kịp thấy điểm vọt lên. */
-const lauBuoc = (b: Buoc, i: number, toc: number) => (i === 0 ? 620 : Math.max(b.nhan ? 170 : 85, (b.nhan ? 560 : 430) * 0.93 ** (i - 1))) / toc;
+// Tích xưa là lúc đáng xem nhất nên đứng lại đủ lâu để đọc được tên.
+const lauBuoc = (b: Buoc, i: number, toc: number) => (b.loai === "tich" ? 1100 : i === 0 ? 620 : Math.max(b.nhan ? 170 : 85, (b.nhan ? 560 : 430) * 0.93 ** (i - 1))) / toc;
 
 function xepTay(v: Van, kieu: Xep): Van {
   if (v.pha !== "choi") return v;
