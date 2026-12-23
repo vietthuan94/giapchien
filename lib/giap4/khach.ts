@@ -64,7 +64,6 @@ const co = (c: Combo, t: Them) => (s: S): Tra => s.chua.has(c) && t;
 const mau = (h: Hanh, t: Them) => (l: La, s: S): Tra => s.la(l, h) && t;
 const con = (n: number, t: Them) => (l: La): Tra => l.so === n && t;
 const du = (an: La[], nhom: number[][]) => nhom.some((n) => n.every((x) => an.some((l) => l.so === x)));
-const ke = (nhom: number[][]) => nhom.map((n) => n.map(tenChi).join(" ")).join(", ");
 /** Các nhóm Tam Hợp đã gom đủ 3 con trong màn, là số thứ tự trong NHOM_TAM_HOP. */
 export const nhomDu = (gom: number[] = []): number[] => NHOM_TAM_HOP.flatMap((n, i) => (n.every((c) => gom.includes(c)) ? [i] : []));
 const cong = (k: K, n = 1) => void (k.tich += n);
@@ -120,7 +119,7 @@ export const KHACH: Record<KhachId, Khach> = {
   "cay-neu": { ten: "Cây Nêu", hang: "thuong", tam: "nap-am/tung-bach-moc", mota: "Ở màn Đêm: +14 Khí.", cuoi: (s) => s.dem && { k: 14 } },
   "ca-chep": { ten: "Cá Chép", hang: "thuong", tam: "nap-am/gian-ha-thuy", tich0: 0, mota: "Mỗi lá Thủy được tính: +20 Lực. Đủ 15 lá thì hóa rồng.", la: mau("thuy", { l: 20 }), dang: (k) => `${k.tich}/15 lá`,
     sau: (s, k) => { k.tich += s.an.filter((l) => s.la(l, "thuy")).length; if (k.tich >= 15) { k.id = "ca-hoa-rong"; k.tich = 0; (s.v.tin ??= []).push("Cá Chép đã vượt Vũ Môn, hóa thành rồng!"); } } },
-  "ong-to": { ten: "Ông Tơ", hang: "thuong", tam: "nap-am/thoa-xuyen-kim", mota: `Các lá được tính có đôi Nhị Hợp: +50 Lực và +6 Khí. Các đôi: ${ke(NHOM_NHI_HOP)}.`, cuoi: (s) => du(s.an, NHOM_NHI_HOP) && { l: 50, k: 6 } },
+  "ong-to": { ten: "Ông Tơ", hang: "thuong", tam: "nap-am/thoa-xuyen-kim", mota: "Các lá được tính có đôi Nhị Hợp: +50 Lực và +6 Khí.", cuoi: (s) => du(s.an, NHOM_NHI_HOP) && { l: 50, k: 6 } },
   "co-lau": { ten: "Cờ Lau Tập Trận", hang: "thuong", tam: "con/2", mota: "Lá đầu tiên được tính thêm 2 lần nữa.", lap: (l, s) => (s.an[0] === l ? 2 : 0) },
   // Nuôi dần
   "banh-chung": { ten: "Bánh Chưng", hang: "thuong", tam: "nap-am/thanh-dau-tho", tich0: 0, mota: "Mỗi lần đánh đúng 4 lá, thẻ này lớn thêm +10 Lực mãi mãi.", truoc: (s, k) => { if (s.danh.length === 4) cong(k, 10); }, cuoi: (_, k) => ({ l: k.tich }), dang: dangL },

@@ -28,7 +28,7 @@ const KHOA_SO = "giap4-so";
 type Xep = "con" | "mau";
 type Cai = { xep: Xep; tieng: boolean; toc: 1 | 2 | 4; daXemLuat?: boolean };
 type Dien = { kq: KetQua; la: La[]; i: number; sau: Van };
-type Mo = "combo" | "bo" | "napAm" | "luat" | "boVan" | "so";
+type Mo = "menu" | "combo" | "bo" | "napAm" | "luat" | "boVan" | "so";
 
 function doc<T>(khoa: string): T | undefined {
   try {
@@ -48,6 +48,8 @@ function ghi(khoa: string, x: unknown) {
 /** Mỗi bước chấm điểm hiện bao lâu. Bước nhân Khí dừng lâu hơn để kịp thấy điểm vọt lên. */
 // Tích xưa là lúc đáng xem nhất nên đứng lại đủ lâu để đọc được tên.
 const lauBuoc = (b: Buoc, i: number, toc: number) => (b.loai === "tich" ? 1100 : b.loai === "tamHop" ? 800 : i === 0 ? 620 : Math.max(b.nhan ? 170 : 85, (b.nhan ? 560 : 430) * 0.93 ** (i - 1))) / toc;
+
+const tocSau = (t: Cai["toc"]): Cai["toc"] => (t === 1 ? 2 : t === 2 ? 4 : 1);
 
 function xepTay(v: Van, kieu: Xep): Van {
   if (v.pha !== "choi") return v;
@@ -200,6 +202,18 @@ export default function TroChoi({ tranh = {} }: { tranh?: KhoTranh }) {
         {(van.pha === "thua" || van.pha === "thang") && <KetVan van={van} choiLai={() => batDau(van.boBai, van.bac)} veDau={() => setVaoBan(false)} tiep={() => gui({ t: "choiTiep" })} />}
       </div>
       <BangBen van={van} dien={dien} tinh={tinh} moBang={setMo} cai={cai} setCai={setCai} />
+      {mo === "menu" && (
+        <Bang ten="Menu" dong={() => setMo(undefined)}>
+          <div className="menu-ngang">
+            <button className="nut" onClick={() => setMo("luat")}>Cách chơi</button>
+            <button className="nut" onClick={() => setMo("so")}>Sổ sưu tập</button>
+            <button className="nut" onClick={() => setMo("bo")}>Bộ bài đang có</button>
+            <button className="nut" onClick={() => setCai({ ...cai, toc: tocSau(cai.toc) })}>Tốc độ chấm điểm ×{cai.toc}</button>
+            <button className="nut" onClick={() => setCai({ ...cai, tieng: !cai.tieng })}>{cai.tieng ? "Tắt tiếng" : "Bật tiếng"}</button>
+            <button className="nut" onClick={() => setMo("boVan")}>Rời ván</button>
+          </div>
+        </Bang>
+      )}
       {mo === "combo" && <Bang ten="Các bộ" dong={() => setMo(undefined)}><BangCombo van={van} /></Bang>}
       {mo === "bo" && <Bang ten={`Bộ bài, ${van.bo.length} lá`} dong={() => setMo(undefined)}><BangBo van={van} /></Bang>}
       {mo === "napAm" && <Bang ten="Nạp âm đã mua" dong={() => setMo(undefined)}><BangNapAm van={van} /></Bang>}
@@ -252,6 +266,9 @@ function ManMo({ van, soChoi, batDau, tiep, moSo, children }: { children: ReactN
   const [bac, setBac] = useState<Bac>(1);
   const toiDa = bacMo(soChoi);
   const mo = daMo(soChoi, bo);
+  const [caiMay, setCaiMay] = useState(false);
+  // Chỉ mời cài trên máy cảm ứng, và khi chưa mở từ màn hình chính.
+  const [chuaCai] = useState(() => matchMedia("(pointer: coarse)").matches && !matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches);
   const ngay = homNay();
   const nay = soChoi.ngay?.ngay === ngay ? soChoi.ngay.man : undefined;
   return (
@@ -265,6 +282,7 @@ function ManMo({ van, soChoi, batDau, tiep, moSo, children }: { children: ReactN
           <button className="nut" onClick={() => batDau("giap-co", 1, ngay)}>Ván hôm nay<small>{nay === undefined ? "Ai cũng cùng một bộ bài" : `Bạn đã qua ${nay} màn`}</small></button>
           <button className="nut" onClick={moSo}>Sổ sưu tập<small>{soChoi.gap.length}/{DS_KHACH.length} khách, {soChoi.tich.length}/{DS_TICH.length} tích</small></button>
         </div>
+        {chuaCai && <button className="nut nhe" onClick={() => setCaiMay(true)}>Cài vào điện thoại để chơi toàn màn hình</button>}
       </div>
       <section className="chon-bai">
         <h2>Ván mới: chọn bộ bài</h2>
@@ -287,10 +305,26 @@ function ManMo({ van, soChoi, batDau, tiep, moSo, children }: { children: ReactN
         </div>
         <button className="nut do to-lon" disabled={!mo} onClick={() => batDau(bo, bac)}>Vào ván mới</button>
       </section>
+      {caiMay && <Bang ten="Cài Giáp vào điện thoại" dong={() => setCaiMay(false)}><CachCai /></Bang>}
       {children}
     </main>
   );
 }
+
+const CachCai = () => (
+  <div className="luat">
+    <h3>iPhone, iPad (Safari)</h3>
+    <ol>
+      <li>Bấm nút <b>ba chấm</b> cạnh thanh địa chỉ, rồi bấm <b>Chia sẻ</b>. Máy đời cũ thì bấm thẳng nút Chia sẻ, hình ô vuông có mũi tên lên.</li>
+      <li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen).</li>
+      <li>Nếu có công tắc <b>Open as Web App</b> thì để bật, rồi bấm <b>Thêm</b>.</li>
+      <li>Mở Giáp từ biểu tượng mới trên màn hình chính, rồi <b>xoay ngang máy</b>. Nhớ tắt khóa xoay trong Trung tâm điều khiển.</li>
+    </ol>
+    <h3>Android (Chrome)</h3>
+    <p>Mở menu ba chấm, chọn <b>Thêm vào màn hình chính</b>.</p>
+    <p className="phu">Trên iPhone, ván đang chơi và sổ sưu tập trong Safari không tự chuyển sang app. App bắt đầu một sổ mới.</p>
+  </div>
+);
 
 // ---------- Bảng bên trái ----------
 
@@ -352,12 +386,13 @@ function BangBen({ van, dien, tinh, moBang, cai, setCai }: { van: Van; dien?: Di
       {banMoi && <button className="ban-moi" onClick={() => location.reload()}>Game có bản mới, bấm để tải lại</button>}
       <nav>
         <ChongBai van={van} mo={() => moBang("bo")} />
-        <button onClick={() => moBang("combo")}>Các bộ</button>
+        <button className="co-ngang" onClick={() => moBang("combo")}>Các bộ</button>
         <button onClick={() => moBang("so")}>Sổ</button>
         <button onClick={() => moBang("luat")}>Cách chơi</button>
-        <button onClick={() => setCai({ ...cai, toc: cai.toc === 1 ? 2 : cai.toc === 2 ? 4 : 1 })} aria-label={`Tốc độ chấm điểm ×${cai.toc}`}><span className="them">Tốc độ </span>×{cai.toc}</button>
+        <button onClick={() => setCai({ ...cai, toc: tocSau(cai.toc) })} aria-label={`Tốc độ chấm điểm ×${cai.toc}`}><span className="them">Tốc độ </span>×{cai.toc}</button>
         <button onClick={() => setCai({ ...cai, tieng: !cai.tieng })} aria-pressed={cai.tieng}>{cai.tieng ? "Tắt tiếng" : "Bật tiếng"}</button>
         <button onClick={() => moBang("boVan")}>Rời ván</button>
+        <button className="co-ngang nut-menu" onClick={() => moBang("menu")}>Menu</button>
       </nav>
     </aside>
   );
@@ -678,7 +713,7 @@ function Cho({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
           </HangBan>
         ))}
         {c.goi.map((g) => <HangBan key={g.ma} hinh={<HinhGoi4 id={g.id} />} ten={GOI[g.id].ten} gia={giaThat(van, g.gia)} goc={g.gia} ban={g.ban} loi={viSaoKhong(van, { t: "muaGoi", ma: g.ma })} mua={() => gui({ t: "muaGoi", ma: g.ma })}><p>{GOI[g.id].mota}</p></HangBan>)}
-        {nap && <HangBan hinh={<span className="hinh-nap-am"><HinhNapAm id={nap.id} /></span>} ten={NAP_AM[nap.id].ten} nhan="Nạp âm" gia={giaThat(van, GIA_NAP_AM)} goc={GIA_NAP_AM} ban={nap.ban} loi={viSaoKhong(van, { t: "muaNapAm" })} mua={() => gui({ t: "muaNapAm" })}><p><ToMau chu={NAP_AM[nap.id].mota} /> Giữ đến hết ván. Mỗi chặng chỉ bày một nạp âm.</p></HangBan>}
+        {nap && <HangBan hinh={<span className="hinh-nap-am"><HinhNapAm id={nap.id} /></span>} ten={NAP_AM[nap.id].ten} nhan="Nạp âm" gia={giaThat(van, GIA_NAP_AM)} goc={GIA_NAP_AM} ban={nap.ban} loi={viSaoKhong(van, { t: "muaNapAm" })} mua={() => gui({ t: "muaNapAm" })}><p><ToMau chu={NAP_AM[nap.id].mota} /><span className="phu-ngang"> Giữ đến hết ván. Mỗi chặng chỉ bày một nạp âm.</span></p></HangBan>}
       </div>
     </section>
   );
