@@ -21,6 +21,10 @@ npm run do-kho   # cho máy chơi thử nhiều ván, xem tỉ lệ thắng
 | Giao diện bàn chơi | `app/choi/tro-choi.tsx`, `app/choi/choi.css` |
 | Icon hoa, icon lá chức năng | `app/choi/hinh.tsx` |
 
+## Hai bộ chơi
+
+Màn mở đầu cho chọn Giáp 1 (`/choi`, bảng trên) hoặc Giáp 2 (`/choi/giap-2`). Giáp 2 có luật riêng, không dùng số trên lá: số liệu ở `lib/giap2/du-lieu.ts`, luật và diễn biến ván ở `lib/giap2/van-choi.ts`, giao diện ở `app/choi/giap-2`. Đo độ khó bằng `node test/do-kho-2.ts 60`. Trang `/quan-ly` hiện chỉ sửa được số của Giáp 1.
+
 ## Hình
 
 - `public/the/<hành>-<số>.webp`: 60 lá con giáp, số 1 (Tý) đến 12 (Hợi). `public/the/nho` là bản nhỏ dùng trong ván.
