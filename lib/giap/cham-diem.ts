@@ -32,9 +32,10 @@ export type BoiCanh = {
 };
 
 export type Buoc = {
-  loai: "combo" | "la" | "tay" | "napAm" | "khach" | "boss";
+  loai: "combo" | "hanh" | "la" | "tay" | "napAm" | "khach" | "boss";
   ma?: number; // id lá hoặc mã khách
   nap?: NapAmId;
+  cung?: number[]; // các lá cùng hành đang cộng Khí
   chu: string;
   luc: number;
   khi: number;
@@ -90,7 +91,7 @@ export function comboHanh(la: La[], hoaTat: boolean): ComboHanh | undefined {
 
 type UngVien = { giap: ComboGiap; la: La[] };
 
-function ungVienGiap(la: La[], choThan: boolean): UngVien[] {
+export function ungVienGiap(la: La[], choThan: boolean): UngVien[] {
   const ra: UngVien[] = la.map((l) => ({ giap: "docHanh" as const, la: [l] }));
   const than = [-1, ...(choThan ? la.map((l) => l.id) : [])];
   const them = (giap: ComboGiap, bo: La[], dung: (t: number) => boolean) => {
@@ -122,6 +123,7 @@ function tinh(uv: UngVien, hanh: ComboHanh | undefined, danh: La[], bc: BoiCanh,
   // 1. Combo
   let luc = 0;
   let khi = COMBO[uv.giap].khi;
+  let cungHanh: number[] = [];
   for (const c of [uv.giap, hanh]) {
     // Độc Hành chỉ tính khi không có Đồng Hành đi kèm.
     if (!c || (c === "docHanh" && hanh)) continue;
@@ -139,9 +141,15 @@ function tinh(uv: UngVien, hanh: ComboHanh | undefined, danh: La[], bc: BoiCanh,
       if (l.hoa === "cuc" && !hoaTat) tuDo++;
       else if (!(co(5) && l.hanh === bc.hanhCam)) dem[l.hanh]++;
     }
-    khi += Math.max(1, Math.max(...Object.values(dem)) + tuDo);
+    // Bộ nào cũng có sẵn 1 Khí. Lá cùng hành thứ hai trở đi cộng thêm ở bước riêng để người chơi thấy.
+    khi += 1;
+    const nhieu = HANH.reduce((a, h) => (dem[h] > dem[a] ? h : a));
+    if (dem[nhieu] + tuDo > 1) cungHanh = an.filter((l) => (l.hoa === "cuc" && !hoaTat) || (l.hanh === nhieu && dem[nhieu] > 0)).map((l) => l.id);
   }
-  if (co(10) && bc.lanThu === 0) khi = 1;
+  if (co(10) && bc.lanThu === 0) {
+    khi = 1;
+    cungHanh = [];
+  }
   const them = (loai: Buoc["loai"], ma: number | undefined, dl: number, dk: number, nap?: NapAmId) => {
     luc += dl;
     khi += dk;
@@ -151,6 +159,11 @@ function tinh(uv: UngVien, hanh: ComboHanh | undefined, danh: La[], bc: BoiCanh,
     }
   };
   if (ghi) buoc.push({ loai: "combo", chu: "", luc, khi });
+
+  if (cungHanh.length) {
+    them("hanh", cungHanh[cungHanh.length >> 1], 0, cungHanh.length - 1);
+    if (ghi) buoc.at(-1)!.cung = cungHanh;
+  }
 
   // 2. Từng lá ăn điểm, từ trái sang phải, kèm hoa trên lá
   for (const l of an) {

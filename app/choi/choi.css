@@ -150,8 +150,11 @@ button.la-bai.chon { transform: translateY(calc(var(--w) * -0.16)); box-shadow: 
 .dau-hoa svg { display: block; width: 100%; height: 100%; }
 .dau-hoa { right: 1%; top: 1%; width: 40%; aspect-ratio: 1; padding: 2%; border-radius: 50%; background: var(--be-nhat); box-shadow: 0 0 0 1.5px var(--muc); }
 .dau-cong { left: 28%; top: 1.5%; padding: 1px 5px; border-radius: 5px; background: var(--muc); color: #ffe08a; font-size: max(12px, calc(var(--w) * 0.14)); line-height: 1.2; }
-.goi-y { left: 0; right: 0; bottom: -14px; display: flex; justify-content: center; gap: 2px; }
+/* Ký hiệu phóng to ngay chỗ in trên lá. Mép trái luôn hở nên lá bên cạnh không che được. */
+.goi-y { left: 3%; top: 17%; display: grid; gap: 2px; animation: noi 0.18s ease-out; }
+button.la-bai.ghep { box-shadow: 0 0 0 3px #fff2d8, 0 3px 9px rgb(30 17 8 / 0.5); }
 .dau-nhom { display: block; width: 28px; height: 28px; }
+.goi-y .dau-nhom { width: calc(var(--w) * 0.31); height: auto; }
 
 .la-bai.chia { animation: chia-bai 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
 .la-bai.vao { animation: vao-ban 0.25s ease-out backwards; }
@@ -210,6 +213,11 @@ button.la-bai.chon { transform: translateY(calc(var(--w) * -0.16)); box-shadow: 
 @media (hover: hover) { .chong:hover img { transform: translateY(-4px); } }
 .chong img { width: var(--w); border-radius: 6px; box-shadow: 0 0 0 1px var(--muc), 3px 3px 0 var(--be), 4px 4px 0 var(--muc); }
 .chong span { display: block; margin-top: 7px; font: 700 19px/1.2 var(--font-tieu-de), sans-serif; }
+.bo-tay { position: absolute; max-width: min(100%, 620px); padding: 0 12px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; color: #fff2d8; }
+.bo-tay p { width: 100%; text-align: center; font-size: 16px; }
+.an-goi-y { min-height: 32px; padding: 0 8px; border: 0; background: none; color: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.bo-san { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 14px 4px 9px; border: 1.5px solid #f3d9b6; border-radius: 9px; background: #5f260f; color: #fff2d8; font: 700 17px/1 var(--font-tieu-de), sans-serif; }
+.bo-san[aria-pressed="true"] { background: #ffe08a; border-color: #ffe08a; color: var(--muc); }
 .sap { --w: 54px; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; width: 175px; }
 .sap > span:first-child { width: 100%; text-align: center; font-size: 15px; }
 
@@ -349,6 +357,7 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
 .than td, .than th { padding: 7px 8px 7px 0; border-bottom: 1.5px solid rgb(43 26 18 / 0.2); vertical-align: top; }
 .than td span { display: block; font-size: 15px; line-height: 1.3; opacity: 0.85; }
 .luat { display: grid; gap: 12px; font-size: 17px; max-width: 44em; }
+.luat ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
 .luat ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .cac-nhom { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
 .cac-nhom > span { display: flex; align-items: center; gap: 6px; }
@@ -427,8 +436,13 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
   /* Lá chồng lên nhau chỉ hở mép trái, nên dấu hoa nằm ở mép đó. */
   .tay-bai .dau-hoa { right: auto; left: 3%; top: auto; bottom: 5%; width: 32%; }
   .xem-la { position: fixed; bottom: calc(min(24vw, 17dvh, 150px) * 1.65 + 100px); }
-  .goi-y { right: auto; bottom: -16px; justify-content: flex-start; gap: 0; }
-  .goi-y .dau-nhom { width: 18px; height: 18px; }
+  .goi-y { left: 1%; gap: 1px; }
+  .bo-tay { place-self: start stretch; padding: 0 8px; gap: 5px; }
+  .bo-tay p { font-size: 14px; }
+  .bo-tay p.co { display: none; }
+  .bo-tay .an-goi-y { min-height: 28px; font-size: 14px; }
+  .bo-tay .bo-san { min-height: 36px; padding: 1px 9px 2px 6px; gap: 4px; font-size: 14px; }
+  .bo-san .dau-nhom { width: 23px; height: 23px; }
   .noi b { font-size: 19px; padding: 2px 8px 4px; }
   .nut-choi { gap: 10px; padding: 0 10px 10px; }
   .nut-choi .nut { min-width: 0; flex: 1; font-size: 18px !important; padding-inline: 8px; }
@@ -441,6 +455,9 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
   .o-tinh { padding-top: 5px; }
   .o-tinh h2 { height: 46px; }
   .o-bang { height: 28px; line-height: 28px; }
+  .bo-tay { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none; }
+  .bo-tay > * { flex: none; }
+  .bo-tay p { width: auto; }
   .tay-bai { margin-bottom: 14px; }
   .nut-choi { padding-bottom: 6px; }
   .nut-choi .nut { min-height: 46px; }

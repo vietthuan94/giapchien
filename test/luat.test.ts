@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { chamDiem, type BoiCanh, type La } from "../lib/giap/cham-diem.ts";
 import { giaThat, laTheoId, lam, mocDiem, mocMan, sangVanMoi, vanMoi, viSaoKhong, type Van } from "../lib/giap/van-choi.ts";
 import { DS_NAP_AM, LA_NGU_HANH, NAP_AM, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, THU_TU_COMBO, type ChucNangId, type Hanh, type HoaId, type NapAmId } from "../lib/giap/du-lieu.ts";
+import { boTrenTay, goiYTiep } from "../lib/giap/goi-y.ts";
 import { choiHet } from "./may-choi.ts";
 
 let ke = 1;
@@ -295,4 +296,21 @@ test("ván lưu từ trước có bùa cũ thì đổi sang nạp âm cùng tác
   assert.ok(!("bua" in v) && !("bua" in v.cho!));
   assert.deepEqual(sangVanMoi(v), v);
   assert.equal(lam(v, { t: "roiCho" }).loi, undefined);
+});
+
+test("Lực, Khí gốc của combo không gồm lá bài, Khí cùng hành là bước riêng", () => {
+  const k = chamDiem([la(1, "kim"), la(2, "kim")], bc());
+  assert.deepEqual(k.buoc.map((b) => [b.loai, b.luc, b.khi]), [["combo", 15, 1], ["hanh", 15, 2], ["la", 16, 2], ["la", 18, 2]]);
+  assert.equal(chamDiem([la(1, "kim"), la(2, "moc")], bc()).buoc.some((b) => b.loai === "hanh"), false);
+});
+
+test("gợi ý chỉ chỉ lá ghép trọn bộ với mọi lá đang chọn", () => {
+  const [ty, suu, thin, than, ngo, dan] = [la(1, "kim"), la(2, "moc"), la(5, "tho"), la(9, "hoa"), la(7, "thuy"), la(3, "kim")];
+  const ds = boTrenTay([ty, suu, thin, than, ngo, dan]);
+  const y = (...c: La[]) => [...goiYTiep(ds, c.map((l) => l.id))].map(([id, g]) => [id, g.join()]).sort();
+  // Ngọ xung Tý nhưng thiếu Mão, Dậu nên không hiện.
+  assert.deepEqual(y(ty), [[suu.id, "nhi"], [thin.id, "tam"], [than.id, "tam"]]);
+  assert.deepEqual(y(ty, thin), [[than.id, "tam"]]);
+  assert.deepEqual(y(ty, dan), []);
+  assert.deepEqual([...new Set(ds.map((b) => b.combo))].sort(), ["nhiHop", "tamHop"]);
 });

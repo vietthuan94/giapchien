@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
   BO_BAI, BOSS, CHUC_NANG, COMBO, DS_HOA, DS_NAP_AM, GOI, HANH, HOA, LA_NGU_HANH, NAP_AM, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG,
   QUA, TEN_HANG, TEN_HANH, TEN_MAN, THU_TU_COMBO, VAN, nhiHopVoi, giaMua, khiTheoLa, tenChi, tenCon, type GoiId, type NguHanhId,
@@ -13,8 +13,9 @@ import {
 } from "../../lib/giap/van-choi.ts";
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not } from "./am-thanh.ts";
 import { HinhGoi, HinhLoc, HinhNapAm } from "./hinh.tsx";
+import { NHOM, NHOM_CUA, boTrenTay, goiYTiep, type Bo, type LoaiNhom } from "../../lib/giap/goi-y.ts";
 import { NHIP, lauBuoc, useSoChay } from "./nhip.ts";
-import { DauNhom, type GoiY, LaBai, Noi, TheChucNang, TheHoa, TheNguHanh, ToMau, anh, anhCan, anhCon, anhSau, anhThe, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
+import { DauNhom, LaBai, Noi, TheChucNang, TheHoa, TheNguHanh, ToMau, anh, anhCan, anhCon, anhSau, anhThe, datTranh, tenLa, type KhoTranh } from "./the-bai.tsx";
 import { useBanMoi } from "./ban-moi.ts";
 import { useTaiAnh } from "./tai-anh.ts";
 
@@ -53,8 +54,6 @@ function xepTay(v: Van, kieu: Xep): Van {
   return lam(v, { t: "xepTay", la: la.map((l) => l.id) }).van;
 }
 
-const cungNhom = (ds: number[][], a: number, b: number) => a !== b && ds.some((n) => n.includes(a) && n.includes(b));
-
 export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; chinh?: BanChinh }) {
   datTranh(tranh);
   const [van, setVan] = useState<Van>();
@@ -65,7 +64,7 @@ export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; 
   const [mo, setMo] = useState<Mo>();
   const [soi, setSoi] = useState<Soi>();
   const [bao, setBao] = useState<string>();
-  const [cai, setCai] = useState<{ xep: Xep; tieng: boolean; daXemLuat?: boolean }>({ xep: "so", tieng: true });
+  const [cai, setCai] = useState<{ xep: Xep; tieng: boolean; daXemLuat?: boolean; anGoiY?: boolean }>({ xep: "so", tieng: true });
   const denBao = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
@@ -171,7 +170,7 @@ export default function TroChoi({ tranh = {}, chinh = {} }: { tranh?: KhoTranh; 
       <Chieu van={van} dien={dien} chon={chon} soi={soi} setSoi={setSoi} gui={gui} />
       <div className="san">
         {van.pha === "chonMan" && <ChonMan van={van} gui={gui} />}
-        {van.pha === "choi" && <BanChoi van={van} dien={dien} tinh={tinh} chon={chon} setChon={setChon} gui={gui} nhan={nhan} xep={cai.xep} xepLai={xepLai} moBo={() => setMo("bo")} />}
+        {van.pha === "choi" && <BanChoi van={van} dien={dien} tinh={tinh} chon={chon} setChon={setChon} gui={gui} nhan={nhan} xep={cai.xep} xepLai={xepLai} moBo={() => setMo("bo")} goiYBat={!cai.anGoiY} doiGoiY={() => setCai({ ...cai, anGoiY: !cai.anGoiY })} />}
         {van.pha === "tongKet" && <TongKet van={van} gui={gui} />}
         {van.pha === "cho" && <Cho van={van} gui={gui} />}
         {van.pha === "goi" && <MoGoi van={van} gui={gui} />}
@@ -279,8 +278,8 @@ function BangBen({ van, dien, tinh, moBang, tieng, doiTieng }: { van: Van; dien?
   const trongMan = van.pha === "choi" || van.pha === "tongKet";
   const diem = trongMan ? van.diem + (xong ? dien!.kq.diem : 0) : 0;
   const boss = van.pha === "choi" && laDem(van) ? bossChang(van) : [];
-  const luc = buoc?.luc ?? kq?.luc ?? 0;
-  const khi = buoc?.khi ?? kq?.khi ?? 0;
+  // Trước khi đánh chỉ hiện Lực, Khí gốc của combo. Phần lá bài và lá chức năng cộng thêm chỉ lộ ra lúc chấm.
+  const { luc, khi } = buoc ?? kq?.buoc[0] ?? { luc: 0, khi: 0 };
   const truoc = dien && !xong ? dien.kq.buoc[dien.i - 1] : undefined;
   const dai = (n: number) => (so(n).length > 5 ? "dai" : "");
   return (
@@ -316,7 +315,7 @@ function BangBen({ van, dien, tinh, moBang, tieng, doiTieng }: { van: Van; dien?
           <span className="nhan">×</span>
           <span className={`o-khi ${dai(khi)}`} key={`k${buoc?.khi}`}><b><SoChay tu={truoc?.khi ?? khi} den={khi} lau={NHIP.chaySo} /></b>Khí</span>
         </div>
-        <p className={`o-bang${xong ? " xong" : ""}`}>{kq && (xong || !dien) ? <>= <b style={xong ? { animationDelay: `${NHIP.chayTong}ms` } : undefined}><SoChay tu={xong ? 0 : kq.diem} den={kq.diem} lau={NHIP.chayTong} /></b></> : null}</p>
+        <p className={`o-bang${xong ? " xong" : ""}`}>{kq && xong ? <>= <b style={{ animationDelay: `${NHIP.chayTong}ms` }}><SoChay tu={0} den={kq.diem} lau={NHIP.chayTong} /></b></> : null}</p>
         <p className="nhac">{tinh.nhac}</p>
       </div>
       <div className="o-so">
@@ -395,10 +394,10 @@ function ChonMan({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
 
 // ---------- Bàn chơi ----------
 
-function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai, moBo }: {
-  van: Van; dien?: Dien; tinh: Tinh; chon: number[]; setChon: (c: number[]) => void; gui: (h: HanhDong) => void; nhan: (s: string) => void; xep: Xep; xepLai: (x: Xep) => void; moBo: () => void;
+function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai, moBo, goiYBat, doiGoiY }: {
+  van: Van; dien?: Dien; tinh: Tinh; chon: number[]; setChon: (c: number[]) => void; gui: (h: HanhDong) => void; nhan: (s: string) => void; xep: Xep; xepLai: (x: Xep) => void; moBo: () => void; goiYBat: boolean; doiGoiY: () => void;
 }) {
-  const { laChon, coUp, buoc, xong } = tinh;
+  const { buoc, xong } = tinh;
   const sap = baLaSapRut(van);
   // Mỗi lá giữ nguyên chỗ trong trang, chỉ đổi vị trí --i, nên xếp lại hay đánh bài thì lá trượt chứ không nhảy.
   const tay = van.tay.map((id, i) => ({ l: laTheoId(van, id), i })).filter(({ l }) => !dien?.la.some((x) => x.id === l.id)).sort((a, b) => a.l.id - b.l.id);
@@ -422,11 +421,8 @@ function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai, moBo 
     };
   }, [giu]);
   const laGiu = dien ? undefined : tay.find(({ l }) => l.id === giu && !l.up)?.l;
-  const goiY = (l: La) => {
-    if (!laChon.length || coUp || chon.includes(l.id) || l.up) return undefined;
-    const co = (ds: number[][]) => laChon.some((c) => cungNhom(ds, c.so, l.so));
-    return [co(NHOM_NHI_HOP) && "nhi", co(NHOM_TAM_HOP) && "tam", co(NHOM_TU_XUNG) && "xung"].filter(Boolean) as GoiY[];
-  };
+  const dsBo = useMemo(() => boTrenTay(van.tay.map((id) => laTheoId(van, id))), [van]);
+  const ghep = useMemo(() => goiYTiep(dien ? [] : dsBo, chon), [dien, dsBo, chon]);
 
   return (
     <section className="ban-choi">
@@ -434,10 +430,11 @@ function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai, moBo 
         <div className="danh-ra">
           {dien?.la.map((l) => {
             const an = dien.kq.anDiem.includes(l.id);
-            const nay = !xong && buoc?.loai === "la" && buoc.ma === l.id;
-            return <LaBai key={l.id} la={l} bay={`vao${an ? "" : " thua"}${nay ? " nay" : ""}`} chu={nay ? buoc.chu : undefined} />;
+            const nay = !xong && (buoc?.loai === "la" || buoc?.loai === "hanh") && buoc.ma === l.id;
+            return <LaBai key={l.id} la={l} bay={`vao${an ? "" : " thua"}${nay || (!xong && buoc?.cung?.includes(l.id)) ? " nay" : ""}`} chu={nay ? buoc.chu : undefined} />;
           })}
         </div>
+        {!dien && <BoTrenTay van={van} ds={dsBo} chon={chon} setChon={setChon} bat={goiYBat} doi={doiGoiY} />}
         <div className="rut">
           {sap.length > 0 && <div className="sap"><span>Sắp rút</span>{sap.map((l) => <LaBai key={l.id} la={{ ...l, up: false }} />)}</div>}
           <ChongBai van={van} mo={moBo} />
@@ -453,7 +450,7 @@ function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai, moBo 
       <div className="tay-bai" style={{ "--n": van.tay.length } as CSSProperties}>
         {tay.map(({ l, i }) => {
           const nay = !xong && buoc?.loai === "tay" && buoc.ma === l.id;
-          return <LaBai key={l.id} la={l} kieu={{ "--i": i, zIndex: i } as CSSProperties} chon={chon.includes(l.id)} goiY={goiY(l)} bay={`chia${nay ? " nay" : ""}`} chu={nay ? buoc.chu : undefined} onClick={() => bam(l.id)} onGiu={() => setGiu(l.id)} tat={!!dien} />;
+          return <LaBai key={l.id} la={l} kieu={{ "--i": i, zIndex: i } as CSSProperties} chon={chon.includes(l.id)} goiY={ghep.get(l.id)} bay={`chia${nay ? " nay" : ""}`} chu={nay ? buoc.chu : undefined} onClick={() => bam(l.id)} onGiu={() => setGiu(l.id)} tat={!!dien} />;
         })}
       </div>
       <div className="nut-choi">
@@ -465,6 +462,42 @@ function BanChoi({ van, dien, tinh, chon, setChon, gui, nhan, xep, xepLai, moBo 
         <button className="nut do" disabled={!!dien || !chon.length} onClick={() => gui({ t: "danh", la: chon })}>Đánh<small>còn {van.conDanh - (dien ? 1 : 0)} lần</small></button>
       </div>
     </section>
+  );
+}
+
+/** Các combo có sẵn trên tay, mỗi loại lấy bộ cao điểm nhất, nhiều nhất 4 loại đứng đầu. Bấm vào thì chọn luôn các lá của bộ đó. */
+function BoTrenTay({ van, ds, chon, setChon, bat, doi }: { van: Van; ds: Bo[]; chon: number[]; setChon: (c: number[]) => void; bat: boolean; doi: () => void }) {
+  const cac = useMemo(() => {
+    if (!bat) return [];
+    const nhat = new Map<string, { bo: Bo; diem: number }>();
+    for (const bo of ds) {
+      const { diem } = xemTruoc(van, bo.la.map((l) => l.id));
+      if (diem > (nhat.get(bo.combo)?.diem ?? -1)) nhat.set(bo.combo, { bo, diem });
+    }
+    return THU_TU_COMBO.flatMap((c) => nhat.get(c)?.bo ?? []).slice(0, 4);
+  }, [van, ds, bat]);
+  if (!bat) return <div className="bo-tay"><button className="an-goi-y" onClick={doi}>Hiện bộ có sẵn trên tay</button></div>;
+  return (
+    <div className="bo-tay">
+      <p className={cac.length ? "co" : undefined}>{cac.length ? "Trên tay có sẵn" : "Chưa có bộ nào, thử đổi vài lá"}</p>
+      {cac.map(({ combo, la }) => {
+        const ids = la.map((l) => l.id);
+        const dang = ids.length === chon.length && ids.every((id) => chon.includes(id));
+        return (
+          <button
+            key={combo} className="bo-san" aria-pressed={dang}
+            onClick={() => {
+              setChon(dang ? [] : ids);
+              keuChon();
+            }}
+          >
+            {NHOM_CUA[combo]?.map((g) => <DauNhom key={g} loai={g} so={la.find((l) => NHOM[g].find((n) => n.includes(l.so))!.every((s) => la.some((x) => x.so === s)))!.so} />)}
+            {COMBO[combo].ten}
+          </button>
+        );
+      })}
+      <button className="an-goi-y" onClick={doi}>Ẩn</button>
+    </div>
   );
 }
 
@@ -729,7 +762,7 @@ function Bang({ ten, children, chan, dong }: { ten: string; children: ReactNode;
 function BangCombo({ van }: { van: Van }) {
   return (
     <>
-      <p>Một lần đánh tính được một combo con giáp, kèm {COMBO.dongHanh.ten} nếu đủ 5 lá cùng hành. Không có {COMBO.dongHanh.ten} thì Khí bằng số lá cùng hành nhiều nhất trong các lá ăn điểm.</p>
+      <p>Một lần đánh tính được một combo con giáp, kèm {COMBO.dongHanh.ten} nếu đủ 5 lá cùng hành. Không có {COMBO.dongHanh.ten} thì mỗi lá ăn điểm cùng hành, từ lá thứ hai, cộng thêm 1 Khí.</p>
       <table>
         <thead><tr><th>Combo</th><th>Cấp</th><th>Lực</th><th>Khí</th><th>Đã đánh</th></tr></thead>
         <tbody>
@@ -737,7 +770,7 @@ function BangCombo({ van }: { van: Van }) {
             const cap = van.cap[c] ?? 0;
             const x = COMBO[c];
             const khi = x.khi + cap * x.capKhi;
-            return <tr key={c}><td><b>{x.ten}</b><span>{x.mota}</span></td><td>{cap + 1}</td><td>{x.luc + cap * x.capLuc}</td><td>{!khiTheoLa(c) ? khi : khi ? `số lá +${khi}` : "số lá"}</td><td>{van.soLan[c] ?? 0}</td></tr>;
+            return <tr key={c}><td><b>{x.ten}</b><span>{x.mota}</span></td><td>{cap + 1}</td><td>{x.luc + cap * x.capLuc}</td><td>{khiTheoLa(c) ? khi + 1 : khi}</td><td>{van.soLan[c] ?? 0}</td></tr>;
           })}
         </tbody>
       </table>
@@ -770,21 +803,27 @@ function BangBo({ van }: { van: Van }) {
 }
 
 function Luat() {
-  const nhom = (loai: GoiY, ds: number[][]) => (
+  const nhom = (loai: LoaiNhom, ds: number[][]) => (
     <span className="cac-nhom">{ds.map((n) => <span key={n[0]}><DauNhom loai={loai} so={n[0]} />{n.map(tenCon).join(", ")}</span>)}</span>
   );
   return (
     <div className="luat">
-      <p><b>Mục tiêu:</b> trong 4 lần đánh, gom đủ điểm của màn. Đủ điểm là qua màn ngay. Thiếu điểm thì ván kết thúc.</p>
-      <p><b>Mỗi lượt:</b> chọn 1 đến 5 lá trong 9 lá trên tay rồi bấm Đánh, hoặc bấm Đổi bài để bỏ chúng và rút lá mới.</p>
-      <p><b>Điểm = Lực × Khí.</b> Lực là điểm của combo cộng số in trên các lá ăn điểm. Khí là số lá cùng hành. Màu nền cho biết hành: vàng là Kim, xanh lá là Mộc, xanh xám là Thủy, đỏ gạch là Hỏa, nâu là Thổ.</p>
+      <h3>Chơi trong 3 bước</h3>
+      <ol>
+        <li><b>Bấm một lá.</b> Những lá sáng viền và hiện ký hiệu là lá ghép được với nó. Chưa quen thì bấm thẳng vào tên bộ ở giữa bàn, game chọn lá giúp bạn.</li>
+        <li><b>Bấm Đánh</b> để ăn điểm, hoặc <b>Đổi bài</b> để bỏ các lá đang chọn và rút lá mới.</li>
+        <li><b>Gom đủ điểm của màn</b> trong 4 lần đánh là qua màn, rồi vào chợ mua thẻ để mạnh hơn. Thiếu điểm thì ván kết thúc.</li>
+      </ol>
+      <h3>Cách tính điểm</h3>
+      <p><b>Điểm = Lực × Khí.</b> Mỗi combo có Lực, Khí gốc, hiện ra ngay khi bạn chọn đủ bộ. Khi đánh, từng lá ăn điểm cộng số in trên lá vào Lực. Các lá cùng hành, từ lá thứ hai, mỗi lá cộng 1 Khí. Sau đó lá chức năng cộng thêm.</p>
+      <p>Màu nền cho biết hành: vàng là Kim, xanh lá là Mộc, xanh xám là Thủy, đỏ gạch là Hỏa, nâu là Thổ.</p>
       <h3>Combo con giáp</h3>
       <ul>
         <li><b>{COMBO.nhiHop.ten}</b>, ký hiệu tròn. Hai cặp cùng lúc là <b>{COMBO.songNhi.ten}</b>, cả 4 lá ăn điểm và +{COMBO.songNhi.khi} Khí.{nhom("nhi", NHOM_NHI_HOP)}</li>
         <li><b>{COMBO.tamHop.ten}</b>, ký hiệu tam giác.{nhom("tam", NHOM_TAM_HOP)}</li>
         <li><b>{COMBO.tuXung.ten}</b>, ký hiệu vuông.{nhom("xung", NHOM_TU_XUNG)}</li>
       </ul>
-      <p>Các ký hiệu này đúng hình và màu in trên lá. Khi bạn chọn một lá, các lá ghép được với nó sẽ hiện ký hiệu của nhóm đó ở mép dưới.</p>
+      <p>Các ký hiệu này đúng hình và màu in trên lá. Khi bạn chọn lá, game chỉ hiện ký hiệu trên những lá ghép được trọn bộ với các lá đang chọn.</p>
       <p>Không ghép được bộ nào thì là <b>{COMBO.docHanh.ten}</b>, chỉ một lá ăn điểm. Nếu các lá ghép được nhiều bộ, game tính bộ đứng cao hơn trong bảng Combo.</p>
       <h3>{COMBO.dongHanh.ten} và {COMBO.nguQuy.ten}</h3>
       <p><b>{COMBO.dongHanh.ten}:</b> 5 lá cùng hành, hành nào cũng được, có sẵn {COMBO.dongHanh.khi} Khí. Nếu trong 5 lá đó có combo con giáp thì được tính cả hai.</p>
