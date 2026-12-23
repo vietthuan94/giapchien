@@ -341,11 +341,14 @@ test("ký hiệu hợp nằm trên lá còn thiếu, đủ cặp thì chuyển s
     Object.fromEntries([...dauHop(tay, chon, new Set(an), gom)].map(([id, ds]) => [id, ds.map((d) => d.loai + (d.mo ? "-mo" : "")).join(" ")]));
   assert.deepEqual(xem([]), {});
   assert.deepEqual(xem([0]), { 1: "nhi", 2: "nhi", 4: "tam", 5: "tam" });
-  // Đủ Tí Sửu: Sửu kia và Tí kia đều tắt. Lá đang chọn hiện ký hiệu, mờ khi chưa cùng được tính.
-  assert.deepEqual(xem([0, 1], [1]), { 0: "nhi-mo", 1: "nhi-mo", 4: "tam", 5: "tam" });
-  assert.deepEqual(xem([0, 1, 2, 3]), { 0: "nhi", 1: "nhi", 2: "nhi", 3: "nhi", 4: "tam", 5: "tam" });
+  // Đủ Tí Sửu thì mọi lá còn lại tắt, kể cả tam giác. Lá đang chọn hiện ký hiệu, mờ khi chưa cùng được tính.
+  assert.deepEqual(xem([0, 1], [1]), { 0: "nhi-mo", 1: "nhi-mo" });
+  assert.deepEqual(xem([0, 1, 2, 3]), { 0: "nhi", 1: "nhi", 2: "nhi", 3: "nhi" });
+  // Chọn đủ 5 lá mà không khớp gì thì cũng không nhắc lá thứ sáu.
+  const sau = [1, 1, 1, 1, 1, 2].map((so, id) => ({ id, so }));
+  assert.equal(dauHop(sau, [0, 1, 2, 3, 4], new Set()).size, 0);
   // Con đã gom từ lần đánh trước cũng kể vào Tam Hợp; nhóm đã đủ thì thôi nhắc.
   assert.deepEqual(xem([0], [0], [5]), { 1: "nhi", 2: "nhi", 5: "tam" });
-  assert.deepEqual(xem([0, 5], [0, 5], [5]), { 0: "tam", 1: "nhi", 2: "nhi", 5: "tam" });
+  assert.deepEqual(xem([0, 5], [0, 5], [5]), { 0: "tam", 5: "tam" });
   assert.deepEqual(xem([0], [0], [1, 5, 9]), { 1: "nhi", 2: "nhi" });
 });

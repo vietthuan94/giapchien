@@ -13,12 +13,12 @@ import {
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not, trong } from "../am-thanh.ts";
 import { HinhGoi, HinhLoc, HinhNapAm } from "../hinh.tsx";
 import { useSoChay } from "../nhip.ts";
-import { TheHoa, anh, anhCon, datTranh, type KhoTranh } from "../the-bai.tsx";
+import { anh, anhCon, datTranh, type KhoTranh } from "../the-bai.tsx";
 import { useBanMoi } from "../ban-moi.ts";
 import { ChonBo } from "../chon-bo.tsx";
 import { useTaiAnh } from "../tai-anh.ts";
 import { hatNgay, homNay } from "../giap-3/so-hoi.ts";
-import { DauHop, HinhBo, LaGiap, Noi, TenChat, TheKhach, ThePhep, TheSach, TheUp, ToMau, anhCan, anhSau, tenLa } from "./the.tsx";
+import { DauHop, HinhBo, LaGiap, Noi, TenChat, TheHoa4, TheKhach, ThePhep, TheSach, TheUp, ToMau, anhCan, anhSau, tenLa } from "./the.tsx";
 import { dauHop } from "../../../lib/giap4/goi-y.ts";
 import { SO_TRONG, bacMo, daMo, ghiSo, type So } from "./so-choi.ts";
 
@@ -492,7 +492,7 @@ function BanChoi({ van, dien, setDien, tinh, chon, setChon, gui, nhan, cai, xepL
         {tay.map(({ l, i }) => {
           const nay = !xong && buoc?.loai === "tay" && buoc.ma === l.id;
           const thu = chon.indexOf(l.id) + 1;
-          return <LaGiap key={l.id} la={l} kieu={{ "--i": i, zIndex: i } as CSSProperties} chon={thu > 0} thu={thu && !dien ? thu : undefined} dau={dau.get(l.id)} lop={`chia${nay ? " nay" : ""}${thu && !tinh.coUp && !tinh.an.has(l.id) ? " thua" : ""}`} chu={nay ? buoc.chu : undefined} bam={() => bam(l.id)} giu={() => setGiu(l.id)} tat={!!dien} />;
+          return <LaGiap key={l.id} la={l} kieu={{ "--i": i, zIndex: i, ...(i === van.tay.length - 1 && { "--ho": "var(--w)" }) } as CSSProperties} chon={thu > 0} thu={thu && !dien ? thu : undefined} dau={dau.get(l.id)} lop={`chia${nay ? " nay" : ""}${thu && !tinh.coUp && !tinh.an.has(l.id) ? " thua" : ""}`} chu={nay ? buoc.chu : undefined} bam={() => bam(l.id)} giu={() => setGiu(l.id)} tat={!!dien} />;
         })}
       </div>
       <div className="nut-choi">
@@ -673,7 +673,7 @@ function TongKet({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
 }
 
 const tenMon = (m: Mon) => (m.loai === "khach" ? KHACH[m.id].ten : m.loai === "sach" ? `Sách ${COMBO[m.id].ten}` : m.loai === "phep" ? PHEP[m.id].ten : HOA[m.id].ten);
-const TheMon = ({ m }: { m: Mon }) => (m.loai === "khach" ? <TheKhach id={m.id} chat={m.chat} /> : m.loai === "sach" ? <TheSach c={m.id} /> : m.loai === "phep" ? <ThePhep id={m.id} /> : <TheHoa id={m.id} />);
+const TheMon = ({ m }: { m: Mon }) => (m.loai === "khach" ? <TheKhach id={m.id} chat={m.chat} /> : m.loai === "sach" ? <TheSach c={m.id} /> : m.loai === "phep" ? <ThePhep id={m.id} /> : <TheHoa4 id={m.id} />);
 function MoTaMon({ m, van }: { m: Mon; van: Van }) {
   if (m.loai === "khach") return <MoTaKhach id={m.id} chat={m.chat} van={van} />;
   if (m.loai === "sach") {
@@ -815,7 +815,7 @@ function LamPhep({ van, gui }: { van: Van; gui: (h: HanhDong) => boolean }) {
   return (
     <section className="lam-phep">
       <div className="dau-phep">
-        {hoa ? <TheHoa id={p.id} /> : <ThePhep id={p.id} />}
+        {hoa ? <TheHoa4 id={p.id} /> : <ThePhep id={p.id} />}
         <div>
           <h2>{hoa ? HOA[p.id].ten : PHEP[p.id].ten}</h2>
           <p>{hoa ? <><ToMau chu={HOA[p.id].mota} /> Chọn tối đa {p.chon} lá để gắn. Lá đã có hoa thì hoa cũ rụng đi.</> : <ToMau chu={PHEP[p.id].mota} />}</p>

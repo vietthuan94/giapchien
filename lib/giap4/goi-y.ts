@@ -1,4 +1,4 @@
-import { NHOM_NHI_HOP, NHOM_TAM_HOP, nhiHopVoi } from "./du-lieu.ts";
+import { NHOM_NHI_HOP, NHOM_TAM_HOP, VAN, nhiHopVoi } from "./du-lieu.ts";
 import { nhomDu } from "./khach.ts";
 
 type LaCon = { id: number; so: number; up?: boolean };
@@ -6,8 +6,8 @@ type LaCon = { id: number; so: number; up?: boolean };
 export type Dau = { loai: "nhi" | "tam"; nhom: number[]; mo?: boolean };
 
 /**
- * Chỉ dựa vào lá người chơi đã bấm. Còn thiếu con thì ký hiệu nằm trên những lá thiếu đó;
- * đủ con rồi thì các lá còn lại tắt, ký hiệu chuyển sang chính các lá đang chọn.
+ * Chỉ dựa vào lá người chơi đã bấm. Còn thiếu con thì ký hiệu nằm trên những lá thiếu đó.
+ * Đã khớp một nhóm, hoặc đã chọn hết số lá cho phép, thì mọi lá còn lại tắt; ký hiệu chỉ còn trên các lá đang chọn.
  */
 export function dauHop(tay: LaCon[], chon: number[], anDiem: Set<number>, gom: number[] = []): Map<number, Dau[]> {
   const ra = new Map<number, Dau[]>();
@@ -31,5 +31,6 @@ export function dauHop(tay: LaCon[], chon: number[], anDiem: Set<number>, gom: n
     }
     if (ds.length) ra.set(l.id, ds);
   }
+  if (chon.length >= VAN.chonToiDa || chon.some((id) => ra.has(id))) for (const id of ra.keys()) if (!chon.includes(id)) ra.delete(id);
   return ra;
 }

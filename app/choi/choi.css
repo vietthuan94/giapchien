@@ -180,6 +180,10 @@ button.la-bai.ghep { box-shadow: 0 0 0 3px #fff2d8, 0 3px 9px rgb(30 17 8 / 0.5)
 @keyframes vao-ban { from { transform: translateY(14vh) scale(0.9); } }
 @keyframes nay { 40% { transform: scale(1.13) rotate(-3deg); } 70% { transform: rotate(2deg); } }
 @keyframes nhich { 45% { translate: 0 -6px; } }
+/* Khuôn SVG chung của lá và thẻ khách, xem giap-4/khung-la.tsx. */
+.khung-la { display: block; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.khung-la .chu-la { font-family: var(--font-tieu-de), sans-serif; font-weight: 700; }
+.khung-la .tranh-tron { border-radius: 50%; overflow: hidden; }
 @keyframes noi { from { transform: translateY(12px); opacity: 0; } }
 
 .the-khung { overflow: hidden; }
