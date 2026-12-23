@@ -1,5 +1,5 @@
 /** Máy chơi thử Giáp 3, dùng để đo độ khó và dò lỗi luật. Máy không nhìn trộm con sắp tới cổng. */
-import { gheCho, giaThat, laTheoId, lam, mocThang, ngoiDuoc, nguyCo, nhinSan, vanMoi, viSaoKhong, dungDuocQuat, dayGhe, type HanhDong, type Van } from "../lib/giap3/van-choi.ts";
+import { gheCho, giaThat, laTheoId, lam, mocThang, ngoiDuoc, nguyCo, nhinSan, soQuat, vanMoi, viSaoKhong, dungDuocQuat, dayGhe, type HanhDong, type Van } from "../lib/giap3/van-choi.ts";
 import { HANG_GHE } from "../lib/giap3/du-lieu.ts";
 import { KHACH, LE, banCungTich, type LeId } from "../lib/giap3/khach.ts";
 
@@ -28,7 +28,7 @@ function chonCon(v: Van): number {
   if (ds.length === 1) return ds[0];
   const quy = (id: number) => {
     const a = lam(v, { t: "ngoi", la: id });
-    if (a.van.pha !== "choi" || !a.van.luot.thuTu.length) return 0;
+    if (a.ket!.giua) a.van = a.ket!.giua;
     const kep = [giaTri(a.van)];
     for (const x of ds) {
       if (x === id || !a.van.luot.cong.includes(x) || gheCho(a.van, laTheoId(a.van, x)) === undefined) continue;
@@ -37,7 +37,7 @@ function chonCon(v: Van): number {
     }
     // Để dành Ngọ tới khi cổng đã có con trùng.
     const trung = v.luot.cong.length - ds.length;
-    return Math.max(...kep) + 0.4 * kep[0] - (laTheoId(v, id).so === 7 && !trung ? 0.25 * kep[0] : 0);
+    return (Math.max(...kep) + 0.4 * kep[0] - (laTheoId(v, id).so === 7 && !trung ? 0.25 * kep[0] : 0)) * (1 - nguyCo(v, id));
   };
   return ds.map((id) => [id, quy(id)] as const).sort((a, b) => b[1] - a[1])[0][0];
 }
@@ -61,16 +61,20 @@ function buocMay(v: Van, kieu: Kieu, rnd: () => number): HanhDong {
       const diem = l.luc * l.khi;
       const thieu = mocThang(v) - v.diem;
       if ((kieu === "kha" ? diemChot(v) : diem) >= thieu) return { t: "chot" };
-      if (duoc.length <= 1 && trung.length && dungDuocQuat(v)) return { t: "quat", la: trung[0] };
-      const p = nguyCo(v);
-      if (kieu === "moi") return p > 0.35 ? { t: "chot" } : { t: "ngoi", la: boc(duoc) };
+      if (!duoc.length) return v.conLuot > 1 && soQuat(v) === 1 && l.thuTu.length > 6 ? { t: "chot" } : { t: "quat", la: trung[0] };
+      if (kieu === "moi") {
+        const la = boc(duoc);
+        return nguyCo(v, la) > 0.35 ? { t: "chot" } : { t: "ngoi", la };
+      }
+      const la = chonCon(v);
+      const p = nguyCo(v, la);
       if (v.conLuot > 1 && p) {
-        const sau = lam(v, { t: "ngoi", la: duoc[0] });
+        const sau = lam(v, { t: "ngoi", la });
         const duocThem = sau.ket!.giua ? lam({ ...sau.ket!.giua, pha: "choi" }, { t: "chot" }).ket!.diem : diemChot(sau.van);
         const nay = diemChot(v);
         if ((1 - p) * duocThem * 1.15 + (l.giuNha ? p * nay * 0.5 : 0) < nay) return { t: "chot" };
       }
-      return { t: "ngoi", la: chonCon(v) };
+      return { t: "ngoi", la };
     }
     case "cho": {
       const c = v.cho!;

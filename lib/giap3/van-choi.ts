@@ -87,27 +87,38 @@ export const keCungMau = (v: Van, ghe: number): number[] => {
   return gheKe(ghe).filter((x) => v.luot.ghe[x] !== undefined && cungMau(v, laTheoId(v, v.luot.ghe[x]).mau, laTheoId(v, la).mau));
 };
 
-/** Khả năng tan hội nếu gọi thêm một con nữa, từ 0 đến 1. Còn từ hai con ngồi được, hoặc còn Quạt, thì chưa thể tan. */
-export function nguyCo(v: Van): number {
-  const con = ngoiDuoc(v);
-  if (v.pha !== "choi" || con.length !== 1 || dungDuocQuat(v)) return 0;
-  const la = laTheoId(v, con[0]);
-  if ((la.so === 4 || (la.so === 9 && v.luot.truoc === 4)) && luatNay(v) !== "gio") return 0;
-  const s: Van = { ...v, luot: { ...v.luot, ghe: { ...v.luot.ghe, [gheCho(v, la)!]: la.id }, thuTu: [...v.luot.thuTu, gheCho(v, la)!] } };
+/**
+ * Các con phải đổi khi con ở chỗ `cho` vừa vào ghế: hai con đứng sát bên. Riêng Ngọ thì con trùng đi, con khác ở lại.
+ * Gọi hàm này sau khi con đó đã ngồi, với `cong` là cổng lúc nó còn đứng chờ.
+ */
+const phaiDoi = (v: Van, cong: number[], cho: number, vai?: number) =>
+  cong.filter((id, i) => i !== cho && (vai === 7 ? gheCho(v, laTheoId(v, id)) === undefined : Math.abs(i - cho) === 1));
+
+/** Khả năng tan hội nếu gọi con này, từ 0 đến 1. Còn một con vào được ở lại, hoặc còn Quạt, thì chưa thể tan. */
+export function nguyCo(v: Van, id: number): number {
+  const la = laTheoId(v, id);
+  const ghe = gheCho(v, la);
+  const vai = la.so === 9 ? v.luot.truoc : la.so;
+  if (v.pha !== "choi" || ghe === undefined || dungDuocQuat(v) || (vai === 4 && luatNay(v) !== "gio")) return 0;
+  const s: Van = { ...v, luot: { ...v.luot, ghe: { ...v.luot.ghe, [ghe]: id }, thuTu: [...v.luot.thuTu, ghe] } };
   if (dayGhe(s)) return 0;
-  // Ngọ đuổi hết con trùng nên cổng được bù nhiều con một lúc.
-  const them = la.so === 7 || (la.so === 9 && v.luot.truoc === 7) ? soCong(v) : 1;
-  const ngoaiCong = new Set(v.luot.cong.map((id) => laTheoId(v, id).so));
-  const ds = v.luot.xap.map((id) => laTheoId(v, id)).filter((l) => !ngoaiCong.has(l.so));
-  const nhom = [...new Set(ds.map((l) => l.so))].map((so) => [so, ds.filter((l) => l.so === so)] as const);
+  const cong = v.luot.cong;
+  const doi = phaiDoi(s, cong, cong.indexOf(id), vai);
+  if (cong.some((x) => x !== id && !doi.includes(x) && gheCho(s, laTheoId(s, x)) !== undefined)) return 0;
+  const ngoaiCong = cong.map((x) => laTheoId(v, x).so);
+  const ds = v.luot.xap.map((x) => laTheoId(v, x)).filter((l) => !ngoaiCong.includes(l.so));
+  const nhom = [...new Set(ds.map((l) => l.so))].map((so) => {
+    const ls = ds.filter((l) => l.so === so);
+    return { so, tong: ls.length, trung: ls.filter((l) => gheCho(s, l) === undefined).length };
+  });
   /** Khả năng `n` con tới cổng, mỗi con một loài, đều là con trùng. */
   const p = (n: number, bo: number[]): number => {
-    const conLai = nhom.filter(([so]) => !bo.includes(so));
-    const tong = conLai.reduce((t, [, ls]) => t + ls.length, 0);
+    const conLai = nhom.filter((x) => !bo.includes(x.so));
+    const tong = conLai.reduce((t, x) => t + x.tong, 0);
     if (!n || !tong) return 1;
-    return conLai.reduce((t, [so, ls]) => { const trung = ls.filter((l) => gheCho(s, l) === undefined).length; return trung ? t + (trung / tong) * p(n - 1, [...bo, so]) : t; }, 0);
+    return conLai.reduce((t, x) => (x.trung ? t + (x.trung / tong) * p(n - 1, [...bo, x.so]) : t), 0);
   };
-  return p(them, []);
+  return p(doi.length + 1, []);
 }
 /** Lá kế tiếp sẽ tới cổng: không bao giờ trùng loài với con đang đứng chờ. */
 const viTriKe = (v: Van, tranh: number[]) => v.luot.xap.findLastIndex((id) => !tranh.includes(laTheoId(v, id).so));
@@ -183,9 +194,9 @@ function batDauHoi(v: Van, le: LeId) {
 // ---------- Trong một lượt ----------
 
 /** Cho con khác tới cổng cho đủ chỗ. `cho` là chỗ vừa trống, để các con còn lại đứng yên. `tranh` là loài không được tới. */
-function buCong(v: Van, cho = v.luot.cong.length, tranh: number[] = []) {
+function buCong(v: Van, cho = v.luot.cong.length, tranh: number[] = [], toiDa = Infinity) {
   const l = v.luot;
-  while (l.cong.length < soCong(v)) {
+  while (l.cong.length < soCong(v) && toiDa-- > 0) {
     const i = viTriKe(v, [...tranh, ...l.cong.map((id) => laTheoId(v, id).so)]);
     if (i < 0) return;
     l.cong.splice(cho++, 0, ...l.xap.splice(i, 1));
@@ -222,7 +233,8 @@ function ngoiVao(v: Van, id: number): Buoc[] {
   const l = v.luot;
   const la = laTheoId(v, id);
   const ghe = gheCho(v, la)!;
-  const cho = l.cong.indexOf(id);
+  const congCu = [...l.cong];
+  const cho = congCu.indexOf(id);
   const buoc: Buoc[] = [];
   const ghi = soGhi(v, buoc);
   const nguon = { loai: "la" as const, ghe: [ghe] };
@@ -256,11 +268,9 @@ function ngoiVao(v: Van, id: number): Buoc[] {
       case 5: ghi(nguon, { k: TAI.rong * (s.thu - 1) }); break;
       case 6: ghi(nguon, { l: TAI.ran + v.ran }); v.ran += TAI.ranLon; break;
       case 7: {
-        const trung = l.cong.filter((x) => gheCho(v, laTheoId(v, x)) === undefined);
-        if (trung.length) {
-          duoi(v, trung);
-          ghi(nguon, { chu: `Đuổi ${trung.length} con trùng` });
-        }
+        if (i) break;
+        const trung = phaiDoi(v, congCu, cho, 7).length;
+        ghi(nguon, { chu: trung ? `Đuổi ${trung} con trùng` : "Giữ nguyên cổng" });
         break;
       }
       case 8: ghi(nguon, { l: TAI.de * (HANG_GHE[hangCua(ghe)].filter((x) => l.ghe[x] !== undefined).length - 1) }); break;
@@ -289,7 +299,13 @@ function ngoiVao(v: Van, id: number): Buoc[] {
   if (s.thu === SO_CON) ghi({ loai: "tron", ghe: HANG_GHE.flat() }, { x: SO.nhanTron });
   for (const k of thuc(v)) KHACH[k.id].lon?.(s, k);
 
-  buCong(v, cho, [la.so]);
+  // 6. Con sát bên đổi thành con khác. Chỗ nào trống thì con mới đứng đúng chỗ đó.
+  const doi = phaiDoi(v, congCu, cho, vai);
+  duoi(v, doi);
+  const tranh = congCu.map((x) => laTheoId(v, x).so);
+  congCu.forEach((x, i) => {
+    if (x === id || doi.includes(x)) buCong(v, i, tranh, 1);
+  });
   return buoc;
 }
 

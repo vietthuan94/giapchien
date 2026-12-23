@@ -17,7 +17,6 @@ export const hinhCon = (so: number) => {
 export const nenMau = (mau: Mau) => anh(`khung/nen/${mau}.webp`);
 export const nen = (mau: Mau): CSSProperties => ({ backgroundImage: `url("${nenMau(mau)}")` });
 export const tenLa = (l: Pick<La, "so" | "mau">) => `${tenChi(l.so)} ${TEN_MAU[l.mau]}`;
-export const ChuMau = ({ mau }: { mau: Mau }) => <i className={`chu-mau m-${mau}`}>{TEN_MAU[mau]}</i>;
 
 /** Chữ in trên lá: tài của con, kèm hoa và cấp nếu có. */
 export const moTaLa = (l: La, cap: number) =>
@@ -32,7 +31,7 @@ export function LaHoi({ la, cap = 0, ran, nhan, lop = "", kieu, bam, chon, tat }
     <>
       <span className="lh-hinh" style={nen(la.mau)}><img src={hinhCon(so)} alt="" draggable={false} />{cap > 0 && <span className="lh-cap">cấp {cap + 1}</span>}</span>
       <span className="lh-chu">
-        <b>{tenChi(so)} <ChuMau mau={la.mau} /></b>
+        <b>{tenChi(so)}</b>
         <span>{so === 6 && ran !== undefined ? <ToMau chu={`+${ran} Lực, lớn dần`} /> : <ToMau chu={CON[so].gon} />}</span>
         {la.cong > 0 && <span className="them"><ToMau chu={`Lá này +${la.cong} Lực`} /></span>}
       </span>

@@ -85,34 +85,37 @@ test("ngồi kín hàng thì nhân Khí", () => {
   assert.equal(ket.buoc.at(-1)!.loai, "hang");
 });
 
-test("con không được gọi vẫn đứng yên ngoài cổng, chỉ chỗ trống có con mới", () => {
+test("gọi một con thì con sát bên đổi loài khác, con ở xa đứng yên", () => {
   const v = vaoHoi();
+  assert.ok(!v.luot.cong.some((id) => laTheoId(v, id).so === 7));
   const [a, b, c] = v.luot.cong;
-  const s = lamDuoc(v, { t: "ngoi", la: b }).van;
-  assert.equal(s.luot.cong[0], a);
-  assert.equal(s.luot.cong[2], c);
+  const so = (s: Van) => s.luot.cong.map((id) => laTheoId(s, id).so);
+  const mep = lamDuoc(v, { t: "ngoi", la: a }).van;
+  assert.equal(mep.luot.cong[2], c);
+  assert.ok(!mep.luot.cong.includes(b) && !so(mep).slice(0, 2).some((x) => so(v).includes(x)));
+  const giua = lamDuoc(v, { t: "ngoi", la: b }).van;
+  assert.ok(![a, b, c].some((x) => giua.luot.cong.includes(x)));
 });
 
-/** Cổng còn một con vào được, và con sắp tới là con trùng. */
-const sapKet = (con: number[], them: number, sua?: (v: Van) => void) => {
-  const v = cho(vaoHoi(sua), ...khac(...con)).v;
+/** Bốn con đã ngồi. Con `them` đứng ở mép cổng, hai chỗ kia là con trùng, và hai con sắp tới cũng là con trùng. */
+const sapKet = (con: number[], them: number) => {
+  const v = cho(vaoHoi(), ...khac(...con)).v;
   const con2 = (so: number) => v.bo.find((l) => l.so === so && !Object.values(v.luot.ghe).includes(l.id))!.id;
-  const s = datCong(v, [con2(con[0]), con2(them), con2(con[1])]);
-  const ke = con2(con[2]);
-  s.luot.xap = [...s.luot.xap.filter((x) => x !== ke), ke];
+  const s = datCong(v, [con2(them), con2(con[0]), con2(con[1])]);
+  const ke = [con2(con[2]), con2(con[3])];
+  s.luot.xap = [...s.luot.xap.filter((x) => !ke.includes(x)), ...ke];
   return { s, them: con2(them) };
 };
 
 test("cổng kẹt toàn con trùng: còn Quạt thì chưa tan, hết Quạt thì tan, Tuất giữ nửa điểm", () => {
-  for (const [con, giu] of [[[2, 3, 8], false], [[2, 11, 8], true]] as [number[], boolean][]) {
+  for (const [con, giu] of [[[2, 3, 8, 1], false], [[2, 11, 8, 1], true]] as [number[], boolean][]) {
     const { s, them } = sapKet(con, 5);
-    assert.equal(nguyCo(s), 0);
+    assert.equal(nguyCo(s, them), 0);
     const con1 = lamDuoc(s, { t: "ngoi", la: them });
     assert.equal(con1.ket!.loai, "ngoi");
     assert.equal(ngoiDuoc(con1.van).length, 0);
     lamDuoc(con1.van, { t: "chot" });
     s.quat = 0;
-    assert.ok(nguyCo(s) > 0 && nguyCo(s) < 1);
     const tan = lamDuoc(s, { t: "ngoi", la: them });
     assert.equal(tan.ket!.loai, "tan");
     const l = tan.ket!.giua!.luot;
@@ -121,20 +124,26 @@ test("cổng kẹt toàn con trùng: còn Quạt thì chưa tan, hết Quạt th
   }
 });
 
-test("nguy cơ bằng tỉ lệ con trùng trong số con có thể tới", () => {
-  const { s } = sapKet([2, 3, 8], 5);
+test("nguy cơ đúng bằng khả năng mọi con mới tới đều trùng, còn con vào được ở lại thì bằng 0", () => {
+  const { s, them } = sapKet([2, 3, 8, 1], 5);
   s.quat = 0;
-  // Không tính các loài đang ở cổng (2, 3, 5). Còn 9 loài × 5 lá, trừ Mùi đang ngồi; 4 lá Mùi còn lại là trùng.
-  assert.ok(Math.abs(nguyCo(s) - 4 / 44) < 1e-9);
+  // Không tính các loài đang ở cổng (2, 3, 5). Còn 9 loài × 5 lá trừ Tí, Mùi đang ngồi là 43 lá, trong đó 4 Tí và 4 Mùi là trùng.
+  assert.ok(Math.abs(nguyCo(s, them) - 2 * (4 / 43) * (4 / 39)) < 1e-9);
+  const coBan = datCong(s, [them, s.luot.cong[1], s.bo.find((l) => l.so === 9)!.id]);
+  assert.equal(nguyCo(coBan, them), 0);
 });
 
-test("Ngọ đuổi hết con trùng, Quạt đuổi đúng con được chọn, Mão cho Quạt chỉ trong lượt", () => {
-  const { s, them } = sapKet([2, 3, 8], 7);
-  const n = lamDuoc(s, { t: "ngoi", la: them }).van;
-  assert.ok(s.luot.cong.filter((x) => x !== them).every((x) => !n.luot.cong.includes(x)));
+test("Ngọ đuổi con trùng và giữ con khác, Quạt chỉ đuổi con được chọn, Mão cho Quạt trong lượt", () => {
+  const { s, them } = sapKet([2, 3, 8, 1], 7);
+  const giu = s.bo.find((l) => l.so === 9)!.id;
+  const g = datCong(s, [giu, them, s.luot.cong[1]]);
+  const n = lamDuoc(g, { t: "ngoi", la: them }).van;
+  assert.equal(n.luot.cong[0], giu);
+  assert.ok(!n.luot.cong.includes(g.luot.cong[2]));
   const q = vaoHoi();
   const r = lamDuoc(q, { t: "quat", la: q.luot.cong[0] }).van;
   assert.ok(!r.luot.cong.includes(q.luot.cong[0]));
+  assert.deepEqual(r.luot.cong.slice(1), q.luot.cong.slice(1));
   assert.equal(soQuat(r), SO.quat - 1);
   const m = cho(vaoHoi(), ...khac(4)).v;
   assert.equal(soQuat(m), SO.quat + 1);
@@ -160,7 +169,7 @@ test("hoa Cúc trùng vẫn có ghế, Gió bấc khóa Quạt, Lê Lợi bỏ t
   assert.equal(dungDuocQuat(vaoHoi((x) => { gio(x); themKhach("le-loi")(x); })), true);
   const tri = vaoHoi(themKhach("tien-tri"));
   const thay = laThayTruoc(tri)!;
-  for (const la of tri.luot.cong.filter((id) => laTheoId(tri, id).so !== 7)) assert.ok(lamDuoc(tri, { t: "ngoi", la }).van.luot.cong.includes(thay.id));
+  for (const la of tri.luot.cong) assert.ok(lamDuoc(tri, { t: "ngoi", la }).van.luot.cong.includes(thay.id));
 });
 
 test("lệ hội, nhân vật và tích xưa cộng lúc Chốt", () => {
