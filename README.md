@@ -21,11 +21,23 @@ npm run do-kho   # cho máy chơi thử nhiều ván, xem tỉ lệ thắng
 | Giao diện bàn chơi | `app/choi/tro-choi.tsx`, `app/choi/choi.css` |
 | Icon hoa, icon lá chức năng | `app/choi/hinh.tsx` |
 
-## Ba bộ chơi
+## Bốn bộ chơi
 
-Màn mở đầu cho chọn Giáp 1 (`/choi`, bảng trên), Giáp 2 (`/choi/giap-2`) hoặc Giáp 3 (`/choi/giap-3`). Giáp 2 có luật riêng, không dùng số trên lá: số liệu ở `lib/giap2/du-lieu.ts`, luật và diễn biến ván ở `lib/giap2/van-choi.ts`, giao diện ở `app/choi/giap-2`. Đo độ khó bằng `node test/do-kho-2.ts 60`. Trang `/quan-ly` hiện chỉ sửa được số của Giáp 1.
+Màn mở đầu cho chọn Giáp 1 (`/choi`, bảng trên), Giáp 2 (`/choi/giap-2`), Giáp 3 (`/choi/giap-3`) hoặc Giáp 4 (`/choi/giap-4`). Giáp 2 có luật riêng, không dùng số trên lá: số liệu ở `lib/giap2/du-lieu.ts`, luật và diễn biến ván ở `lib/giap2/van-choi.ts`, giao diện ở `app/choi/giap-2`. Đo độ khó bằng `node test/do-kho-2.ts 60`. Trang `/quan-ly` hiện chỉ sửa được số của Giáp 1.
 
 Giáp 3 là lối chơi lật bài rồi dừng đúng lúc: mỗi con giáp có một ghế, lật 2 lá chọn 1 con vào ghế, lật ra toàn con đã có ghế thì tan hội. Số liệu ở `lib/giap3/du-lieu.ts`, luật ở `lib/giap3/van-choi.ts`, giao diện ở `app/choi/giap-3`. Đo độ khó bằng `node test/do-kho-3.ts 300`. Tranh riêng của Giáp 3 đặt ở `public/tranh/giap-3` và `public/tranh/hoi`, cách tạo: xem `tranh/PROMPT-GIAP-3.md`.
+
+Giáp 4 là bộ sâu nhất, theo khung Balatro: ghép lá cùng con, cùng màu, rồi mời khách lên chiếu để nhân điểm.
+
+| Việc | Chỗ sửa |
+|---|---|
+| Mốc điểm, các bộ, hoa, phép, gói, người gác, bộ bài, bậc khó | `lib/giap4/du-lieu.ts` |
+| 130 thẻ khách và 20 tích xưa, mỗi thẻ một dòng | `lib/giap4/khach.ts` |
+| Nhận bộ và chấm điểm | `lib/giap4/cham-diem.ts` |
+| Diễn biến ván và chợ | `lib/giap4/van-choi.ts` |
+| Giao diện | `app/choi/giap-4` |
+
+Đo độ khó bằng `node test/do-kho-4.ts 20`. Tranh riêng đặt ở `public/tranh/giap-4`, cách tạo: xem `tranh/PROMPT-GIAP-4.md`.
 
 ## Hình
 
