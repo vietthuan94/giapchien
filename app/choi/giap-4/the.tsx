@@ -12,9 +12,9 @@ const anhNen = (h: Hanh) => anh(`khung/nen/${h}.webp`);
 
 // ---------- Chữ có màu ----------
 
-const MAU: Record<string, string> = { Lực: "mau-luc", Khí: "mau-khi", Lộc: "mau-loc" };
+const MAU: Record<string, string> = { Lực: "mau-luc", Khí: "mau-khi", Lộc: "mau-loc", Hàng: "mau-hang" };
 export const ToMau = ({ chu }: { chu: string }) => (
-  <>{chu.split(/([+×]?\d[\d.,]*\d? (?:Lực|Khí|Lộc))/).map((c, i) => (i % 2 ? <b key={i} className={`to ${MAU[c.split(" ")[1]]}${c[0] === "×" ? " nhan-khi" : ""}`}>{c}</b> : c))}</>
+  <>{chu.split(/([+×]?\d[\d.,]*\d? (?:Lực|Khí|Lộc|Hàng))/).map((c, i) => (i % 2 ? <b key={i} className={`to ${MAU[c.split(" ")[1]]}${c[0] === "×" ? " nhan-khi" : ""}`}>{c}</b> : c))}</>
 );
 export const Noi = ({ chu }: { chu: string }) => (
   <span className="noi" key={chu}>{chu.split("|").map((c) => <b key={c} className={`${MAU[c.split(" ")[1]] ?? ""}${c[0] === "×" ? " nhan-khi" : ""}`}>{c}</b>)}</span>

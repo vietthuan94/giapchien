@@ -5,7 +5,7 @@
 import { tenChi } from "../giap/du-lieu.ts";
 import { GIA_HANG, type Hang } from "../giap4/du-lieu.ts";
 import { KHACH as KHACH_4, TICH as TICH_4, type Them } from "../giap4/khach.ts";
-import { DS_MAU, HANG_GHE, SO, TEN_MAU, hangCua, type Mau } from "./du-lieu.ts";
+import { DS_MAU, HANG_GHE, TEN_MAU, hangCua, type LoaiHang, type Mau } from "./du-lieu.ts";
 import type { Khach as K, La, Van } from "./kieu.ts";
 
 export type { Them };
@@ -17,9 +17,10 @@ export type S = {
   v: Van; la: La; ghe: number; ngoi: La[]; // ngoi: các con đã ngồi, theo thứ tự
   thu: number; // con thứ mấy
   ke: number; // số con cùng màu ngồi sát bên
-  kinHang: boolean; kinCot: boolean; // con vừa ngồi làm kín hàng, kín cột
+  hang: Record<LoaiHang, number>; soHang: number; // các hàng đang đủ con
   truoc?: La;
   dem: (m: Mau) => number;
+  conGo: number; // số lần gỡ còn lại
   nhieuMau: number; // số con của màu đông nhất
   soMau: number;
 };
@@ -32,15 +33,15 @@ export type Khach = Moc & {
   ten: string; hang: Hang; tam?: string;
   tich0?: number;
   dang?: (k: K, v: Van) => string;
-  them?: { quat?: number; luot?: number; cong?: number };
+  them?: { go?: number; luot?: number; cong?: number; goi?: number };
+  hangNgang?: number; // hàng ngang nhân ngần này
   // Các móc dưới đây được đổi `tich`, Lộc và bộ bài.
   lon?: (s: S, k: K) => void; // ngay sau khi có con ngồi vào
   sauChot?: (s: S, k: K) => void;
-  tan?: (v: Van, k: K) => void;
-  quat?: (v: Van, k: K) => void;
+  go?: (v: Van, k: K) => void; // mỗi lần gỡ một con
   vaoHoi?: (v: Van, k: K, ngau: () => number) => void;
   quaHoi?: (v: Van, k: K, ngau: () => number) => void;
-  thuong?: (v: Van, k: K) => number; // Lộc lúc qua hội
+  thuong?: (v: Van, k: K, conGo: number) => number; // Lộc lúc qua hội
   roiCho?: (v: Van, k: K) => void;
   tieu?: (v: Van, k: K, loc: number) => void;
   ban?: (v: Van, k: K) => void;
@@ -62,6 +63,7 @@ export const lienNhau = (a: La | undefined, b: La, cach = 1) => {
   return d > 0 && Math.min(d, 12 - d) <= cach;
 };
 const noiDuoi = (s: S) => lienNhau(s.truoc, s.la, coKhach(s.v, "cau-khi") ? 2 : 1);
+const nhieuLan = (n: number, x: number): Tra => n > 0 && { x: Math.round(x ** n * 100) / 100 };
 const soHoa = (v: Van) => v.bo.filter((l) => l.hoa).length;
 
 type Rieng = Omit<Khach, "ten" | "hang" | "tam"> & { hang?: Hang };
@@ -109,12 +111,12 @@ const RIENG: Record<KhachId, Rieng> = {
   "cau-khi": { mota: "Mọi thẻ cần hai con đứng liền nhau thì nhảy cách 1 con vẫn tính, ví dụ Tí rồi Dần. Bản thân cho +5 Khí.", chot: () => ({ k: 5 }) },
 
   // Chỗ ngồi
-  "xoay-can-khon": { mota: "Ngồi kín một cột dọc 3 con: ×1,5 Khí.", ngoi: (s) => s.kinCot && { x: 1.5 } },
-  "kieng-ba-chan": { mota: "Ngồi kín một cột dọc 3 con: +8 Khí.", ngoi: (s) => s.kinCot && { k: 8 } },
-  "dinh-dong": { mota: "Ngồi kín một cột dọc 3 con: +80 Lực.", ngoi: (s) => s.kinCot && { l: 80 } },
-  "rong-tien": { mota: `Ngồi kín hàng ngang thì Khí nhân 3 thay vì ${SO.nhanHang}.` },
-  "khong-lo": { mota: "Mỗi lần ngồi kín hàng ngang: thẻ này thêm +5 Khí mãi mãi.", ...nuoiK, lon: (s, k) => { if (s.kinHang) cong(k, 5); } },
-  "banh-chung": { mota: "Mỗi lần ngồi kín hàng ngang: thẻ này thêm +40 Lực mãi mãi.", ...nuoiL, lon: (s, k) => { if (s.kinHang) cong(k, 40); } },
+  "xoay-can-khon": { mota: "Chốt: mỗi hàng dọc đủ con cho ×1,5 Khí.", chot: (s) => nhieuLan(s.hang.doc, 1.5) },
+  "kieng-ba-chan": { mota: "Chốt: mỗi hàng dọc đủ con cho +8 Khí.", chot: (s) => ({ k: 8 * s.hang.doc }) },
+  "dinh-dong": { mota: "Chốt: mỗi hàng xéo đủ con cho +80 Lực.", chot: (s) => ({ l: 80 * s.hang.xeo }) },
+  "rong-tien": { mota: "Hàng ngang đủ con thì nhân 5 thay vì 3.", hangNgang: 5 },
+  "khong-lo": { mota: "Mỗi hàng ngang đủ con lúc Chốt: thẻ này thêm +5 Khí mãi mãi.", ...nuoiK, sauChot: (s, k) => cong(k, 5 * s.hang.ngang) },
+  "banh-chung": { mota: "Mỗi hàng ngang đủ con lúc Chốt: thẻ này thêm +40 Lực mãi mãi.", ...nuoiL, sauChot: (s, k) => cong(k, 40 * s.hang.ngang) },
   "son-tinh": { mota: "Mỗi con đang ngồi hàng trên cùng: +30 Lực khi Chốt.", chot: (s) => ({ l: 30 * hangDay(s, 0) }) },
   "thuy-tinh": { mota: "Mỗi con đang ngồi hàng dưới cùng: +3 Khí khi Chốt.", chot: (s) => ({ k: 3 * hangDay(s, 2) }) },
   "nguu-lang": { mota: "Chốt khi hàng trên và hàng dưới đều có từ 2 con mà hàng giữa bỏ trống như sông Ngân: ×3 Khí.", chot: (s) => hangDay(s, 0) >= 2 && hangDay(s, 2) >= 2 && !hangDay(s, 1) && { x: 3 } },
@@ -123,20 +125,20 @@ const RIENG: Record<KhachId, Rieng> = {
   // Đông hay ít, sớm hay muộn
   "trang-quynh": { mota: "Chốt khi có từ 5 con trở xuống: ×2 Khí.", chot: (s) => s.thu <= 5 && { x: 2 } },
   "xien-bot": { mota: "Chốt khi có đúng 6 con: +120 Lực.", chot: (s) => s.thu === 6 && { l: 120 } },
-  "cong-chieng": { mota: "Chốt khi có từ 9 con: ×2 Khí.", chot: (s) => s.thu >= 9 && { x: 2 } },
-  "o-an-quan": { mota: "Con thứ 5 và con thứ 10 ngồi vào: ×1,75 Khí.", ngoi: (s) => s.thu % 5 === 0 && { x: 1.75 } },
+  "cong-chieng": { mota: "Chốt khi có từ 3 hàng: ×2 Khí.", chot: (s) => s.soHang >= 3 && { x: 2 } },
+  "o-an-quan": { mota: "Con thứ 5 ngồi vào: ×1,75 Khí.", ngoi: (s) => s.thu === 5 && { x: 1.75 } },
   "dot-kich": { mota: "Lượt đầu tiên của mỗi hội: +8 Khí.", chot: (s) => s.v.daLuot === 0 && { k: 8 } },
   "mua-lan": { mota: "Lượt cuối của hội: ×2 Khí.", chot: (s) => s.v.conLuot === 1 && { x: 2 } },
   "thach-sanh": { mota: "Thêm 1 lượt mỗi hội.", hang: "hiem", them: { luot: 1 } },
-  "chu-cuoi": { mota: "Mỗi hội một lần, tan hội vẫn được tính như đã Chốt.", hang: "hiem" },
+  "chu-cuoi": { mota: "Mỗi lượt gọi thêm được 1 con.", hang: "hiem", them: { goi: 1 } },
   "cay-da": { mota: "Cổng làng rộng thêm 1 chỗ: luôn có 4 con đứng chờ.", hang: "hiem", them: { cong: 1 } },
   "tien-tri": { mota: "Luôn thấy trước con sắp tới cổng.", hang: "quy" },
 
-  // Quạt
-  "tay-tran": { mota: "Thêm 1 cái Quạt mỗi hội. +2 Khí.", them: { quat: 1 }, chot: () => ({ k: 2 }) },
-  "co-tam": { mota: "Qua hội, mỗi Quạt chưa dùng cho 2 Lộc.", thuong: (v) => 2 * v.quat },
-  cam: { mota: "Mỗi lần phất Quạt: thẻ này thêm +3 Khí. Tan hội thì về 0.", ...nuoiK, quat: (_, k) => cong(k, 3), tan: (_, k) => void (k.tich = 0) },
-  "thi-no": { mota: "Chốt khi đã hết Quạt: +9 Khí.", chot: (s) => s.v.quat + s.v.luot.meo === 0 && { k: 9 } },
+  // Gỡ con
+  "tay-tran": { mota: "Mỗi lượt thêm 1 lần gỡ. +2 Khí.", them: { go: 1 }, chot: () => ({ k: 2 }) },
+  "co-tam": { mota: "Qua hội, mỗi lần gỡ chưa dùng ở lượt cuối cho 1 Lộc.", thuong: (_, __, conGo) => conGo },
+  cam: { mota: "Mỗi lần gỡ một con: thẻ này thêm +2 Khí. Sang hội mới thì về 0.", ...nuoiK, go: (_, k) => cong(k, 2), vaoHoi: (_, k) => void (k.tich = 0) },
+  "thi-no": { mota: "Chốt khi đã hết lần gỡ: +9 Khí.", chot: (s) => s.conGo === 0 && { k: 9 } },
 
   // Tiền bạc
   "ong-dia": { mota: "Món đầu tiên mua trong mỗi phiên chợ giảm nửa giá." },
@@ -160,7 +162,7 @@ const RIENG: Record<KhachId, Rieng> = {
   "rua-vang": { mota: "Qua hội, mỗi lượt còn dư làm thẻ này thêm +3 Khí mãi mãi.", ...nuoiK, quaHoi: (v, k) => cong(k, 3 * v.conLuot) },
   "trang-nguyen": { mota: "Mỗi lần đãi cỗ một con: thêm ×0,15 Khí mãi mãi.", ...nuoiX, co: (_, k) => cong(k, 0.15) },
   "tieu-phu": { mota: "Mỗi lá tiễn khỏi bộ bài: thêm +4 Khí mãi mãi.", ...nuoiK, tien: (_, k, n) => cong(k, 4 * n) },
-  "tre-dang-nga": { mota: "Mỗi lần Chốt có từ 7 con: thẻ này thêm +2 Khí mãi mãi.", ...nuoiK, sauChot: (s, k) => { if (s.thu >= 7) cong(k, 2); } },
+  "tre-dang-nga": { mota: "Mỗi lần Chốt có từ 2 hàng: thẻ này thêm +2 Khí mãi mãi.", ...nuoiK, sauChot: (s, k) => { if (s.soHang >= 2) cong(k, 2); } },
   "my-chau": { mota: "Lá nào đã ngồi vào thì mạnh thêm +10 Lực đến hết ván, như rắc lông ngỗng.", lon: (s) => void (s.la.cong += 10) },
   "co-hang-hoa": { mota: "Mỗi lá mang hoa ngồi vào: +20 Lực và +4 Khí.", ngoi: (s) => !!s.la.hoa && { l: 20, k: 4 } },
   "vuon-thuong-uyen": { mota: "Mỗi lá mang hoa trong cả bộ bài: thêm ×0,1 Khí.", chot: (s) => ({ x: 1 + soHoa(s.v) / 10 }), dang: (_, v) => `×${so(1 + soHoa(v) / 10)} Khí` },
@@ -209,9 +211,9 @@ export const LE: Record<LeId, Moc & { ten: string; toi?: (s: S) => string }> = {
   "ruoc-co": { ten: "Rước cờ ngũ sắc", mota: "Chốt khi có đủ 5 màu: ×2 Khí.", chot: (s) => s.soMau >= 5 && { x: 2 }, toi: (s) => `${s.soMau}/5 màu` },
   "ao-dong": { ten: "Hát quan họ", mota: "Chốt khi có 4 con cùng màu áo: ×2 Khí.", chot: (s) => s.nhieuMau >= 4 && { x: 2 }, toi: (s) => `${s.nhieuMau}/4 cùng màu` },
   "rong-ran": { ten: "Rồng rắn lên mây", mota: "Con ngồi vào đứng liền trước hoặc liền sau con vừa ngồi trong mười hai con giáp: +4 Khí.", ngoi: (s) => noiDuoi(s) && { k: 4 }, toi: (s) => (s.la ? `chờ ${tenChi(((s.la.so + 10) % 12) + 1)} hoặc ${tenChi((s.la.so % 12) + 1)}` : "") },
-  "keo-co": { ten: "Kéo co", mota: "Mỗi cột dọc ngồi kín 3 con: ×1,5 Khí.", ngoi: (s) => s.kinCot && { x: 1.5 } },
-  "dau-vat": { ten: "Đấu vật", mota: "Chốt khi có từ 5 con trở xuống: ×2 Khí.", chot: (s) => s.thu <= 5 && { x: 2 }, toi: (s) => `${s.thu}/5 con` },
-  "dong-vui": { ten: "Đông như hội", mota: "Chốt khi có từ 8 con: ×2 Khí.", chot: (s) => s.thu >= 8 && { x: 2 }, toi: (s) => `${s.thu}/8 con` },
+  "keo-co": { ten: "Kéo co", mota: "Chốt: mỗi hàng dọc đủ con cho ×1,5 Khí.", chot: (s) => nhieuLan(s.hang.doc, 1.5), toi: (s) => `${s.hang.doc} hàng dọc` },
+  "dau-vat": { ten: "Đấu vật", mota: "Chốt khi có từ 5 con trở xuống: ×3 Khí.", chot: (s) => s.thu <= 5 && { x: 3 }, toi: (s) => `${s.thu}/5 con` },
+  "dong-vui": { ten: "Đông như hội", mota: "Chốt khi có từ 3 hàng: ×2 Khí.", chot: (s) => s.soHang >= 3 && { x: 2 }, toi: (s) => `${s.soHang}/3 hàng` },
   "bon-goc": { ten: "Bốn góc sân đình", mota: "Chốt khi 4 ghế góc sân (Tí, Mão, Thân, Hợi) đều có người ngồi: ×2,5 Khí.", chot: (s) => gocDay(s) === 4 && { x: 2.5 }, toi: (s) => `${gocDay(s)}/4 góc` },
   "danh-du": { ten: "Đánh đu", mota: "Con ngồi vào khác hàng ngang với con vừa ngồi: +2 Khí.", ngoi: (s) => { const t = s.v.luot.thuTu.at(-2); return t !== undefined && hangCua(t) !== hangCua(s.ghe) && { k: 2 }; } },
 };
