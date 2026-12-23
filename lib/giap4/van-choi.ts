@@ -1,10 +1,10 @@
 import {
   BO_BAI, CHAT, COMBO, COMBO_KIN, DS_CHAT, DS_COMBO, DS_GOI, DS_HOA, DS_NAP_AM, DS_PHEP, DS_QUA, GAC, GAC_CUOI, GAC_THUONG, GIA_LE, GIA_NAP_AM, GOI, HANH,
-  HOA_MOI_GOI, NAP_AM, PHEP, QUA_LOC, RU_NHAU, SO_HOA, TI_LE_HANG, TI_LE_MON, VAN,
+  HOA_MOI_GOI, NAP_AM, NHOM_TAM_HOP, PHEP, QUA_LOC, RU_NHAU, SO_HOA, TI_LE_HANG, TI_LE_MON, VAN, tenChi,
   type Bac, type BoBaiId, type Chat, type Combo, type GoiId, type Hanh, type HoaId, type PhepId, type QuaId,
 } from "./du-lieu.ts";
 import type { TacDung } from "../giap/du-lieu.ts";
-import { DS_KHACH, KHACH, banCungTich, choTrong, giaBan, giaKhach, tichCo, type KhachId } from "./khach.ts";
+import { DS_KHACH, KHACH, banCungTich, choTrong, giaBan, giaKhach, nhomDu, tichCo, type KhachId } from "./khach.ts";
 import { biTat, chamDiem, gacMan, ngau, saoVan, type KetQua } from "./cham-diem.ts";
 import type { KhachNgoi, La, Mon, Pha, Van } from "./kieu.ts";
 
@@ -115,7 +115,7 @@ const meHoac = (v: Van) => void (v.meHoac = gacMan(v) === 14 && v.khach.length ?
 
 function batDauMan(v: Van) {
   v.pha = "choi";
-  Object.assign(v, { diem: 0, lanThu: 0, daDoi: 0, comboDaDanh: [], phe: [], tay: [] });
+  Object.assign(v, { diem: 0, lanThu: 0, daDoi: 0, comboDaDanh: [], gom: [], phe: [], tay: [] });
   const thuong = DS_COMBO.filter((c) => ["capDoi", "songDoi", "boBa", "rongRan", "dongHanh", "doanVien", "docHanh"].includes(c));
   v.bao = { hanh: chon(v, HANH), con: chon(v, v.bo).so, combo: chon(v, thuong) };
   for (const k of [...v.khach]) if (!k.mat) KHACH[k.id].vaoMan?.(v, k);
@@ -183,6 +183,9 @@ function danhBai(v: Van, ids: number[]): KetQua {
   if (kq.diem > v.thongKe.diemCao) Object.assign(v.thongKe, { diemCao: kq.diem, boCao: kq.combo });
   if (g === 12) v.loc = Math.max(0, v.loc - la.length);
   quet(v);
+  const cu = nhomDu(v.gom);
+  v.gom = [...new Set([...(v.gom ?? []), ...la.filter((l) => kq.anDiem.includes(l.id)).map((l) => l.so)])];
+  const du = nhomDu(v.gom).filter((n) => !cu.includes(n));
 
   v.tay = v.tay.filter((id) => !ids.includes(id));
   if (kq.chay.length) v.bo = v.bo.filter((l) => !kq.chay.includes(l.id));
@@ -212,6 +215,7 @@ function danhBai(v: Van, ids: number[]): KetQua {
       l.hanhGoc ??= l.hanh;
       l.hanh = chon(v, HANH.filter((h) => h !== l.hanh));
     }
+    for (const n of du) (v.tin ??= []).push(`Đủ Tam Hợp ${NHOM_TAM_HOP[n].map(tenChi).join(" ")}: từ lần đánh sau được ×${VAN.tamHop} Khí.`);
     rutBai(v, soLaTay(v) - v.tay.length);
     meHoac(v);
     // Ngọ đòi đủ 5 lá mà không còn đủ bài thì hết đường đi.

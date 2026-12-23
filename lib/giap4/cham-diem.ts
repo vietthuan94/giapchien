@@ -1,5 +1,5 @@
-import { COMBO, DS_COMBO, HANH, NAP_AM, SO_HOA, VAN, so, type Combo, type Hanh } from "./du-lieu.ts";
-import { KHACH, TICH, chep, tichCo, type S, type Them, type TichId } from "./khach.ts";
+import { COMBO, DS_COMBO, HANH, NAP_AM, SO_HOA, VAN, nhiHopVoi, so, type Combo, type Hanh } from "./du-lieu.ts";
+import { KHACH, TICH, chep, nhomDu, tichCo, type S, type Them, type TichId } from "./khach.ts";
 import type { KhachNgoi, La, Van } from "./kieu.ts";
 
 /** Ngẫu nhiên có hạt giống, trạng thái nằm trong ván. */
@@ -11,8 +11,8 @@ export function ngau(v: Van): number {
 }
 
 export type Buoc = {
-  loai: "combo" | "la" | "tay" | "napAm" | "khach" | "tich" | "gac";
-  ma?: number; // id lá hoặc mã khách
+  loai: "combo" | "la" | "tay" | "napAm" | "khach" | "tich" | "tamHop" | "gac";
+  ma?: number; // id lá, mã khách, hoặc số thứ tự nhóm Tam Hợp
   tich?: TichId;
   chu: string;
   nhan?: boolean; // bước nhân Khí
@@ -118,11 +118,13 @@ export function chamDiem(v: Van, danh: La[], ghi = true): KetQua {
   v.soLan[combo] = (v.soLan[combo] ?? 0) + 1;
   const cam = (l: La) => g === 5 && mangMau(l, v.hanhCam!, luat.nhuom);
   const ngoi = v.khach.filter((k) => !biTat(v, k)).map((k) => ({ k, m: chep(v.khach, k, (x) => biTat(v, x)) }));
+  const tinh = an.filter((l) => !cam(l));
+  const coHop = (l: La) => tinh.some((m) => m.so === nhiHopVoi(l.so));
   const s: S = {
-    v, danh, an: an.filter((l) => !cam(l)), tay: v.tay.filter((id) => !ids.has(id)).map((id) => theo.get(id)!), combo, chua,
+    v, danh, an: tinh, tay: v.tay.filter((id) => !ids.has(id)).map((id) => theo.get(id)!), combo, chua,
     dem: v.man === 2, dau: lanDau, cuoi: v.conDanh === 1, daDanh,
     la: (l, h) => mangMau(l, h, luat.nhuom),
-    lan: (l) => 1 + (l.hoa === "lan" ? 1 : 0) + ngoi.reduce((n, { m }) => n + ((m && KHACH[m.id].lap?.(l, s, m)) || 0), 0),
+    lan: (l) => 1 + (l.hoa === "lan" ? 1 : 0) + (coHop(l) ? VAN.nhiHop : 0) + ngoi.reduce((n, { m }) => n + ((m && KHACH[m.id].lap?.(l, s, m)) || 0), 0),
     xs: (p) => r() < p * (v.khach.some((k) => k.id === "lo-to") ? 2 : 1),
     ngau: r,
   };
@@ -132,7 +134,7 @@ export function chamDiem(v: Van, danh: La[], ghi = true): KetQua {
   let loc = 0;
   const buoc: Buoc[] = [];
   if (ghi) buoc.push({ loai: "combo", chu: "", luc, khi });
-  const them = (loai: Buoc["loai"], ma: number | undefined, t: Them | undefined | false, tich?: TichId) => {
+  const them = (loai: Buoc["loai"], ma: number | undefined, t: Them | undefined | false, tich?: TichId, nhan = "") => {
     if (!t) return;
     const { l = 0, k = 0, x = 1, loc: tien = 0 } = t;
     if (!l && !k && x === 1 && !tien) return;
@@ -140,7 +142,7 @@ export function chamDiem(v: Van, danh: La[], ghi = true): KetQua {
     khi = tron((khi + k) * x);
     loc += tien;
     v.loc += tien;
-    if (ghi) buoc.push({ loai, ma, tich, nhan: x !== 1, luc, khi, chu: [l && `+${so(l)} Lực`, k && `+${so(k)} Khí`, x !== 1 && `×${so(x)} Khí`, tien && `+${tien} Lộc`].filter(Boolean).join("|") });
+    if (ghi) buoc.push({ loai, ma, tich, nhan: x !== 1, luc, khi, chu: [nhan, l && `+${so(l)} Lực`, k && `+${so(k)} Khí`, x !== 1 && `×${so(x)} Khí`, tien && `+${tien} Lộc`].filter(Boolean).join("|") });
   };
 
   for (const id of v.napAm) {
@@ -167,7 +169,7 @@ export function chamDiem(v: Van, danh: La[], ghi = true): KetQua {
         if (n.tacDung === "lucHanh" && s.la(l, n.hanh)) t.l! += n.so;
         if ((n.tacDung === "khiHanh" && s.la(l, n.hanh)) || (n.tacDung === "khiCon" && n.con.includes(l.so))) t.k! += n.so;
       }
-      them("la", l.id, t);
+      them("la", l.id, t, undefined, i === 1 && coHop(l) ? "Nhị Hợp" : "");
       for (const { k, m } of ngoi) if (m) them("khach", k.ma, KHACH[m.id].la?.(l, s, m));
     }
     if (l.hoa === "huong-duong") l.cong += SO_HOA.huongDuong * lan;
@@ -192,6 +194,7 @@ export function chamDiem(v: Van, danh: La[], ghi = true): KetQua {
     if (k.chat === "kham-trai") them("khach", k.ma, { x: 1.5 });
   }
   for (const t of tichCo(ngoi.map(({ k }) => k))) them("tich", undefined, TICH[t].them, t);
+  for (const n of nhomDu(v.gom)) them("tamHop", n, { x: VAN.tamHop });
 
   let diem = Math.floor(luc * khi);
   if (g === 10 && lanDau) {

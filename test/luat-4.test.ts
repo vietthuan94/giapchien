@@ -69,6 +69,49 @@ test("thẻ nói 'mỗi lá' thì chạy riêng cho từng lá, kể cả lá đ
   assert.equal(cham("9h 3k 9m 3t", ["khi-bat-chuoc"]).luc, COMBO.songDoi.luc + 10 * (1 + 3 + 1 + 2), "3k đứng giữa hai Thân thì tính 3 lần");
 });
 
+test("Nhị Hợp: hai con hợp nhau cùng được tính thì mỗi lá tính thêm một lần", () => {
+  const B = COMBO.songDoi;
+  assert.equal(cham("1h 1k 3m 3t").diem, (B.luc + 40) * B.khi, "Tí với Dần không hợp");
+  assert.equal(cham("1h 1k 2m 2t").diem, (B.luc + 80) * B.khi, "Tí với Sửu hợp");
+  assert.equal(cham("1h 1k 2m").luc, DOI.luc + 20, "Sửu là lá thừa, không được tính thì không hợp");
+  assert.equal(cham("5h 5t 10k 10m", ["rong-tien"]).khi, B.khi * 2 ** 4, "khách tính theo từng lá cũng chạy thêm lần nữa");
+  const { v, ids } = ban("1h 1k 2m 2t");
+  const chu = chamDiem(v, ids.map((id) => v.bo.find((l) => l.id === id)!)).buoc.filter((b) => b.loai === "la").map((b) => b.chu);
+  assert.equal(chu.filter((c) => c === "Nhị Hợp|+10 Lực").length, 4);
+});
+
+test("Tam Hợp: gom đủ 3 con qua nhiều lần đánh thì các lần sau của màn được nhân Khí", () => {
+  // Thân Tí Thìn, đánh lần lượt đôi Thân, đôi Tí, đôi Thìn
+  const v = lam(vanMoi(5), { t: "vaoMan" }).van;
+  const d = la("9h 9k 1h 1k 5h 5k 7h 7k");
+  v.bo.push(...d);
+  v.tay = d.map((l) => l.id);
+  v.diem = -1e9;
+  const danh = (w: Van, i: number) => lam(w, { t: "danh", la: d.slice(i, i + 2).map((l) => l.id) });
+  const a = danh(v, 0);
+  const b = danh(a.van, 2);
+  assert.deepEqual([...b.van.gom!].sort(), [1, 9]);
+  const c = danh(b.van, 4);
+  assert.equal(c.ketQua!.khi, DOI.khi, "lần đánh vừa đủ nhóm thì chưa nhân");
+  assert.match(c.van.tin!.join(), /Thân Tí Thìn/);
+  const e = danh(c.van, 6);
+  assert.equal(e.ketQua!.khi, DOI.khi * VAN.tamHop);
+  assert.equal(e.ketQua!.buoc.at(-1)!.loai, "tamHop");
+  assert.equal(cham("7h 7k", ["ba-nguyet"], "", { gom: [9, 1, 5] }).khi, DOI.khi * 4);
+  assert.equal(cham("7h 7k", [], "", { gom: [9, 1, 5, 3, 7, 11] }).khi, DOI.khi * 4, "hai nhóm thì nhân hai lần");
+  assert.equal(cham("7h 7k", [], "", { gom: undefined }).khi, DOI.khi, "ván lưu từ bản cũ vẫn chơi được");
+  // Sang màn mới thì gom lại từ đầu
+  let w = lam({ ...e.van, pha: "choi", tay: d.slice(0, 2).map((l) => l.id), diem: 1e9, conDanh: 1 }, { t: "danh", la: [d[0].id] }).van;
+  for (const t of ["nhanThuong", "roiCho", "vaoMan"] as const) w = lam(w, { t }).van;
+  assert.deepEqual(w.gom, []);
+});
+
+test("Giáp 4 không còn nhắc tới Tứ Hành Xung", () => {
+  for (const f of ["lib/giap4/khach.ts", "lib/giap4/du-lieu.ts", "app/choi/giap-4/tro-choi.tsx"]) assert.doesNotMatch(readFileSync(f, "utf8"), /xung/i, f);
+  assert.equal(cham("1h 3k 5m 7t 10o", ["thay-boi"]).khi, COMBO.docHanh.khi * 2);
+  assert.equal(cham("1h 1k 5m 7t 10o", ["thay-boi"]).khi, DOI.khi);
+});
+
 test("khách tính từ trái sang phải, thứ tự đổi kết quả", () => {
   assert.equal(cham("1h 1k", ["cu-do", "loan-phuong"]).khi, (DOI.khi + 4) * 2);
   assert.equal(cham("1h 1k", ["loan-phuong", "cu-do"]).khi, DOI.khi * 2 + 4);

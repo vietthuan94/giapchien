@@ -57,6 +57,7 @@ export type Van = {
   daDoi: number; // số lần đã đổi trong màn
   comboDaDanh: Combo[];
   comboTruoc?: Combo; // bộ của lần đánh ngay trước, giữ qua màn
+  gom?: number[]; // các con đã được tính trong màn, để gom Tam Hợp. Ván lưu từ bản cũ không có.
   lanCuoiAn: number[]; // các lá được tính ở lần đánh gần nhất
   bao: { hanh: Hanh; con: number; combo: Combo }; // điềm báo của màn, vài khách dùng tới
   tiepSuc: boolean;

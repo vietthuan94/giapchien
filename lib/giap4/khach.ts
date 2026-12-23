@@ -2,8 +2,7 @@
  * Mọi thẻ khách và tích xưa của Giáp 4. Mỗi khách là một dòng dữ liệu kèm vài hàm nhỏ
  * (móc) được gọi đúng lúc. Thêm khách mới chỉ cần thêm một dòng vào KHACH.
  */
-import { NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG } from "../giap/du-lieu.ts";
-import { COMBO, GIA_HANG, HANH, NAP_AM, TEN_HANH, VAN, so, tenChi, type Combo, type Hang, type Hanh } from "./du-lieu.ts";
+import { COMBO, GIA_HANG, HANH, NAP_AM, NHOM_NHI_HOP, NHOM_TAM_HOP, TEN_HANH, VAN, so, tenChi, type Combo, type Hang, type Hanh } from "./du-lieu.ts";
 import type { KhachNgoi, La, Van } from "./kieu.ts";
 
 /** Phần cộng thêm: l Lực, k Khí, x nhân Khí, loc Lộc. */
@@ -66,6 +65,8 @@ const mau = (h: Hanh, t: Them) => (l: La, s: S): Tra => s.la(l, h) && t;
 const con = (n: number, t: Them) => (l: La): Tra => l.so === n && t;
 const du = (an: La[], nhom: number[][]) => nhom.some((n) => n.every((x) => an.some((l) => l.so === x)));
 const ke = (nhom: number[][]) => nhom.map((n) => n.map(tenChi).join(" ")).join(", ");
+/** Các nhóm Tam Hợp đã gom đủ 3 con trong màn, là số thứ tự trong NHOM_TAM_HOP. */
+export const nhomDu = (gom: number[] = []): number[] => NHOM_TAM_HOP.flatMap((n, i) => (n.every((c) => gom.includes(c)) ? [i] : []));
 const cong = (k: K, n = 1) => void (k.tich += n);
 const dangK = (k: K) => `+${so(k.tich)} Khí`;
 const dangL = (k: K) => `+${so(k.tich)} Lực`;
@@ -148,8 +149,8 @@ export const KHACH: Record<KhachId, Khach> = {
   "my-nuong": { ten: "Mỵ Nương", hang: "quy", tam: "nap-am/son-ha-hoa", mota: "Các lá được tính có cả Thổ và Thủy: ×2 Khí.", cuoi: (s) => s.an.some((l) => s.la(l, "tho") && s.an.some((m) => m !== l && s.la(m, "thuy"))) && { x: 2 } },
   "thach-sanh": { ten: "Thạch Sanh", hang: "quy", mota: "Mọi lá đánh ra đều được tính, kể cả lá thừa." },
   "dan-than": { ten: "Đàn Thần", hang: "quy", tam: "nap-am/phuc-dang-hoa", mota: "Đánh lại bộ đã đánh trong màn này: ×2,5 Khí.", cuoi: (s) => s.daDanh && { x: 2.5 } },
-  "ba-nguyet": { ten: "Bà Nguyệt", hang: "quy", tam: "nap-am/thoa-xuyen-kim", mota: `Các lá được tính có đủ một nhóm Tam Hợp: ×2,5 Khí. Các nhóm: ${ke(NHOM_TAM_HOP)}.`, cuoi: (s) => du(s.an, NHOM_TAM_HOP) && { x: 2.5 } },
-  "thay-boi": { ten: "Thầy Bói Xem Voi", hang: "quy", tam: "nap-am/kim-bach-kim", mota: `Các lá đánh ra có đủ một nhóm Tứ Hành Xung: ×4 Khí. Các nhóm: ${ke(NHOM_TU_XUNG)}.`, cuoi: (s) => du(s.danh, NHOM_TU_XUNG) && { x: 4 } },
+  "ba-nguyet": { ten: "Bà Nguyệt", hang: "quy", tam: "nap-am/thoa-xuyen-kim", mota: "Mỗi nhóm Tam Hợp đã gom đủ trong màn: thêm ×2 Khí nữa.", cuoi: (s) => ({ x: 2 ** nhomDu(s.v.gom).length }), dang: (_, v) => (v.pha === "choi" ? `×${2 ** nhomDu(v.gom).length} Khí` : "") },
+  "thay-boi": { ten: "Thầy Bói Xem Voi", hang: "quy", tam: "nap-am/kim-bach-kim", mota: "Đánh ra 5 lá là 5 con khác nhau: ×2 Khí.", cuoi: (s) => new Set(s.danh.map((l) => l.so)).size === 5 && { x: 2 } },
   "chi-hang": { ten: "Chị Hằng", hang: "quy", tam: "hoa/quynh", mota: "Ở màn Đêm: ×2 Khí.", cuoi: (s) => s.dem && { x: 2 } },
   "mua-lan": { ten: "Múa Lân", hang: "quy", tam: "con/3", mota: "Lần đánh cuối của màn: ×3 Khí.", cuoi: (s) => s.cuoi && { x: 3 } },
   "trong-com": { ten: "Trống Cơm", hang: "quy", tam: "nap-am/lo-bang-tho", mota: "Lá còn giữ trên tay có tác dụng thêm 1 lần.", },

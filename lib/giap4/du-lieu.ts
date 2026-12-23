@@ -3,11 +3,11 @@
  * của bộ, hoa, phép, người gác thì chỉ cần sửa file này.
  */
 import {
-  CON_GIAP, HANH, NAP_AM as NAP_AM_1, TAC_DUNG, TEN_HANH, tenChi,
+  CON_GIAP, HANH, NAP_AM as NAP_AM_1, NHOM_NHI_HOP, NHOM_TAM_HOP, TAC_DUNG, TEN_HANH, nhiHopVoi, tenChi,
   type Hanh, type HoaId, type NapAm, type NapAmId, type TacDung,
 } from "../giap/du-lieu.ts";
 
-export { CON_GIAP, HANH, TEN_HANH, tenChi, type Hanh, type HoaId, type NapAmId };
+export { CON_GIAP, HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, TEN_HANH, nhiHopVoi, tenChi, type Hanh, type HoaId, type NapAmId };
 
 export const so = (n: number) => (n >= 1e12 ? n.toExponential(2).replace(".", ",").replace("e+", "e") : n.toLocaleString("vi-VN", { maximumFractionDigits: n < 1000 ? 2 : 0 }));
 
@@ -41,7 +41,11 @@ export const VAN = {
   soChang: 8, tay: 8, chonToiDa: 5, lanDanh: 4, lanDoi: 3, loc: 4, choChieu: 5,
   /** Lực của một lá con giáp khi được tính. Con nào cũng như nhau. */
   lucLa: 10,
-  moc: [500, 2200, 7200, 16000, 32000, 62000, 112000, 185000],
+  /** Hai con Nhị Hợp cùng được tính trong một lần đánh thì mỗi lá của chúng được tính thêm ngần này lần. */
+  nhiHop: 1,
+  /** Gom đủ 3 con của một nhóm Tam Hợp trong màn thì các lần đánh sau nhân Khí ngần này, mỗi nhóm một lần. */
+  tamHop: 2,
+  moc: [500, 2200, 7200, 17000, 36000, 72000, 132000, 220000],
   heSoMan: [1, 1.5, 2],
   thuongMan: [3, 4, 5],
   laiMoi: 5, laiToiDa: 5,
@@ -67,7 +71,7 @@ export const BO_BAI: Record<BoBaiId, { ten: string; mota: string; mo: number; co
   "giap-co": { ten: "Giáp Cổ", mota: "Đủ 60 lá. Thêm 1 lần đổi mỗi màn.", mo: 0, con: 5, hanh: "hoa" },
   "phu-quy": { ten: "Phú Quý", mota: "Đủ 60 lá. Vào ván có thêm 10 Lộc.", mo: 0, con: 12, hanh: "kim" },
   "nuoc-lua": { ten: "Nước Lửa", mota: "48 lá, chỉ có Hỏa và Thủy. Đồng Hành ra liên tục.", mo: 2, con: 9, hanh: "thuy" },
-  "bat-quai": { ten: "Bát Quái", mota: "40 lá, chỉ có 8 con từ Tí đến Mùi. Dễ gom lá cùng con.", mo: 5, con: 3, hanh: "tho" },
+  "bat-quai": { ten: "Bát Quái", mota: "40 lá, chỉ có 8 con từ Tí đến Mùi. Dễ gom lá cùng con nhưng thiếu con để gom Tam Hợp.", mo: 5, con: 3, hanh: "tho" },
   "chieu-rong": { ten: "Chiếu Rộng", mota: "Thêm 1 chỗ trên chiếu, bớt 1 lần đánh mỗi màn.", mo: 9, con: 2, hanh: "moc" },
   "hoa-dang": { ten: "Hoa Đăng", mota: "15 lá trong bộ có sẵn hoa ngẫu nhiên.", mo: 14, con: 4, hanh: "hoa" },
   "ban-duong": { ten: "Bạn Đường", mota: "Vào ván có sẵn 2 khách. Lộc để dành không sinh lãi.", mo: 20, con: 11, hanh: "tho" },

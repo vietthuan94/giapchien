@@ -1,7 +1,7 @@
 /** Máy chơi thử Giáp 4: đánh theo điểm chấm thử, mua khách nào làm điểm trung bình tăng nhiều nhất. */
 import { chamThu, gacMan, nhanBo, luatBo, saoVan } from "../lib/giap4/cham-diem.ts";
 import { DS_COMBO, type BoBaiId, type Bac, type Combo } from "../lib/giap4/du-lieu.ts";
-import { KHACH, choTrong } from "../lib/giap4/khach.ts";
+import { KHACH, choTrong, nhomDu } from "../lib/giap4/khach.ts";
 import { comboHay, giaDoiHang, giaThat, lam, laTheoId, mocHienTai, soLaDat, soLaTay, vanMoi, viSaoKhong, type HanhDong, type La, type Van } from "../lib/giap4/van-choi.ts";
 
 const MASK = new Map<number, number[]>();
@@ -116,6 +116,12 @@ export function buocMay(v: Van): HanhDong {
     case "choi": {
       const b = hayNhat(v);
       const can = mocHienTai(v) - v.diem;
+      // Chưa đủ điểm qua màn thì chịu đánh bộ nhỏ hơn, nếu nhờ vậy mà gom đủ một nhóm Tam Hợp cho các lần sau.
+      if (b.diem < can && v.conDanh > 1) for (const la of cachDanh(v, v.tay.map((id) => laTheoId(v, id)), 3)) {
+        const k = chamThu(v, la.map((l) => l.id));
+        const them = nhomDu([...(v.gom ?? []), ...la.filter((l) => k.anDiem.includes(l.id)).map((l) => l.so)]).length - nhomDu(v.gom).length;
+        if (them > 0 && k.diem + b.diem * 0.7 * (v.conDanh - 1) * (2 ** them - 1) > b.diem) return { t: "danh", la: la.map((l) => l.id) };
+      }
       if (b.diem < can && v.conDoi > 0 && (b.diem * v.conDanh < can * 1.6 || DS_COMBO.indexOf(b.combo) > 7)) {
         const bo = laBo(v);
         if (bo.length >= 2) return { t: "doi", la: bo };
