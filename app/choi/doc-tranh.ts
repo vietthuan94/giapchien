@@ -4,7 +4,7 @@ import { join } from "node:path";
 /** Ai thêm ảnh vào public/tranh/<nhóm>/<tên>.webp (hoặc png, jpg) thì lần build sau game tự dùng ảnh đó, qua bản nén do scripts/nen-tranh.mjs tạo. */
 export function docTranh() {
   const kho: Record<string, string> = {};
-  for (const nhom of ["chuc-nang", "ngu-hanh", "hoa", "nap-am", "goi"]) {
+  for (const nhom of ["chuc-nang", "ngu-hanh", "hoa", "nap-am", "goi", "giap-3", "hoi"]) {
     try {
       for (const f of readdirSync(join(process.cwd(), "public", "tranh", nhom))) {
         const khop = /^([a-z-]+)\.(webp|png|jpe?g)$/.exec(f);
