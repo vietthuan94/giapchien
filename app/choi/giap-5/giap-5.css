@@ -130,7 +130,7 @@
 /* Phông chữ tiêu đề nằm thấp trong dòng, chừa đáy nhiều hơn để chữ vào giữa nút. */
 .giap5 .nut { padding-top: 4px; padding-bottom: 10px; }
 /* Kết ván nền tối, chữ sáng: nút nền sáng phải giữ chữ mực. */
-.giap5 .ket-van .nut:not(.do) { color: var(--muc); }
+.giap5 :is(.ket-van, .vao-hoi) .nut:not(.do) { color: var(--muc); }
 
 /* ---------- Chợ, gói, sổ ---------- */
 /* Thẻ nhân vật: khung chung với Giáp 4. */
@@ -246,7 +246,8 @@
   .dang-tich { font-size: 11px; padding: 0 4px 1px; bottom: auto; top: -4px; }
   .giap5.pha-hoi .chieu :is(.the-gon, .o-trong, .dang-tich) { display: none; }
   .chieu .the-gon { min-height: 2.3em; margin-top: 2px; font-size: 11.500px; line-height: 1.12; }
-  .san-hoi { grid-template: "kieu" auto "ghe" minmax(0, 1fr) "tay" auto "nut" auto / minmax(0, 1fr); gap: 7px; padding: 6px 10px 10px; }
+  /* Hàng bài và hàng nút có chiều cao cố định: để auto thì Safari trên iPhone ép hàng bài còn một dòng, bài đè lên nút. */
+  .san-hoi { --cao-tay: 88px; --cao-nut: 54px; grid-template: "kieu" auto "ghe" minmax(0, 1fr) "tay" calc(var(--cao-tay) + 24px) "nut" var(--cao-nut) / minmax(0, 1fr); gap: 7px; padding: 6px 10px 10px; }
   .bang-kieu { gap: 6px; }
   .bang-kieu button { display: grid; justify-items: center; gap: 0; padding: 3px 4px 5px; font-size: 13px; }
   .bang-kieu b { font-size: 14px; }
@@ -257,13 +258,14 @@
   .ghe .noi { top: -8px; }
   .hoan-ho { font-size: 25px; padding: 8px 18px 12px; }
   .hoan-ho.to-lon { font-size: 28px; }
-  .tay-hoi, .tay-hoi:is(.n7, .n8) { display: flex; gap: 6px; height: 88px; }
-  .tay-hoi .la-tay { flex: 1 1 0; width: auto; max-width: 78px; min-width: 0; height: 88px; aspect-ratio: auto; }
+  .ben-tay { display: block; }
+  .tay-hoi, .tay-hoi:is(.n7, .n8) { display: flex; gap: 6px; height: var(--cao-tay); }
+  .tay-hoi .la-tay { flex: 1 1 0; width: auto; max-width: 78px; min-width: 0; height: var(--cao-tay); aspect-ratio: auto; }
   .tay-hoi .ml-ten { font-size: 13px !important; }
   .tay-hoi .ml-ten i { left: 1px; font-size: 10px; }
   .san-hoi .loi-nhac { min-height: 0; height: 24px; padding: 3px 0 0; font-size: 15px; line-height: 21px; white-space: nowrap; }
   .giap5 .nut-choi { gap: 9px; }
-  .giap5 .nut-choi .nut { min-height: 54px; font-size: 18px !important; }
+  .giap5 .nut-choi .nut { min-height: var(--cao-nut); font-size: 18px !important; }
   .tam-la { grid-template-columns: repeat(4, var(--w)); gap: 14px 10px; padding-top: 12px; }
   .ba-hoa { gap: 7px; }
   .o-hoa { --w: 44px; grid-template-columns: 1fr; gap: 5px; align-content: start; justify-items: center; padding: 7px 5px 9px; text-align: center; font-size: 13px !important; line-height: 1.25; }
@@ -279,12 +281,11 @@
   .giap5.pha-choi .chieu .the-gon { display: none; }
   .giap5.pha-choi .chieu { padding-bottom: 9px; }
   .giap5 .o-tinh { padding-top: 4px; }
-  .san-hoi { gap: 5px; padding-block: 5px 7px; }
+  .san-hoi { --cao-tay: 80px; --cao-nut: 46px; gap: 5px; padding-block: 5px 7px; }
   .ghe .ml-ten { padding: 0 2px 2px; font-size: 13px !important; line-height: 1.1 !important; }
   .ghe .ml-hinh { padding: 1% 0; }
-  .giap5 .nut-choi .nut { min-height: 46px; padding: 0 6px 6px; line-height: 1.1; }
+  .giap5 .nut-choi .nut { padding: 0 6px 6px; line-height: 1.1; }
   .giap5 .nut-choi .nut small { margin: 0; font-size: 13px; }
-  .tay-hoi, .tay-hoi:is(.n7, .n8), .tay-hoi .la-tay { height: 80px; }
   .ban-ghe { --gc: min((100cqh - 12px - 42px - 15px - 104px - 46px - 14px) / 3, var(--g) * 1.16); }
 }
 /* Máy rất thấp: con trên ghế nằm ngang, hình bên trái, tên bên phải. */
