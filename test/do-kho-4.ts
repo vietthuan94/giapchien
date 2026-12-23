@@ -1,7 +1,7 @@
-/** node test/do-kho-4.ts [số ván] [hạt đầu] [bộ bài] [bậc] [doi]: máy chơi nhiều ván rồi in tỷ lệ qua từng màn. Có `doi` thì máy chỉ đánh lá lẻ và Cặp Đôi. */
+/** node test/do-kho-4.ts [số ván] [hạt đầu] [bộ bài] [bậc] [doi|moi]: máy chơi nhiều ván rồi in tỷ lệ qua từng màn. Có `doi` thì máy chỉ đánh lá lẻ và Cặp Đôi, có `moi` thì máy chơi như người mới. */
 import type { Bac, BoBaiId } from "../lib/giap4/du-lieu.ts";
 import { mocHienTai } from "../lib/giap4/van-choi.ts";
-import { CHI_DANH, choiHet, hayNhatVoi } from "./may-choi-4.ts";
+import { CHI_DANH, buocMay, buocMoi, choiHet, hayNhatVoi } from "./may-choi-4.ts";
 
 const [n, dau] = [Number(process.argv[2] ?? 40), Number(process.argv[3] ?? 1)];
 if (process.argv[6] === "doi") CHI_DANH.bo = ["capDoi", "docHanh"];
@@ -15,7 +15,7 @@ for (let i = 0; i < n; i++) {
   const c = choiHet(dau + i * 7919, process.argv[4] as BoBaiId | undefined, Number(process.argv[5] ?? 1) as Bac, (t, h, s) => {
     if (h.t === "danh" && t.lanThu === 0) doi[t.chang * 3 + t.man].push(hayNhatVoi(t, ["capDoi"]) / mocHienTai(t));
     if (h.t === "danh") danh[t.chang * 3 + t.man].push((s.diem - t.diem) / mocHienTai(t));
-  });
+  }, process.argv[6] === "moi" ? buocMoi : buocMay);
   const k = c.pha === "thang" ? 24 : c.chang * 3 + c.man;
   for (let j = 0; j <= k; j++) toi[j]++;
   for (const x of c.khach) cuoi[x.id] = (cuoi[x.id] ?? 0) + 1;

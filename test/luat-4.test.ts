@@ -50,10 +50,11 @@ test("điểm = (Lực gốc + 10 mỗi lá) × Khí, lá thừa không tính", 
   assert.equal(cham("1h 1k 6m", ["thach-sanh"]).diem, (DOI.luc + 30) * DOI.khi);
 });
 
-test("đánh toàn Cặp Đôi trần không qua nổi màn đầu, một bộ 5 lá thì qua", () => {
+test("đánh toàn Cặp Đôi trần không qua nổi màn đầu, một bộ 5 lá hoặc vài bộ vừa thì qua", () => {
   const diem = (c: Combo, n: number) => (COMBO[c].luc + n * VAN.lucLa) * COMBO[c].khi;
   assert.ok(diem("capDoi", 2) * VAN.lanDanh < VAN.moc[0] / 4);
   for (const c of ["rongRan", "dongHanh", "doanVien"] as Combo[]) assert.ok(diem(c, 5) >= VAN.moc[0], c);
+  assert.ok(diem("boBa", 3) + diem("songDoi", 4) >= VAN.moc[0], "người mới đánh một Bộ Ba và một Song Đôi là qua màn đầu");
 });
 
 test("khách tính từ trái sang phải, thứ tự đổi kết quả", () => {
