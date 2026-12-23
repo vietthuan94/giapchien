@@ -3,7 +3,7 @@ import { HOA as HOA_1, tenChi } from "../../../lib/giap/du-lieu.ts";
 import { CON, HOA, TEN_MAU, type GoiId, type Mau } from "../../../lib/giap3/du-lieu.ts";
 import { KHACH } from "../../../lib/giap3/khach.ts";
 import type { Khach, La, Van } from "../../../lib/giap3/kieu.ts";
-import { SO_CHAM, The, ToMau, muon, tranhRieng } from "../giap-4/the.tsx";
+import { Cham, SO_CHAM, The, ToMau, muon, tranhRieng } from "../giap-4/the.tsx";
 import { HinhGoi, HinhHoa } from "../hinh.tsx";
 import { tranhCua } from "../kho-tranh.ts";
 import { anh, anhCon } from "../the-bai.tsx";
@@ -72,7 +72,7 @@ export function TheKhach3({ id, k, van }: { id: string; k?: Khach; van?: Van }) 
   const dang = k && van && x.dang?.(k, van);
   return (
     <span className="the-3">
-      <The khung={x.hang === "than" ? "thai-cuc" : x.hang} id={id} tam={x.tam} ten={x.ten} goc={<span className="cham">{"◆".repeat(SO_CHAM[x.hang])}</span>} />
+      <The khung={x.hang === "than" ? "thai-cuc" : x.hang} id={id} tam={x.tam} ten={x.ten} goc={<Cham n={SO_CHAM[x.hang]} />} />
       {dang && <b className="dang-tich">{dang}</b>}
     </span>
   );

@@ -107,10 +107,12 @@ export function The({ khung, id, tam, ten, goc, chat, children }: { khung: strin
     </span>
   );
 }
+/** Dấu bậc hiếm ở góc thẻ. Bốn dấu xếp thành hai hàng cho vừa ô góc. */
+export const Cham = ({ n, ten }: { n: number; ten?: string }) => <span className={`cham c${n}`} title={ten}>{n === 4 ? <>◆◆<br />◆◆</> : "◆".repeat(n)}</span>;
 export const SO_CHAM = { thuong: 1, quy: 2, hiem: 3, than: 4 };
 export function TheKhach({ id, chat }: { id: string; chat?: Chat }) {
   const k = KHACH[id];
-  return <The khung={k.hang === "than" ? "thai-cuc" : k.hang} id={id} tam={k.tam} ten={k.ten} chat={chat} goc={<span className="cham" title={TEN_HANG[k.hang]}>{"◆".repeat(SO_CHAM[k.hang])}</span>} />;
+  return <The khung={k.hang === "than" ? "thai-cuc" : k.hang} id={id} tam={k.tam} ten={k.ten} chat={chat} goc={<Cham n={SO_CHAM[k.hang]} ten={TEN_HANG[k.hang]} />} />;
 }
 export const TheUp = () => (
   <span className="the-khung the-4 the-up" role="img" aria-label="Khách chưa gặp"><img src={anh("khung/mat-sau.webp")} alt="" draggable={false} /></span>
