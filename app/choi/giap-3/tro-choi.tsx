@@ -5,7 +5,7 @@ import { CON_GIAP, HOA as HOA_1, tenChi } from "../../../lib/giap/du-lieu.ts";
 import { CHON_TOI_DA, CON, DS_MAU, GOI, HANG_GHE, HOA, HOI, LUAT, SO, TEN_HANG, TEN_MAU, TEN_MUA, TEN_THANG, cotCua, hangCua, type Hoa3, type Mau } from "../../../lib/giap3/du-lieu.ts";
 import { DS_KHACH, DS_TICH, KHACH, LE, TICH, tichCo, type KhachId } from "../../../lib/giap3/khach.ts";
 import {
-  cachVao, chuThem, conGo, conGoi, gheCho, giaBanLai, giaDoiHang, giaThat, hangDu, keCungMau, laThayTruoc, laTheoId, lam, luatNay, mocThang, nhinSan, soLuot, vaoDuoc, vanMoi, viSaoKhong,
+  cachVao, chuThem, conGo, conGoi, conQuat, gheCho, giaBanLai, giaDoiHang, giaThat, hangDu, keCungMau, laThayTruoc, laTheoId, lam, luatNay, mocThang, nhinSan, soLuot, vaoDuoc, vanMoi, viSaoKhong,
   type Buoc, type HangDu, type HanhDong, type Ket, type Van,
 } from "../../../lib/giap3/van-choi.ts";
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not, trong } from "../am-thanh.ts";
@@ -17,7 +17,7 @@ import { useSoChay } from "../nhip.ts";
 import { useTaiAnh } from "../tai-anh.ts";
 import { ToMau } from "../giap-4/the.tsx";
 import { Noi, TheHoa, anh, datTranh, type KhoTranh } from "../the-bai.tsx";
-import { HinhGoi3, HinhQuat, LaHoi, TheKhach3, anhKhach, hinhCon, moTaLa, nen, nenMau, tenLa } from "./la-hoi.tsx";
+import { HinhGo, HinhGoi3, HinhQuat, LaHoi, TheKhach3, anhKhach, hinhCon, moTaLa, nen, nenMau, tenLa } from "./la-hoi.tsx";
 import { SO_TRONG, ghiSo, hatNgay, homNay, type So } from "./so-hoi.ts";
 
 const KHOA = "giap3-van-3";
@@ -141,6 +141,7 @@ export default function TroChoi({ tranh }: { tranh: KhoTranh }) {
     setDien(undefined);
     if (["mua", "muaGoi", "banKhach", "nhanThuong", "sangNam"].includes(h.t)) keuTien();
     if (h.t === "vaoHoi") [0, 0.16, 0.32, 0.4, 0.48].forEach((t, i) => trong(i, t));
+    if (h.t === "quat") [2, 4, 6].forEach((b, i) => not(b, i * 0.05));
     if (h.t === "go") trong(van.luot.thuTu.length, 0, 0.2);
     if (["lamLa", "anCo", "themLa"].includes(h.t)) [3, 5, 7].forEach((b, i) => not(b, i * 0.07));
     setVan(r.van);
@@ -421,6 +422,7 @@ function SanHoi({ van, dien, khoa, gui, nhan, moiVao }: { van: Van; dien?: Dien;
   const duoc = vaoDuoc(van);
   const go = conGo(van);
   const goi = conGoi(van);
+  const quat = conQuat(van);
   const hang = hangDu(van);
   const trongHang = new Set(hang.flatMap((d) => d.ghe));
   const diem = l.luc * l.khi * l.hang;
@@ -448,11 +450,14 @@ function SanHoi({ van, dien, khoa, gui, nhan, moiVao }: { van: Van; dien?: Dien;
     gui({ t: "ngoi", la: id });
     thoi();
   };
+  const quatCong = () => {
+    if (gui({ t: "quat" })) thoi();
+  };
   const chot = () => {
     if (gui({ t: "chot" })) thoi();
   };
 
-  // Bàn phím: 1 2 3 để gọi con ngoài cổng, G để gỡ, Enter để Chốt.
+  // Bàn phím: 1 2 3 để gọi con ngoài cổng, G để gỡ, Q để quạt, Enter để Chốt.
   useEffect(() => {
     const phim = (e: KeyboardEvent) => {
       if (e.repeat || document.querySelector("dialog[open]") || ((e.target as Element).closest?.("button, a") && e.key === "Enter")) return;
@@ -460,6 +465,7 @@ function SanHoi({ van, dien, khoa, gui, nhan, moiVao }: { van: Van; dien?: Dien;
       if (e.key === "Enter") chot();
       else if (e.key === "Escape") thoi();
       else if (e.key.toLowerCase() === "g" && go && l.thuTu.length) setCam(!cam);
+      else if (e.key.toLowerCase() === "q" && quat) quatCong();
       else if (id !== undefined) goiCon(id);
     };
     document.addEventListener("keydown", phim);
@@ -475,6 +481,7 @@ function SanHoi({ van, dien, khoa, gui, nhan, moiVao }: { van: Van; dien?: Dien;
       if (van.vuaRoi) return <>Lượt trước: {van.vuaRoi.soHang} hàng, <b>{so(van.vuaRoi.diem)}</b> điểm.</>;
       return moiVao ? "Bấm một con để gọi vào ghế của nó." : <>Gọi được <b>{goi} con</b>.</>;
     }
+    if (goi && quat && duoc.every((id) => cachVao(van, laTheoId(van, id))!.the)) return <>Toàn con trùng. <b>Quạt</b> để đổi cả cổng.</>;
     if (!goi) return go ? <>Đủ con rồi. <b>Gỡ</b> để đổi, hoặc <b>Chốt</b>.</> : <>Hết lượt gọi. <b>Chốt</b> thôi!</>;
     if (!duoc.length) return <>Không con nào vào được. <b>Chốt</b> thôi!</>;
     if (moiVao && l.thuTu.length < 3) return "Xếp đủ hàng dọc, xéo, ngang để nhân điểm.";
@@ -534,7 +541,8 @@ function SanHoi({ van, dien, khoa, gui, nhan, moiVao }: { van: Van; dien?: Dien;
       </div>
 
       <div className="nut-choi">
-        <button className={`nut quat${dangGo ? " goi" : ""}`} aria-pressed={dangGo} disabled={khoa || !go || !l.thuTu.length} onClick={() => { setCam(!cam); setNham(undefined); }}><HinhQuat />{dangGo ? "Thôi" : "Gỡ"}<small>còn {go} lần</small></button>
+        <button className={`nut go${dangGo ? " goi" : ""}`} aria-pressed={dangGo} disabled={khoa || !go || !l.thuTu.length} onClick={() => { setCam(!cam); setNham(undefined); }}><HinhGo />{dangGo ? "Thôi" : "Gỡ"}<small>còn {go} lần</small></button>
+        <button className="nut quat" title="Đổi cả các con ngoài cổng" disabled={khoa || !quat} onClick={quatCong}><HinhQuat />Quạt<small>còn {quat} lần</small></button>
         <button className={`nut chot${du ? " du" : ""}`} disabled={khoa || !l.thuTu.length} onClick={chot}>Chốt<small>{l.thuTu.length ? (du ? "qua hội!" : `${so(diem)} điểm`) : "lấy điểm"}</small></button>
       </div>
     </section>
@@ -910,6 +918,7 @@ function Luat() {
       <ol>
         <li><b>Gọi {SO.goi} con mỗi lượt.</b> Bấm một con ngoài cổng để nó vào ghế, trổ tài, cho Lực và Khí. Con đứng sát bên nó cũng đổi thành con khác, chỉ con ở xa đứng yên.</li>
         <li><b>Gỡ được {SO.go} lần mỗi lượt.</b> Bấm hai lần vào con đang ngồi để gỡ nó ra, rồi gọi con khác. Con trùng ngoài cổng thì bấm vào là thế chỗ con cũ, cũng tốn 1 lần gỡ. Gỡ con nào thì mất phần con đó góp.</li>
+        <li><b>Quạt được {SO.quat} lần mỗi lượt.</b> Quạt là đổi hết {SO.cong} con đang chờ ngoài cổng thành con khác. Không tốn lượt gọi, cũng không tốn lần gỡ.</li>
         <li><b>Chốt</b> để lấy điểm. Đủ điểm trong {SO.luot} lượt là qua hội. Một ván có 12 hội từ tháng Giêng tới Giao Thừa.</li>
       </ol>
       <h3>Hàng nhân điểm</h3>
@@ -932,7 +941,7 @@ function Luat() {
       <h3>Đi chợ</h3>
       <p>Có {DS_KHACH.length} nhân vật dân gian, tối đa {SO.choChieu} người ngồi trên chiếu, giúp suốt ván. Đủ người của một tích xưa, ví dụ Ngưu Lang và Chức Nữ, thì mỗi lần Chốt được thưởng lớn. Cỗ làm một con lên cấp. Hoa gắn lên lá, hũ nhuộm đổi màu áo, tiễn khách thì bỏ bớt lá.</p>
       <p>Tháng Ba, Sáu, Chín và Chạp là hội lớn, có thêm một trở ngại báo trước từ đầu mùa.</p>
-      <p className="phu">Chơi bằng bàn phím: 1, 2, 3 để gọi con ngoài cổng, G để gỡ, Enter để Chốt.</p>
+      <p className="phu">Chơi bằng bàn phím: 1, 2, 3 để gọi con ngoài cổng, G để gỡ, Q để quạt, Enter để Chốt.</p>
     </div>
   );
 }

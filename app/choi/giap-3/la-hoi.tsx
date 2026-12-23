@@ -59,6 +59,14 @@ export function HinhQuat({ co }: { co?: string }) {
   );
 }
 
+/** Con đang ngồi bị nhấc ra khỏi ghế. */
+export const HinhGo = () => (
+  <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#1a120c" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M8 40v16h48V40" strokeWidth="6" />
+    <path d="M32 5 50 24H40v22H24V24H14Z" fill="#c9202b" />
+  </svg>
+);
+
 const GOI_TAM = { "goi-co": "goi-hanh", "goi-hoa": "goi-hoa", "goi-moi": "goi-giap", "goi-tien": "goi-khach", "goi-nhuom": "goi-hanh" } as const;
 export function HinhGoi3({ id }: { id: GoiId }) {
   const t = tranhCua(`giap-3/${id}`);

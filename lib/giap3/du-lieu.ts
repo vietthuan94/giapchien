@@ -1,6 +1,6 @@
 /**
  * Số liệu của Giáp 3: gọi mười hai con giáp vào hội làng. Mỗi con có đúng một ghế.
- * Mỗi lượt gọi được bảy con và gỡ được bốn con. Điểm là Lực × Khí × Hàng: xếp càng nhiều hàng dọc, xéo, ngang càng lợi.
+ * Mỗi lượt gọi được bảy con, gỡ được bốn con và quạt được hai lần. Điểm là Lực × Khí × Hàng: xếp càng nhiều hàng dọc, xéo, ngang càng lợi.
  * Nhân vật trên chiếu và lệ hội nằm ở khach.ts.
  */
 import { CON_GIAP, HANH, type Hanh, type HoaId } from "../giap/du-lieu.ts";
@@ -13,6 +13,8 @@ export const SO = {
   /** Mỗi lượt gọi được ngần này con và gỡ được ngần này con. */
   goi: 7,
   go: 4,
+  /** Mỗi lần quạt là đổi hết các con đang chờ ngoài cổng. */
+  quat: 2,
   /** Số con đứng chờ ngoài cổng. */
   cong: 3,
   /** Mỗi con cùng màu ngồi sát bên cho ngần này Khí. */
