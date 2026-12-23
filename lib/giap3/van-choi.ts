@@ -18,7 +18,7 @@ export type Luot = {
   mo: number[]; // lá đang lật ra, chờ chọn
   luc: number; khi: number;
   phi: boolean; ga: number; giuNha: boolean; truoc?: number;
-  meo: number; // Quạt của Mèo, chỉ dùng trong lượt này
+  meo: number; // Quạt của Mão, chỉ dùng trong lượt này
 };
 /** Chuyện vừa xảy ra ở lượt trước, để kể lại: lá sắp lật là gì, dừng có đúng lúc không. */
 export type VuaRoi = { loai: "chot" | "tan" | "cuoi"; diem: number; keTiep: number[]; seTan: boolean; soCon: number };
@@ -85,7 +85,7 @@ export const giaDoiHang = (v: Van) => SO.giaDoiHang + (v.cho?.doiHang ?? 0);
 export const giaBanLai = (gia: number) => Math.max(1, Math.floor(gia / 2));
 export const giaThat = (v: Van, gia: number) => (v.khach.some((k) => k.id === "ong-dia") && v.cho && !v.cho.daMua ? Math.max(1, Math.floor(gia / 2)) : gia);
 export const soLat = (v: Van) => SO.lat + (v.luot.phi ? 1 : 0);
-/** Quạt đang có: Quạt của hội cộng Quạt Mèo cho riêng lượt này. */
+/** Quạt đang có: Quạt của hội cộng Quạt Mão cho riêng lượt này. */
 export const soQuat = (v: Van) => v.quat + v.luot.meo;
 export const dungDuocQuat = (v: Van) => soQuat(v) > 0 && luatNay(v) !== "gio";
 
@@ -200,7 +200,7 @@ function ngoiVao(v: Van, id: number): Buoc[] {
     loc: la.hoa === "mai" ? SO_HOA.mai : 0,
   });
 
-  // 2. Tài của con. Khỉ mượn tài của con ngồi ngay trước.
+  // 2. Tài của con. Thân mượn tài của con ngồi ngay trước.
   const vai = la.so === 9 ? l.truoc : la.so;
   for (let i = 0; i < (la.hoa === "lan" ? 2 : 1); i++) {
     const g = { ghe: [ghe] };

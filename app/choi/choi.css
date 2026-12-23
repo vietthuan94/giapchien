@@ -213,11 +213,6 @@ button.la-bai.ghep { box-shadow: 0 0 0 3px #fff2d8, 0 3px 9px rgb(30 17 8 / 0.5)
 @media (hover: hover) { .chong:hover img { transform: translateY(-4px); } }
 .chong img { width: var(--w); border-radius: 6px; box-shadow: 0 0 0 1px var(--muc), 3px 3px 0 var(--be), 4px 4px 0 var(--muc); }
 .chong span { display: block; margin-top: 7px; font: 700 19px/1.2 var(--font-tieu-de), sans-serif; }
-.bo-tay { position: absolute; max-width: min(100%, 620px); padding: 0 12px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; color: #fff2d8; }
-.bo-tay p { width: 100%; text-align: center; font-size: 16px; }
-.an-goi-y { min-height: 32px; padding: 0 8px; border: 0; background: none; color: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
-.bo-san { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 14px 4px 9px; border: 1.5px solid #f3d9b6; border-radius: 9px; background: #5f260f; color: #fff2d8; font: 700 17px/1 var(--font-tieu-de), sans-serif; }
-.bo-san[aria-pressed="true"] { background: #ffe08a; border-color: #ffe08a; color: var(--muc); }
 .sap { --w: 54px; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; width: 175px; }
 .sap > span:first-child { width: 100%; text-align: center; font-size: 15px; }
 
@@ -440,12 +435,6 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
   .tay-bai .dau-hoa { right: auto; left: 3%; top: auto; bottom: 5%; width: 32%; }
   .xem-la { position: fixed; bottom: calc(min(24vw, 17dvh, 150px) * 1.65 + 100px); }
   .goi-y { left: 1%; gap: 1px; }
-  .bo-tay { place-self: start stretch; padding: 0 8px; gap: 5px; }
-  .bo-tay p { font-size: 14px; }
-  .bo-tay p.co { display: none; }
-  .bo-tay .an-goi-y { min-height: 28px; font-size: 14px; }
-  .bo-tay .bo-san { min-height: 36px; padding: 1px 9px 2px 6px; gap: 4px; font-size: 14px; }
-  .bo-san .dau-nhom { width: 23px; height: 23px; }
   .noi b { font-size: 19px; padding: 2px 8px 4px; }
   .nut-choi { gap: 10px; padding: 0 10px 10px; }
   .nut-choi .nut { min-width: 0; flex: 1; font-size: 18px !important; padding-inline: 8px; }
@@ -458,9 +447,6 @@ dl div { display: flex; justify-content: space-between; gap: 18px; padding: 9px 
   .o-tinh { padding-top: 5px; }
   .o-tinh h2 { height: 46px; }
   .o-bang { height: 28px; line-height: 28px; }
-  .bo-tay { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none; }
-  .bo-tay > * { flex: none; }
-  .bo-tay p { width: auto; }
   .tay-bai { margin-bottom: 14px; }
   .nut-choi { padding-bottom: 6px; }
   .nut-choi .nut { min-height: 46px; }

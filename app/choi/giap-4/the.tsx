@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent } from "react";
-import { CHAT, COMBO, HOA, PHEP, TEN_HANG, TEN_HANH, tenCon, type Chat, type Combo, type Hanh, type PhepId } from "../../../lib/giap4/du-lieu.ts";
+import { CHAT, COMBO, HOA, PHEP, TEN_HANG, TEN_HANH, tenChi, type Chat, type Combo, type Hanh, type PhepId } from "../../../lib/giap4/du-lieu.ts";
 import { KHACH } from "../../../lib/giap4/khach.ts";
 import type { La } from "../../../lib/giap4/van-choi.ts";
 import { HinhHoa } from "../hinh.tsx";
@@ -7,7 +7,7 @@ import { tranhCua } from "../kho-tranh.ts";
 import { anh, anhCon } from "../the-bai.tsx";
 
 const anHinh = (e: SyntheticEvent<HTMLImageElement>) => void (e.currentTarget.style.visibility = "hidden");
-export const tenLa = (l: La) => `${tenCon(l.so)} ${TEN_HANH[l.hanh]}`;
+export const tenLa = (l: La) => `${tenChi(l.so)} ${TEN_HANH[l.hanh]}`;
 const anhNen = (h: Hanh) => anh(`khung/nen/${h}.webp`);
 
 // ---------- Chữ có màu ----------
@@ -64,7 +64,7 @@ export function LaGiap({ la, lop = "", thu, bam, giu, chu, tat, chon, kieu }: {
         <img src={anhCon(la.so)} alt="" decoding="sync" draggable={false} />
       </span>
       <span className="thu-tu">{la.so}</span>
-      <span className="ten-la"><b>{tenCon(la.so)}</b><i>{TEN_HANH[la.hanh]}</i></span>
+      <span className="ten-la"><b>{tenChi(la.so)}</b><i>{TEN_HANH[la.hanh]}</i></span>
       {la.hoa && <span className="dau-hoa"><HinhHoa id={la.hoa} /></span>}
       {la.cong > 0 && <span className="cong-luc">+{la.cong}</span>}
     </>

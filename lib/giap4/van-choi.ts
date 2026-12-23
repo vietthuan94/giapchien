@@ -214,7 +214,7 @@ function danhBai(v: Van, ids: number[]): KetQua {
     }
     rutBai(v, soLaTay(v) - v.tay.length);
     meHoac(v);
-    // Ngựa đòi đủ 5 lá mà không còn đủ bài thì hết đường đi.
+    // Ngọ đòi đủ 5 lá mà không còn đủ bài thì hết đường đi.
     if (!v.tay.length || (g === 7 && v.tay.length < 5)) v.pha = "thua";
   }
   return kq;
@@ -409,7 +409,7 @@ export function viSaoKhong(v: Van, h: HanhDong): string | undefined {
   switch (h.t) {
     case "vaoMan": return canPha("chonMan");
     case "boQua": return canPha("chonMan") ?? (v.man === 2 ? "Không bỏ qua được màn Đêm" : undefined);
-    case "danh": return canPha("choi") ?? soLuong(h.la) ?? (gacMan(v) === 7 && h.la.length < 5 ? "Ngựa gác đêm bắt đánh đủ 5 lá" : undefined);
+    case "danh": return canPha("choi") ?? soLuong(h.la) ?? (gacMan(v) === 7 && h.la.length < 5 ? "Ngọ gác đêm bắt đánh đủ 5 lá" : undefined);
     case "doi": return canPha("choi") ?? (v.conDoi < 1 ? "Hết lần đổi" : soLuong(h.la));
     case "xepTay": return canPha("choi");
     case "nhanThuong": return canPha("tongKet");

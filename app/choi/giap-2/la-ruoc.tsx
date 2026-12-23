@@ -1,11 +1,11 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
-import { HOA as HOA_1, TEN_HANH, VONG_SINH, tenCon, type Hanh } from "../../../lib/giap/du-lieu.ts";
+import { HOA as HOA_1, TEN_HANH, VONG_SINH, tenChi, type Hanh } from "../../../lib/giap/du-lieu.ts";
 import { HOA } from "../../../lib/giap2/du-lieu.ts";
 import type { La } from "../../../lib/giap2/van-choi.ts";
 import { HinhHoa } from "../hinh.tsx";
 import { DauNhom, Noi, anh, anhCon } from "../the-bai.tsx";
 
-export const tenLa = (l: La) => `${tenCon(l.so)} ${TEN_HANH[l.hanh]}`;
+export const tenLa = (l: La) => `${tenChi(l.so)} ${TEN_HANH[l.hanh]}`;
 export const anhNen = (h: Hanh) => anh(`khung/nen/${h}.webp`);
 
 /** Nhấn giữ để xem lá. Buông tay sau khi giữ thì không tính là bấm. */
@@ -49,7 +49,7 @@ export function LaRuoc({ la, lop = "", doi, bam, giu, chu, tat, chon, kieu }: {
       <span className={`mat h-${la.hanh}`} style={{ backgroundImage: `url("${anhNen(la.hanh)}")` }}>
         <img src={anhCon(la.so)} alt="" decoding="sync" draggable={false} />
       </span>
-      <span className="ten-la"><i>{tenCon(la.so)}</i><b>{TEN_HANH[la.hanh]}</b></span>
+      <span className="ten-la"><i>{tenChi(la.so)}</i><b>{TEN_HANH[la.hanh]}</b></span>
       <span className={`dau-doi${doi ? " hop" : ""}`}><DauNhom loai="nhi" so={la.so} /></span>
       {la.hoa && <span className="dau-hoa"><HinhHoa id={la.hoa} /></span>}
       {la.cong > 0 && <span className="cong-luc">+{la.cong}</span>}

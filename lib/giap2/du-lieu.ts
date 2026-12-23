@@ -3,7 +3,7 @@
  * nhưng lối chơi khác hẳn: rước đoàn con giáp, lá sau phải là hành mà lá trước sinh ra.
  */
 import {
-  CON_GIAP, NAP_AM as NAP_AM_1, NHOM_NHI_HOP, TEN_HANH, tenChi, tenCon,
+  CON_GIAP, NAP_AM as NAP_AM_1, NHOM_NHI_HOP, TEN_HANH, tenChi,
   type ChucNangId, type GoiId, type Hang, type Hanh, type HoaId, type NapAmId, type NguHanhId,
 } from "../giap/du-lieu.ts";
 
@@ -53,7 +53,7 @@ export const CHUC_NANG: Record<ChucNangId, { hang: Hang; mota: string }> = {
   "dot-kich": { hang: "thuong", mota: `Lượt đầu tiên của mỗi màn +${S.dotKichKhi} Khí.` },
   "tay-tran": { hang: "thuong", mota: `Thêm ${S.tayTranDoi} lần đổi mỗi màn.` },
   "xoay-can-khon": { hang: "quy", mota: "Mỗi lượt, một chỗ nối trong đoàn được phép là hai lá cùng hành." },
-  "hoa-than": { hang: "hiem", mota: "Mọi lá Rồng nối được với bất kỳ lá nào." },
+  "hoa-than": { hang: "hiem", mota: "Mọi lá Thìn nối được với bất kỳ lá nào." },
   "chu-cuoi": { hang: "thuong", mota: "Đoàn bị đứt thì đoàn mới vẫn được tính một nửa số lá của đoàn cũ." },
   "dam-cuoi-chuot": { hang: "thuong", mota: `Mỗi đôi bạn +${S.chuotKhi} Khí.` },
   "trang-quynh": { hang: "thuong", mota: `Lượt đánh đúng 3 lá thì +${S.quynhLuc} Lực và +${S.quynhKhi} Khí.` },
@@ -136,7 +136,7 @@ const MO_TA: Record<TacDung, (n: NapAm) => string> = {
   mocDem: (n) => `Mốc điểm màn Đêm giảm ${n.so}%.`,
   lucHanh: (n) => `Mỗi lá ${TEN_HANH[n.hanh]} đánh ra +${n.so} Lực.`,
   khiHanh: (n) => `Mỗi lá ${TEN_HANH[n.hanh]} đánh ra +${n.so} Khí.`,
-  khiCon: (n) => `Mỗi lá ${n.con.map(tenCon).join(" hoặc ")} đánh ra +${n.so} Khí.`,
+  khiCon: (n) => `Mỗi lá ${n.con.map(tenChi).join(" hoặc ")} đánh ra +${n.so} Khí.`,
   lucDanh: (n) => `Mỗi lượt +${n.so} Lực.`,
   khiDem: (n) => `Ở màn Đêm, mỗi lượt +${n.so} Khí.`,
   khiCuoi: (n) => `Lượt cuối cùng của mỗi màn +${n.so} Khí.`,

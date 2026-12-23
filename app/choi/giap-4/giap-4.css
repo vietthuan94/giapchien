@@ -83,7 +83,6 @@
 .tich-no .noi { position: static; translate: 0; animation: none; }
 @keyframes tich-no { from { transform: scale(0.4) rotate(-7deg); opacity: 0; } }
 .bo-qua-dien { position: absolute; bottom: 4px; color: #f6dfb8; font-size: 15px; }
-.giap4 .bo-san { padding-left: 14px; }
 
 /* ---------- Chợ, gói, phép ---------- */
 .giap4 .hang { min-width: 0; }

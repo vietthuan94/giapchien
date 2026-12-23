@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { CON_GIAP, HOA as HOA_1, tenCon } from "../../../lib/giap/du-lieu.ts";
+import { CON_GIAP, HOA as HOA_1, tenChi } from "../../../lib/giap/du-lieu.ts";
 import {
   CON, DS_KHACH, GOI, HANG_GHE, HOA, HOI, KHACH, LUAT, NEN_HANG, SO, TEN_MUA, TEN_THANG, hangCua, type Hoa3,
 } from "../../../lib/giap3/du-lieu.ts";
@@ -351,7 +351,7 @@ function VaoHoi({ van, gui }: { van: Van; gui: Gui }) {
         <p>{h.mota}</p>
         <p className="moc-man">Cần <b>{so(mocThang(van))}</b> điểm trong {SO.luot + (van.khach.some((k) => k.id === "thach-sanh") ? 1 : 0) - (luat === "voi" ? 1 : 0)} lượt</p>
         {luat
-          ? <p className="vh-luat"><b>{LUAT[luat].ten}.</b> {LUAT[luat].mota}{van.gheGay.length > 0 && ` Lần này là ghế ${van.gheGay.map(tenCon).join(", ")}.`}</p>
+          ? <p className="vh-luat"><b>{LUAT[luat].ten}.</b> {LUAT[luat].mota}{van.gheGay.length > 0 && ` Lần này là ghế ${van.gheGay.map(tenChi).join(", ")}.`}</p>
           : <p className="vh-truoc">Hội lớn cuối mùa sẽ gặp <b>{LUAT[van.luat[sapToi]].ten}</b>: {LUAT[van.luat[sapToi]].mota}</p>}
         <button className="nut do to-nut" onClick={() => gui({ t: "vaoHoi" })}>Mở hội</button>
         <ol className="nam" aria-label={`Tháng ${van.thang + 1} trong 12`}>{TEN_THANG.map((t, i) => <li key={t} className={`${i < van.thang ? "qua" : i === van.thang ? "nay" : ""}${i % 3 === 2 ? " lon" : ""}`} />)}</ol>
@@ -366,9 +366,9 @@ const MA_THANG = ["thang-gieng", "thang-hai", "thang-ba", "thang-tu", "thang-nam
 function Ghe({ so: s, ngoi, muon, lop = "", chu, cap = 0, kieu }: { so: number; ngoi?: boolean; muon?: number; lop?: string; chu?: string; cap?: number; kieu?: CSSProperties }) {
   const con = muon ?? s;
   return (
-    <span className={`ghe g-${NEN_HANG[hangCua(s)]}${ngoi ? " ngoi-roi" : ""} ${lop}`} style={{ ...kieu, "--nen": `url("${nenHang(s)}")` } as CSSProperties} role="img" aria-label={`Ghế ${tenCon(s)}${ngoi ? `, ${tenCon(con)} đang ngồi` : ", còn trống"}`}>
+    <span className={`ghe g-${NEN_HANG[hangCua(s)]}${ngoi ? " ngoi-roi" : ""} ${lop}`} style={{ ...kieu, "--nen": `url("${nenHang(s)}")` } as CSSProperties} role="img" aria-label={`Ghế ${tenChi(s)}${ngoi ? `, ${tenChi(con)} đang ngồi` : ", còn trống"}`}>
       <span className="ghe-mat"><img src={hinhCon(con)} alt="" draggable={false} /></span>
-      <b>{tenCon(con)}{cap > 0 && <i>{cap + 1}</i>}</b>
+      <b>{tenChi(con)}{cap > 0 && <i>{cap + 1}</i>}</b>
       {chu && <Noi chu={chu} />}
     </span>
   );
@@ -441,7 +441,7 @@ function SanHoi({ van, dien, khoa, gui, moiVao }: { van: Van; dien?: Dien; khoa:
           return <Ghe key={g} so={g} ngoi={!!la} muon={la?.so} lop={lop} cap={la && luatNay(van) !== "co" ? van.cap[la.so] : 0} chu={nay && buoc!.loai === "la" ? buoc!.chu : undefined} kieu={{ "--tt": l.thuTu.indexOf(g) } as CSSProperties} />;
         })}
         {buoc && buoc.loai !== "la" && buoc.loai !== "khach" && <p className={`hoan-ho ${buoc.loai}`} key={dien!.i}>{buoc.loai === "hang" ? "Kinh! Kín hàng" : buoc.loai === "cot" ? "Kín cột" : buoc.loai === "tron" ? "Trọn mười hai con giáp!" : LUAT[luatNay(van)!].ten} <b>{buoc.chu}</b></p>}
-        {xong && dien!.ket.loai === "tan" && <p className="hoan-ho tan">Tan hội! <b>{dien!.ket.diem ? `Chó giữ được ${so(dien!.ket.diem)} điểm` : "Mất điểm lượt này"}</b></p>}
+        {xong && dien!.ket.loai === "tan" && <p className="hoan-ho tan">Tan hội! <b>{dien!.ket.diem ? `Tuất giữ được ${so(dien!.ket.diem)} điểm` : "Mất điểm lượt này"}</b></p>}
         {xong && dien!.ket.loai === "cuoi" && <p className="hoan-ho cot">Chú Cuội chối: chưa tan! <b>{so(dien!.ket.diem)} điểm</b></p>}
       </div>
 
@@ -451,7 +451,7 @@ function SanHoi({ van, dien, khoa, gui, moiVao }: { van: Van; dien?: Dien; khoa:
             {laMo.map((x, i) => (
               <LaHoi
                 key={`${x.id}.${soQuat(van)}`} so={x.so} la={x} cap={van.cap[x.so]} ran={10 + van.ran} kieu={{ "--i": i } as CSSProperties}
-                lop={ngoiDuoc[i] === undefined ? "trung" : kin(ngoiDuoc[i]) ? "kin" : ""} nhan={ngoiDuoc[i] === undefined ? "Trùng" : kin(ngoiDuoc[i]) ? "Kín hàng" : ngoiDuoc[i] !== x.so ? `Ghế ${tenCon(ngoiDuoc[i]!)}` : undefined}
+                lop={ngoiDuoc[i] === undefined ? "trung" : kin(ngoiDuoc[i]) ? "kin" : ""} nhan={ngoiDuoc[i] === undefined ? "Trùng" : kin(ngoiDuoc[i]) ? "Kín hàng" : ngoiDuoc[i] !== x.so ? `Ghế ${tenChi(ngoiDuoc[i]!)}` : undefined}
                 bam={tan ? undefined : () => gui({ t: "ngoi", la: x.id })} tat={ngoiDuoc[i] === undefined}
               />
             ))}
@@ -467,7 +467,7 @@ function SanHoi({ van, dien, khoa, gui, moiVao }: { van: Van; dien?: Dien; khoa:
                 <div className={`vua-roi${vua.seTan ? " may" : ""}`}>
                   <p>{vua.loai === "tan" ? <>Lượt trước <b>tan hội</b>{vua.diem ? `, giữ được ${so(vua.diem)} điểm.` : ", mất trắng."}</> : <>Lượt trước được <b>{so(vua.diem)}</b> điểm.</>}</p>
                   {vua.keTiep.length > 0 && (
-                    <p className="ke-tiep"><span>{vua.keTiep.map((id) => <img key={id} src={hinhCon(laTheoId(van, id).so)} alt={tenCon(laTheoId(van, id).so)} />)}</span>{vua.seTan ? <b>Lật nữa là tan. Chốt đúng lúc!</b> : <span>Nếu lật nữa thì vẫn chưa tan.</span>}</p>
+                    <p className="ke-tiep"><span>{vua.keTiep.map((id) => <img key={id} src={hinhCon(laTheoId(van, id).so)} alt={tenChi(laTheoId(van, id).so)} />)}</span>{vua.seTan ? <b>Lật nữa là tan. Chốt đúng lúc!</b> : <span>Nếu lật nữa thì vẫn chưa tan.</span>}</p>
                   )}
                 </div>
               ) : !day && (
@@ -477,7 +477,7 @@ function SanHoi({ van, dien, khoa, gui, moiVao }: { van: Van; dien?: Dien; khoa:
                   <p className="nguy-chu">{MUC[Math.max(0, muc)][1]}{p > 0.02 && (quat ? `, còn ${soQuat(van)} Quạt đỡ` : ", không còn Quạt đỡ")}</p>
                 </div>
               )}
-              {thay && <p className="thay-truoc"><img src={hinhCon(thay.so)} alt="" /><span>Tiên Tri thấy: <b>{tenCon(thay.so)}</b></span></p>}
+              {thay && <p className="thay-truoc"><img src={hinhCon(thay.so)} alt="" /><span>Tiên Tri thấy: <b>{tenChi(thay.so)}</b></span></p>}
             </div>
           </div>
         )}
@@ -622,7 +622,7 @@ function HangBan({ hinh, ten, mota, gia, goc, ban, loi, mua }: { hinh: ReactNode
 }
 
 const HinhCo = ({ so: s }: { so: number }) => <span className="hinh-co" style={{ backgroundImage: `url("${nenHang(s)}")` }}><img src={hinhCon(s)} alt="" /></span>;
-const moTaCo = (van: Van, s: number) => <>Lên cấp {van.cap[s] + 2}: mỗi lần {tenCon(s)} ngồi vào có thêm <ToMau chu={`+${SO.capLuc} Lực, +${SO.capKhi} Khí`} />.</>;
+const moTaCo = (van: Van, s: number) => <>Lên cấp {van.cap[s] + 2}: mỗi lần {tenChi(s)} ngồi vào có thêm <ToMau chu={`+${SO.capLuc} Lực, +${SO.capKhi} Khí`} />.</>;
 
 function Cho({ van, gui }: { van: Van; gui: Gui }) {
   const c = van.cho!;
@@ -638,7 +638,7 @@ function Cho({ van, gui }: { van: Van; gui: Gui }) {
       <div className="quay">
         {c.mon.map((m) => (
           <HangBan
-            key={m.ma} hinh={m.loai === "khach" ? <TheChucNang id={m.id} /> : <HinhCo so={m.so} />} ten={m.loai === "khach" ? tenKhach(m.id) : `Cỗ cho ${tenCon(m.so)}`}
+            key={m.ma} hinh={m.loai === "khach" ? <TheChucNang id={m.id} /> : <HinhCo so={m.so} />} ten={m.loai === "khach" ? tenKhach(m.id) : `Cỗ cho ${tenChi(m.so)}`}
             mota={m.loai === "khach" ? <ToMau chu={KHACH[m.id].mota} /> : m.ban ? `Đã lên cấp ${van.cap[m.so] + 1}.` : moTaCo(van, m.so)}
             gia={giaThat(van, m.gia)} goc={m.gia} ban={m.ban} loi={viSaoKhong(van, { t: "mua", ma: m.ma })} mua={() => gui({ t: "mua", ma: m.ma })}
           />
@@ -678,8 +678,8 @@ function MoGoi({ van, gui }: { van: Van; gui: Gui }) {
         <div className="nut-hang">
           {boQua}
           {tien
-            ? <button className="nut do" disabled={!l} onClick={() => l && gui({ t: "tienLa", la: l.id })}>{l ? `Tiễn 1 lá ${tenCon(l.so)}` : "Tiễn"}</button>
-            : <button className="nut do" disabled={!hoa || !l} onClick={() => hoa && l && gui({ t: "ganHoa", hoa, la: l.id })}>{hoa && l ? `Gắn ${HOA_1[hoa].ten} lên ${tenCon(l.so)}` : "Gắn hoa"}</button>}
+            ? <button className="nut do" disabled={!l} onClick={() => l && gui({ t: "tienLa", la: l.id })}>{l ? `Tiễn 1 lá ${tenChi(l.so)}` : "Tiễn"}</button>
+            : <button className="nut do" disabled={!hoa || !l} onClick={() => hoa && l && gui({ t: "ganHoa", hoa, la: l.id })}>{hoa && l ? `Gắn ${HOA_1[hoa].ten} lên ${tenChi(l.so)}` : "Gắn hoa"}</button>}
         </div>
         {!tien && hoa && l?.hoa && <p className="thay-hoa">Sẽ thay {HOA_1[l.hoa].ten} đang có.</p>}
       </section>
@@ -689,9 +689,9 @@ function MoGoi({ van, gui }: { van: Van; gui: Gui }) {
     <section className="mo-goi">
       <h2>{GOI[g.id].ten}: chọn 1</h2>
       <div className="quay">
-        {g.co.map((s) => <article key={s} className="hang mo"><HinhCo so={s} /><div><h3>{tenCon(s)}</h3><p>{moTaCo(van, s)}</p><button className="nut do" onClick={() => gui({ t: "anCo", so: s })}>Đãi {tenCon(s)}</button></div></article>)}
+        {g.co.map((s) => <article key={s} className="hang mo"><HinhCo so={s} /><div><h3>{tenChi(s)}</h3><p>{moTaCo(van, s)}</p><button className="nut do" onClick={() => gui({ t: "anCo", so: s })}>Đãi {tenChi(s)}</button></div></article>)}
         {g.laMoi.map((l) => (
-          <article key={l.id} className="hang mo"><LaHoi so={l.so} la={l} /><div><h3>{tenCon(l.so)}</h3><p><ToMau chu={CON[l.so].tai} /></p>{l.hoa && <p><b>{HOA_1[l.hoa].ten}.</b> <ToMau chu={HOA[l.hoa].mota} /></p>}<button className="nut do" onClick={() => gui({ t: "themLa", la: l.id })}>Thêm vào bộ</button></div></article>
+          <article key={l.id} className="hang mo"><LaHoi so={l.so} la={l} /><div><h3>{tenChi(l.so)}</h3><p><ToMau chu={CON[l.so].tai} /></p>{l.hoa && <p><b>{HOA_1[l.hoa].ten}.</b> <ToMau chu={HOA[l.hoa].mota} /></p>}<button className="nut do" onClick={() => gui({ t: "themLa", la: l.id })}>Thêm vào bộ</button></div></article>
         ))}
       </div>
       {boQua}
@@ -803,7 +803,7 @@ function Luat() {
       <p>Ngồi kín 4 ghế cùng hàng thì Khí nhân {SO.nhanHang}, giống như kêu “Kinh!” trong lô tô. Đủ cả 12 con thì nhân thêm {SO.nhanTron} lần nữa.</p>
       <h3>Tài của mười hai con</h3>
       <ul className="tai-con">
-        {CON_GIAP.map((c, i) => <li key={c.con}><span className="hinh-co" style={{ backgroundImage: `url("${nenHang(i + 1)}")` }}><img src={hinhCon(i + 1)} alt="" /></span><p><b>{c.con}, {CON[i + 1].biet.toLowerCase()}.</b> <ToMau chu={CON[i + 1].tai} /></p></li>)}
+        {CON_GIAP.map((c, i) => <li key={c.chi}><span className="hinh-co" style={{ backgroundImage: `url("${nenHang(i + 1)}")` }}><img src={hinhCon(i + 1)} alt="" /></span><p><b>{c.chi}, {CON[i + 1].biet.toLowerCase()}.</b> <ToMau chu={CON[i + 1].tai} /></p></li>)}
       </ul>
       <h3>Đi chợ</h3>
       <p>Nhân vật dân gian ngồi lên chiếu, tối đa {SO.choChieu}, giúp suốt ván. Cỗ làm một con lên cấp. Hoa gắn lên lá để lá mạnh hơn. Tiễn bớt lá thì ít bị trùng.</p>

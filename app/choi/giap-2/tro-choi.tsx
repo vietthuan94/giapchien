@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import {
-  CHUC_NANG as CHUC_NANG_1, HOA as HOA_1, LA_NGU_HANH, NHOM_NHI_HOP, TEN_HANH, TEN_MAN, VONG_SINH, hanhSinhRa, tenCon, type Hanh, type HoaId,
+  CHUC_NANG as CHUC_NANG_1, HOA as HOA_1, LA_NGU_HANH, NHOM_NHI_HOP, TEN_HANH, TEN_MAN, VONG_SINH, hanhSinhRa, tenChi, type Hanh, type HoaId,
 } from "../../../lib/giap/du-lieu.ts";
 import {
   BOSS, CHUC_NANG, DS_NAP_AM, GIA_NAP_AM, GOI, HOA, NAP_AM, QUA, SO, conCungDau, dauCua, motaNguHanh,
 } from "../../../lib/giap2/du-lieu.ts";
 import {
-  baLaSapRut, bossChang, giaBanLai, giaDoiHang, giaThat, goiYDoan, gocLuot, laDem, laTheoId, lam, mocHienTai, mocMan, noiMoiLa, themLa, tenKhach, vanMoi, viSaoKhong, xetDoan,
+  baLaSapRut, bossChang, giaBanLai, giaDoiHang, giaThat, gocLuot, laDem, laTheoId, lam, mocHienTai, mocMan, noiMoiLa, themLa, tenKhach, vanMoi, viSaoKhong, xetDoan,
   type HanhDong, type KetQua, type La, type Mon, type Van,
 } from "../../../lib/giap2/van-choi.ts";
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not } from "../am-thanh.ts";
@@ -265,7 +265,7 @@ function BangBen({ van, dien, chon, moBang, tieng, doiTieng }: { van: Van; dien?
           {boss.map((b) => (
             <div key={b} className={giai(b) ? "giai" : ""}>
               <img src={anhCon(b)} alt="" />
-              <p><b>{tenCon(b)} gác đêm.</b> {luatBoss(van, b)} <em>Có <DauNhom loai="nhi" so={b} /> trong lượt thì được tha.</em></p>
+              <p><b>{tenChi(b)} gác đêm.</b> {luatBoss(van, b)} <em>Có <DauNhom loai="nhi" so={b} /> trong lượt thì được tha.</em></p>
             </div>
           ))}
         </div>
@@ -336,9 +336,9 @@ function ChonMan({ van, gui }: { van: Van; gui: Gui }) {
             <p className="thuong">Thưởng {SO.thuongMan[i]} Lộc</p>
             {i === 2 && (
               <div className="gac">
-                <div className="con-gac">{boss.map((b) => <img key={b} src={anhCon(b)} alt={`${tenCon(b)} gác đêm`} />)}</div>
+                <div className="con-gac">{boss.map((b) => <img key={b} src={anhCon(b)} alt={`${tenChi(b)} gác đêm`} />)}</div>
                 {boss.map((b) => (
-                  <p key={b}><b>{tenCon(b)} gác đêm.</b> {luatBoss(van, b)} Lượt nào có lá mang dấu <DauNhom loai="nhi" so={b} /> ({conCungDau(b).map(tenCon).join(", ")}) thì được tha luật này.</p>
+                  <p key={b}><b>{tenChi(b)} gác đêm.</b> {luatBoss(van, b)} Lượt nào có lá mang dấu <DauNhom loai="nhi" so={b} /> ({conCungDau(b).map(tenChi).join(", ")}) thì được tha luật này.</p>
                 ))}
               </div>
             )}
@@ -419,13 +419,6 @@ function BanChoi({ van, dien, chon, setChon, gui, nhan, xep, doiXep, moBo }: {
     setChon(i === 0 ? chon.slice(1) : chon.slice(0, i));
     keuChon();
   };
-  const goiY = () => {
-    const hay = goiYDoan(van, chon);
-    if (hay.length > chon.length) {
-      setChon(hay);
-      not(hay.length);
-    } else nhan("Không nối dài hơn được, thử Đổi bài");
-  };
   const doi = () => {
     if (!bo) return setBo([]);
     if (gui({ t: "doi", la: bo })) setBo(undefined);
@@ -472,7 +465,7 @@ function BanChoi({ van, dien, chon, setChon, gui, nhan, xep, doiXep, moBo }: {
         {laGiu && (
           <div className="xem-la" role="status">
             <h3>{tenLa(laGiu)}</h3>
-            <p>Bạn với {conCungDau(laGiu.so).map(tenCon).join(", ")}. Sinh ra {TEN_HANH[hanhSinhRa(laGiu.hanh)]}.{laGiu.cong > 0 && ` Đã thêm ${laGiu.cong} Lực.`}</p>
+            <p>Bạn với {conCungDau(laGiu.so).map(tenChi).join(", ")}. Sinh ra {TEN_HANH[hanhSinhRa(laGiu.hanh)]}.{laGiu.cong > 0 && ` Đã thêm ${laGiu.cong} Lực.`}</p>
             <p>{laGiu.hoa ? <><b>{HOA_1[laGiu.hoa].ten}.</b> <ToMau chu={HOA[laGiu.hoa].mota} /></> : "Lá này chưa có hoa."}</p>
           </div>
         )}
@@ -498,7 +491,6 @@ function BanChoi({ van, dien, chon, setChon, gui, nhan, xep, doiXep, moBo }: {
           <>
             <button className="nut" disabled={!!dien || van.conDoi < 1} onClick={doi}>Đổi bài<small>còn {van.conDoi} lần</small></button>
             <div className="xep">
-              <button disabled={!!dien} onClick={goiY}>Gợi ý</button>
               <button disabled={!!dien} onClick={doiXep}>{xep === "hanh" ? "Xếp theo đôi" : "Xếp theo hành"}</button>
             </div>
             <button className="nut do" disabled={!!dien || !chon.length} onClick={() => gui({ t: "danh", la: chon })}>Đánh<small>còn {van.conDanh - (dien ? 1 : 0)} lượt</small></button>
@@ -792,7 +784,7 @@ function Luat() {
       <p><b>Điểm = Lực × Khí.</b> Mỗi lượt có sẵn {SO.lucLuot} Lực, mỗi lá thêm {SO.lucLa} Lực. <b>Khí là số lá của cả đoàn</b>, kể cả các lượt trước.</p>
       <p><b>Trọn vòng:</b> cứ đi đủ {SO.vong} lá là khép một vòng ngũ hành, lượt đó Khí nhân {SO.nhanVong}. Ô ghi ×{SO.nhanVong} trên bàn cho biết lá nào khép vòng.</p>
       <p><b>Đôi bạn:</b> hai lá cùng dấu tròn trong một lượt được thêm {SO.lucDoi} Lực.</p>
-      <span className="cac-nhom">{NHOM_NHI_HOP.map((n) => <span key={n[0]}><DauNhom loai="nhi" so={n[0]} />{n.map(tenCon).join(", ")}</span>)}</span>
+      <span className="cac-nhom">{NHOM_NHI_HOP.map((n) => <span key={n[0]}><DauNhom loai="nhi" so={n[0]} />{n.map(tenChi).join(", ")}</span>)}</span>
       <p className="phu">Ví dụ: đoàn đang có 5 lá, bạn nối tiếp thêm 5 lá có một đôi bạn. Lực là 20 + 50 + 20 = 90. Khí là 10, trọn vòng nên thành 20. Lượt đó được 1.800 điểm.</p>
       <h3>Qua màn và đi chợ</h3>
       <p>Có {SO.lanDanh} lượt đánh và {SO.lanDoi} lần đổi bài để đủ điểm của màn. Đủ điểm là qua màn ngay, thiếu thì ván kết thúc.</p>
