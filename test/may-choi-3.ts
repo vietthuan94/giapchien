@@ -1,5 +1,5 @@
 /** Máy chơi thử Giáp 3, dùng để đo độ khó và dò lỗi luật. Máy không nhìn trộm con sắp tới cổng. */
-import { cachVao, conGo, conGoi, giaThat, laTheoId, lam, mocThang, vaoDuoc, vanMoi, viSaoKhong, type HanhDong, type Van } from "../lib/giap3/van-choi.ts";
+import { cachVao, conGo, conGoi, conQuat, giaThat, laTheoId, lam, mocThang, vaoDuoc, vanMoi, viSaoKhong, type HanhDong, type Van } from "../lib/giap3/van-choi.ts";
 import { DUONG } from "../lib/giap3/du-lieu.ts";
 import { KHACH, banCungTich, type LeId } from "../lib/giap3/khach.ts";
 
@@ -26,7 +26,7 @@ function giaTri(v: Van): number {
 }
 
 /** Cách đi tốt nhất trong các bước thấy được: gọi một con, hoặc gỡ một con rồi gọi. */
-function nuocKha(v: Van): HanhDong {
+function nuocKha(v: Van, rnd: () => number): HanhDong {
   const goi = (x: Van): [HanhDong, number][] => vaoDuoc(x).map((la) => {
     const the = cachVao(x, laTheoId(x, la))!.the;
     return [{ t: "ngoi", la } as HanhDong, giaTri(lam(x, { t: "ngoi", la }).van) * (the ? 0.93 : 1)];
@@ -39,6 +39,23 @@ function nuocKha(v: Van): HanhDong {
       const tot = Math.max(0, ...goi(sau).map((x) => x[1]));
       if (tot) ds.push([{ t: "go", ghe }, tot * 0.97]);
     }
+  }
+  // Quạt thì được gì: đoán bằng cách bốc thử mấy lần trong các lá chưa tới cổng.
+  if (conQuat(v)) {
+    const tranh = v.luot.cong.map((id) => laTheoId(v, id).so);
+    let tong = 0;
+    for (let i = 0; i < 6; i++) {
+      const x = structuredClone(v);
+      const con = x.luot.xap.filter((id) => !tranh.includes(laTheoId(x, id).so));
+      x.luot.cong = [];
+      while (x.luot.cong.length < tranh.length && con.length) {
+        const [id] = con.splice(Math.floor(rnd() * con.length), 1);
+        if (!x.luot.cong.some((y) => laTheoId(x, y).so === laTheoId(x, id).so)) x.luot.cong.push(id);
+      }
+      x.luot.xap = [...v.luot.cong, ...x.luot.xap.filter((id) => !x.luot.cong.includes(id))];
+      tong += Math.max(nay * 0.8, ...goi(x).map((y) => y[1]));
+    }
+    ds.push([{ t: "quat" }, (tong / 6) * 0.95]);
   }
   const tot = ds.sort((a, b) => b[1] - a[1])[0];
   // Còn lượt gỡ mà không dùng thì cũng mất, nên chịu kém đi một chút để đổi cổng tìm con khác.
@@ -58,10 +75,12 @@ export function buocMay(v: Van, kieu: Kieu, rnd: () => number): HanhDong {
     case "choi": {
       const l = v.luot;
       if (l.thuTu.length && diemChot(v) >= mocThang(v) - v.diem) return { t: "chot" };
-      if (kieu === "kha") return nuocKha(v);
+      if (kieu === "kha") return nuocKha(v, rnd);
       const duoc = vaoDuoc(v);
       const trong = duoc.filter((la) => !cachVao(v, laTheoId(v, la))!.the);
+      if (kieu === "bua" && conQuat(v) && rnd() < 0.2) return { t: "quat" };
       if (kieu === "moi") {
+        if (!trong.length && conGoi(v) && conQuat(v)) return { t: "quat" };
         const du = trong.find((la) => lam(v, { t: "ngoi", la }).van.luot.hang > l.hang);
         if (du !== undefined) return { t: "ngoi", la: du };
       }

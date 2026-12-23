@@ -66,6 +66,7 @@ const gopCua = (v: Van): Gop[] => v.luot.thuTu.map((g) => v.luot.gop[g]);
 /** Số lần gỡ và số con còn gọi được trong lượt này. Ngọ không tốn lượt gọi, gỡ một con thì được gọi con khác. */
 export const conGo = (v: Van) => (luatNay(v) === "gio" ? Math.max(0, 1 - v.luot.daGo) : Math.max(0, SO.go + themKhung(v, "go") + gopCua(v).reduce((t, g) => t + g.go, 0) - v.luot.daGo));
 export const conGoi = (v: Van) => Math.max(0, SO.goi + themKhung(v, "goi") - gopCua(v).filter((g) => g.vai !== 7).length);
+export const conQuat = (v: Van) => Math.max(0, SO.quat - (v.luot.daQuat ?? 0));
 /** Tài mà con này sẽ trổ: Thân mượn tài của con ngồi ngay trước. */
 const vaiLa = (v: Van, l: La): number => (l.so === 9 ? gopCua(v).at(-1)?.vai ?? 9 : l.so);
 
@@ -196,6 +197,15 @@ function buCong(v: Van, cho = v.luot.cong.length, tranh: number[] = [], toiDa = 
 function duoi(v: Van, ids: number[]) {
   v.luot.cong = v.luot.cong.filter((id) => !ids.includes(id));
   v.luot.xap.unshift(...ids);
+}
+
+/** Quạt: cả cổng đi về cuối hàng, các loài khác tới thay. Bộ bài quá ít loài thì loài cũ mới được quay lại. */
+function quat(v: Van) {
+  const cu = v.luot.cong;
+  duoi(v, cu);
+  buCong(v, 0, cu.map((id) => laTheoId(v, id).so));
+  buCong(v);
+  v.luot.daQuat = (v.luot.daQuat ?? 0) + 1;
 }
 
 const soChu = (n: number) => n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
@@ -428,7 +438,7 @@ const tieu = (v: Van, loc: number) => {
 // ---------- Hành động ----------
 
 export type HanhDong =
-  | { t: "vaoHoi"; le: LeId } | { t: "ngoi"; la: number } | { t: "go"; ghe: number } | { t: "chot" } | { t: "nhanThuong" } | { t: "sangNam" }
+  | { t: "vaoHoi"; le: LeId } | { t: "ngoi"; la: number } | { t: "go"; ghe: number } | { t: "quat" } | { t: "chot" } | { t: "nhanThuong" } | { t: "sangNam" }
   | { t: "mua"; ma: number } | { t: "muaGoi"; ma: number } | { t: "doiHang" } | { t: "roiCho" }
   | { t: "anCo"; so: number } | { t: "themLa"; la: number } | { t: "lamLa"; la: number[]; hoa?: Hoa3; mau?: Mau } | { t: "boGoi" }
   | { t: "banKhach"; ma: number } | { t: "xepKhach"; ma: number[] };
@@ -448,6 +458,7 @@ export function viSaoKhong(v: Van, h: HanhDong): string | undefined {
       return cachVao(v, la) ? undefined : gheCho(v, la) === undefined ? (v.gheGay.includes(la.so) ? "Ghế này bị gãy" : "Ghế này đã có con ngồi, mà hết lần gỡ") : `Đủ ${SO.goi} con rồi, gỡ bớt 1 con mới gọi thêm được`;
     }
     case "go": return canPha("choi") ?? (v.luot.ghe[h.ghe] === undefined ? "Ghế này đang trống" : conGo(v) < 1 ? "Hết lần gỡ" : undefined);
+    case "quat": return canPha("choi") ?? (conQuat(v) < 1 ? "Hết lần quạt" : undefined);
     case "chot": return canPha("choi") ?? (!v.luot.thuTu.length ? "Chưa có con nào vào hội" : undefined);
     case "nhanThuong": return canPha("tongKet");
     case "sangNam": return canPha("thang");
@@ -484,6 +495,7 @@ export function lam(cu: Van, h: HanhDong): { van: Van; ket?: Ket; loi?: string }
   switch (h.t) {
     case "vaoHoi": batDauHoi(v, h.le); break;
     case "go": goRa(v, h.ghe); tinhSan(v); break;
+    case "quat": quat(v); break;
     case "ngoi": ket = { loai: "ngoi", buoc: ngoiVao(v, h.la), diem: 0 }; break;
     case "chot": {
       const k = tinhChot(v);

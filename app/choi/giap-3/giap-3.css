@@ -131,14 +131,13 @@ button.la-hoi.chon { box-shadow: 0 0 0 4px #ffcf5c, 0 6px 14px rgb(30 17 8 / 0.5
 .giap3 .loi-nhac b { color: #ffe08a; }
 .giap3 .loi-nhac:has(b) { display: block; }
 
-.giap3 .nut-choi { grid-area: nut; display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; padding: 0; }
+.giap3 .nut-choi { grid-area: nut; display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 12px; padding: 0; }
 .giap3 .nut-choi .nut { min-width: 0; min-height: 68px; padding-inline: 6px; white-space: nowrap; }
 .nut.chot { background: var(--khi); color: #fff !important; }
 .nut.chot.du { background: #ffcf5c; color: var(--muc) !important; animation: thinh 0.9s infinite; }
-.nut.quat { position: relative; }
-.nut.quat > svg, .nut.quat > img { display: inline-block; width: 24px; height: 24px; object-fit: contain; vertical-align: -5px; margin-right: 5px; }
+:is(.nut.go, .nut.quat) > :is(svg, img) { display: inline-block; width: 24px; height: 24px; object-fit: contain; vertical-align: -5px; margin-right: 5px; }
 @keyframes thinh { 0%, 60%, 100% { transform: none; } 20% { transform: scale(1.025); } }
-.nut.quat.goi { background: #ffcf5c; animation: thinh 0.6s infinite; }
+.nut.go.goi { background: #ffcf5c; animation: thinh 0.6s infinite; }
 
 /* ---------- Bảng bên ---------- */
 .mua0 { background: #6f7f2c; color: #fff8e4; }
@@ -332,7 +331,7 @@ img.hinh-goi { object-fit: contain; }
   .dang-tich { font-size: 11px; padding: 0 4px 1px; bottom: auto; top: -4px; }
   .giap3 .nut-choi { gap: 9px; }
   .giap3 .nut-choi .nut { min-height: 54px; font-size: 18px !important; }
-  .nut.quat > svg, .nut.quat > img { width: 20px; height: 20px; vertical-align: -4px; margin-right: 3px; }
+  :is(.nut.go, .nut.quat) > :is(svg, img) { width: 20px; height: 20px; vertical-align: -4px; margin-right: 3px; }
 
   .ba-hoa { gap: 7px; }
   .o-hoa { --w: 44px; grid-template-columns: 1fr; gap: 5px; align-content: start; justify-items: center; padding: 7px 5px 9px; text-align: center; font-size: 13px !important; line-height: 1.25; }

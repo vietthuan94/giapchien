@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DS_LUAT, DS_MAU, DUONG, SO, TAI, type Mau } from "../lib/giap3/du-lieu.ts";
 import { DS_KHACH, DS_LE, DS_TICH, KHACH, LE, TICH, type LeId } from "../lib/giap3/khach.ts";
-import { cachVao, conGo, conGoi, gheCho, laTheoId, lam, laThayTruoc, luatNay, mocThang, soCong, vaoDuoc, vanMoi, type HanhDong, type Van } from "../lib/giap3/van-choi.ts";
+import { cachVao, conGo, conGoi, conQuat, gheCho, laTheoId, lam, laThayTruoc, luatNay, mocThang, soCong, vaoDuoc, vanMoi, type HanhDong, type Van } from "../lib/giap3/van-choi.ts";
 import { choiVan } from "./may-choi-3.ts";
 
 const lamDuoc = (v: Van, h: HanhDong) => {
@@ -155,6 +155,25 @@ test("con trùng vào thế chỗ con cũ, tốn 1 lần gỡ, không tốn lư�
   assert.deepEqual([conGo(r), conGoi(r)], [SO.go - 1, conGoi(v)]);
   s.luot.daGo = 9;
   assert.ok(lam(s, { t: "ngoi", la: id }).loi);
+});
+
+test("quạt đổi cả 3 con ngoài cổng, mỗi lượt 2 lần, không đụng tới sân và lần gỡ", () => {
+  let v = cho(vaoHoi(), ...khac(1, 5)).v;
+  v = datCong(v, khac(1, 5, 9).map(([so]) => v.luot.xap.find((id) => laTheoId(v, id).so === so)!));
+  for (let i = SO.quat; i > 0; i--) {
+    assert.equal(conQuat(v), i);
+    const sau = lamDuoc(v, { t: "quat" }).van;
+    const loai = (x: Van) => x.luot.cong.map((id) => laTheoId(x, id).so);
+    assert.equal(new Set([...loai(v), ...loai(sau)]).size, 6);
+    assert.deepEqual([sau.luot.ghe, sau.luot.luc, sau.luot.khi, conGo(sau), conGoi(sau)], [v.luot.ghe, v.luot.luc, v.luot.khi, conGo(v), conGoi(v)]);
+    assert.equal(new Set([...sau.luot.xap, ...sau.luot.cong, ...Object.values(sau.luot.ghe)]).size, v.bo.length);
+    v = sau;
+  }
+  assert.ok(lam(v, { t: "quat" }).loi);
+  assert.equal(conQuat(lamDuoc(v, { t: "chot" }).van), SO.quat);
+  // Ván lưu từ trước khi có quạt vẫn chơi tiếp được.
+  delete v.luot.daQuat;
+  assert.equal(conQuat(lamDuoc(v, { t: "quat" }).van), SO.quat - 1);
 });
 
 test("không lá nào biến mất trong lượt", () => {

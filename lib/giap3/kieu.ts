@@ -19,6 +19,7 @@ export type Luot = {
   cong: number[]; // các lá đang đứng ngoài cổng
   gop: Record<number, Gop>;
   daGo: number;
+  daQuat?: number; // ván lưu trước khi có quạt thì không có số này
   luc: number; khi: number; hang: number;
 };
 /** Lượt trước được bao nhiêu, để kể lại. */
