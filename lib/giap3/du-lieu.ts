@@ -1,6 +1,6 @@
 /**
  * Số liệu của Giáp 3: gọi mười hai con giáp vào hội làng. Mỗi con có đúng một ghế.
- * Ba con đứng chờ ngoài cổng, chọn con nào vào trước là do người chơi. Cổng kẹt toàn con trùng thì tan hội.
+ * Mỗi lượt gọi được bảy con và gỡ được bốn con. Điểm là Lực × Khí × Hàng: xếp càng nhiều hàng dọc, xéo, ngang càng lợi.
  * Nhân vật trên chiếu và lệ hội nằm ở khach.ts.
  */
 import { CON_GIAP, HANH, type Hanh, type HoaId } from "../giap/du-lieu.ts";
@@ -10,7 +10,9 @@ export const SO = {
   /** Bộ bài phải còn ít nhất ngần này lá. */
   boToiThieu: 30,
   luot: 3,
-  quat: 1,
+  /** Mỗi lượt gọi được ngần này con và gỡ được ngần này con. */
+  goi: 7,
+  go: 4,
   /** Số con đứng chờ ngoài cổng. */
   cong: 3,
   /** Mỗi con cùng màu ngồi sát bên cho ngần này Khí. */
@@ -21,9 +23,10 @@ export const SO = {
   khiGoc: 1,
   capLuc: 20,
   capKhi: 1,
-  nhanHang: 2,
-  nhanTron: 2,
-  moc: [1600, 3800, 7000, 14000, 26000, 42000, 75000, 115000, 165000, 250000, 370000, 550000],
+  /** Mỗi hàng đủ con nhân vào Hàng. Cả hàng một màu áo thì nhân thêm lần nữa. */
+  nhanHang: { doc: 2, xeo: 2, ngang: 3 },
+  nhanMotMau: 3,
+  moc: [90000, 150000, 260000, 460000, 750000, 1200000, 1800000, 2700000, 4000000, 6000000, 9000000, 14000000],
   /** Chơi tiếp sang năm sau: mốc nhân lên từng năm, và tăng nhanh dần theo tháng. */
   nhanNam: 6,
   thuong: [3, 4, 6],
@@ -39,6 +42,14 @@ export const SO = {
 export const HANG_GHE = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]];
 export const hangCua = (so: number) => Math.floor((so - 1) / 4);
 export const cotCua = (so: number) => (so - 1) % 4;
+export type LoaiHang = "doc" | "xeo" | "ngang";
+export const TEN_HANG: Record<LoaiHang, string> = { doc: "Hàng dọc", xeo: "Hàng xéo", ngang: "Hàng ngang" };
+/** Mười một đường tính điểm: 3 hàng ngang bốn ghế, 4 hàng dọc và 4 hàng xéo ba ghế. */
+export const DUONG: { loai: LoaiHang; ghe: number[] }[] = [
+  ...HANG_GHE.map((ghe) => ({ loai: "ngang" as const, ghe })),
+  ...[1, 2, 3, 4].map((x) => ({ loai: "doc" as const, ghe: [x, x + 4, x + 8] })),
+  ...[[1, 6, 11], [2, 7, 12], [3, 6, 9], [4, 7, 10]].map((ghe) => ({ loai: "xeo" as const, ghe })),
+];
 /** Các ghế sát bên: trái, phải, trên, dưới. */
 export const gheKe = (so: number) => HANG_GHE.flat().filter((x) => Math.abs(hangCua(x) - hangCua(so)) + Math.abs(cotCua(x) - cotCua(so)) === 1);
 
@@ -49,20 +60,20 @@ export const TEN_MAU: Record<Mau, string> = { hoa: "Đỏ", tho: "Nâu", kim: "V
 
 // ---------- Tài của từng con ----------
 
-export const TAI = { chuot: 1, trau: 40, ho: 3, meo: 1, rong: 1, ran: 10, ranLon: 10, de: 20, ga: 15, heo: 4, choGiu: 50 };
+export const TAI = { chuot: 1, trau: 40, ho: 3, meo: 1, rong: 1, ran: 10, ranLon: 10, de: 20, ga: 15, heo: 4, cho: 25 };
 /** `tai` là câu đầy đủ, `gon` là chữ in trên lá. */
 export const CON: Record<number, { biet: string; tai: string; gon: string }> = {
   1: { biet: "Tha tiền", tai: `Tha về ${TAI.chuot} Lộc.`, gon: `+${TAI.chuot} Lộc` },
   2: { biet: "Kéo khỏe", tai: `+${TAI.trau} Lực.`, gon: `+${TAI.trau} Lực` },
   3: { biet: "Oai hùm", tai: `+${TAI.ho} Khí.`, gon: `+${TAI.ho} Khí` },
-  4: { biet: "Chín mạng", tai: `Cho thêm ${TAI.meo} cái Quạt, dùng trong lượt này.`, gon: `+${TAI.meo} Quạt` },
+  4: { biet: "Chín mạng", tai: `Đang ngồi thì lượt này có thêm ${TAI.meo} lần gỡ.`, gon: `+${TAI.meo} lần gỡ` },
   5: { biet: "Gọi mây", tai: `+${TAI.rong} Khí cho mỗi con đã ngồi trước.`, gon: `+${TAI.rong} Khí mỗi con đã ngồi` },
   6: { biet: "Lột xác", tai: `+${TAI.ran} Lực, mỗi lần ngồi lại mạnh thêm ${TAI.ranLon} Lực đến hết ván.`, gon: "Lực lớn dần" },
-  7: { biet: "Phi nhanh", tai: "Con trùng ngoài cổng bị đuổi đi, các con khác đứng yên.", gon: "Đuổi con trùng, giữ con khác" },
+  7: { biet: "Phi nhanh", tai: "Không tốn lượt gọi: hết lượt vẫn gọi được Ngọ.", gon: "Không tốn lượt gọi" },
   8: { biet: "Theo đàn", tai: `+${TAI.de} Lực cho mỗi con đang ngồi cùng hàng.`, gon: `+${TAI.de} Lực mỗi con cùng hàng` },
   9: { biet: "Bắt chước", tai: "Làm y như con vừa ngồi ngay trước.", gon: "Y như con trước" },
   10: { biet: "Gáy sáng", tai: `Từ giờ mỗi con vào sau +${TAI.ga} Lực.`, gon: `Con sau +${TAI.ga} Lực` },
-  11: { biet: "Giữ nhà", tai: "Lỡ tan hội vẫn giữ được nửa điểm.", gon: "Tan hội giữ nửa điểm" },
+  11: { biet: "Giữ nhà", tai: `+${TAI.cho} Lực cho mỗi con đang ngồi sát bên.`, gon: `+${TAI.cho} Lực mỗi con sát bên` },
   12: { biet: "Heo đất", tai: `+${TAI.heo} Lực cho mỗi Lộc đang có.`, gon: `+${TAI.heo} Lực mỗi Lộc` },
 };
 
@@ -88,22 +99,22 @@ export const TEN_MUA = ["Xuân", "Hạ", "Thu", "Đông"];
 /** Tháng cuối mỗi mùa là hội lớn, có thêm một trở ngại. */
 export type LuatId = "gio" | "mua" | "ghe" | "voi" | "trong" | "im" | "co" | "kho" | "phai";
 export const LUAT: Record<LuatId, { ten: string; mota: string }> = {
-  gio: { ten: "Gió bấc", mota: "Không dùng được Quạt." },
-  mua: { ten: "Mưa dột", mota: "Hàng giữa bị ướt, ngồi kín không được nhân Khí." },
+  gio: { ten: "Gió bấc", mota: "Mỗi lượt chỉ gỡ được 1 con." },
+  mua: { ten: "Mưa dột", mota: "Hàng xéo bị ướt, không được tính." },
   ghe: { ten: "Ghế gãy", mota: "Một ghế bị gãy, con của ghế đó không ngồi được." },
   voi: { ten: "Hội vội", mota: "Bớt 1 lượt." },
   trong: { ten: "Trống thủng", mota: "Lượt đầu chỉ được nửa điểm." },
   im: { ten: "Khách ngủ quên", mota: "Nhân vật ngồi đầu chiếu không giúp." },
   co: { ten: "Hết cỗ", mota: "Cấp của các con không tính." },
-  kho: { ten: "Khách khó tính", mota: "Lượt chưa đủ 6 con chỉ được nửa điểm." },
-  phai: { ten: "Áo phai màu", mota: "Cùng màu ngồi cạnh nhau không được thêm Khí." },
+  kho: { ten: "Khách khó tính", mota: "Lượt chưa có 2 hàng chỉ được nửa điểm." },
+  phai: { ten: "Áo phai màu", mota: "Cùng màu áo không được thưởng gì." },
 };
 export const DS_LUAT = Object.keys(LUAT) as LuatId[];
 
 // ---------- Hoa gắn trên lá ----------
 
 export type Hoa3 = Extract<HoaId, "sen" | "dao" | "mai" | "lan" | "cuc" | "quynh" | "huong-duong" | "gao">;
-export const SO_HOA = { sen: 50, dao: 5, mai: 2, huongDuong: 15, quynhTu: 7, quynhNhan: 1.5 };
+export const SO_HOA = { sen: 50, dao: 5, mai: 2, huongDuong: 15, quynhTu: 5, quynhNhan: 1.5 };
 export const HOA: Record<Hoa3, { mota: string }> = {
   sen: { mota: `Ngồi vào: +${SO_HOA.sen} Lực.` },
   dao: { mota: `Ngồi vào: +${SO_HOA.dao} Khí.` },

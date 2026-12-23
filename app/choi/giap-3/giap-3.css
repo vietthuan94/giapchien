@@ -59,16 +59,38 @@
 .hoan-ho b { color: #ffe08a; }
 .hoan-ho.tich { background: #6d2b86; }
 .hoan-ho.le { background: #97411b; }
-.hoan-ho.tron { background: var(--do); font-size: clamp(27px, 3.6vw, 52px); }
-.hoan-ho.tan, .hoan-ho.luat { background: #23140a; }
-.hoan-ho.tan { border-color: #ff8a76; animation-delay: 0.42s; animation-fill-mode: backwards; }
-.hoan-ho.tan b, .hoan-ho.luat b { font-size: 0.62em; }
+.hoan-ho.luat { background: #23140a; }
+.hoan-ho.luat b { font-size: 0.62em; }
 @keyframes hoan-ho { from { transform: scale(0.4) rotate(-6deg); opacity: 0; } }
-/* Tan hội: cả đám bỏ chạy. */
-.dang-tan .ghe.ngoi-roi .ghe-la { animation: bo-chay 0.75s calc(0.42s + var(--tt) * 0.035s) cubic-bezier(0.5, 0, 0.8, 0.5) forwards; }
-.dang-tan .ban-ghe { animation: rung 0.4s 0.42s; }
-@keyframes bo-chay { 25% { transform: translateY(-10%) rotate(5deg); } to { transform: translateY(60%) rotate(-14deg) scale(0.75); opacity: 0; } }
-@keyframes rung { 20% { translate: -8px 3px; } 40% { translate: 7px -3px; } 60% { translate: -5px 2px; } 80% { translate: 3px 0; } }
+/* ---------- Hàng đủ con, gỡ con ---------- */
+.duong-noi { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.duong-noi path { fill: none; stroke: #ffcf5c; stroke-width: 7px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.duong-noi .vien { stroke: var(--muc); stroke-width: 12px; }
+.duong-noi .mot-mau path:last-child { stroke: #ff5a3c; stroke-width: 9px; }
+.duong-noi .mot-mau .vien { stroke: #fff2d8; stroke-width: 14px; }
+.hoan-ho.hang { background: #a86400; }
+.hoan-ho.mot-mau { background: var(--do); font-size: clamp(27px, 3.4vw, 46px); }
+.giap3 button.ghe { padding: 0; border: 0; background: none; text-align: center; }
+.cam-go button.ghe .ghe-mat, .ghe.sap-go .ghe-mat { border-color: #ff5a3c; }
+.cam-go button.ghe .ghe-la, .ghe.sap-go .ghe-la { box-shadow: 0 0 0 3px #ff5a3c; }
+.ghe .lh-nhan { z-index: 6; background: var(--do); color: #fff; }
+.la-hoi.the-cho .lh-nhan { background: #f0862b; }
+.o-hang { min-width: 0; padding: 5px 4px 8px; border-radius: 9px; background: #a86400; color: #fff; font: 700 17px/1.1 var(--font-tieu-de), sans-serif; box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.22); animation: nay 0.3s; }
+.o-hang b { display: block; font-size: clamp(36px, 6dvh, 54px); line-height: 1.05; font-weight: 800; }
+.giap3 .phep { grid-template-columns: 1.25fr auto 1fr auto 1fr; gap: 5px; }
+.giap3 .phep b { font-size: clamp(26px, 4.4dvh, 38px); line-height: 1.2; }
+.giap3 .phep .dai b { font-size: 22px; line-height: 1.7; }
+.giap3 .phep .nhan { font-size: 20px; }
+.cong-thuc { padding: 8px 12px 11px; border-radius: 9px; background: #23140a; color: #fff2d8; font-size: 20px; text-align: center; }
+.cong-thuc b { padding: 1px 10px 4px; border-radius: 7px; color: #fff; }
+.cong-thuc .luc { background: #c3161f; }
+.cong-thuc .khi { background: #0b7a6b; }
+.cong-thuc .hang { display: inline; border: 0; background: #a86400; }
+.nut-menu, .man-menu { display: none; }
+.o-diem i { font-style: normal; }
+/* Bảng mở từ màn đầu nằm ngoài .giap nên phải tự đặt phông. */
+.giap-bang.giap3 :is(h2, h3, b, dd) { margin: 0; font-family: var(--font-tieu-de), Impact, sans-serif; font-weight: 700; }
+.giap-bang.giap3 p { margin: 0; }
 
 /* ---------- Lá lật ra ---------- */
 .la-hoi { position: relative; display: flex; flex-direction: column; width: var(--w); padding: 5px; border: 0; border-radius: 11px; background: var(--be); color: var(--muc); box-shadow: 0 0 0 1.5px var(--muc), 0 5px 12px rgb(30 17 8 / 0.5); text-align: center; }
@@ -86,7 +108,6 @@
 @media (hover: hover) { button.la-hoi:hover:not(:disabled) { transform: translateY(-6px); } }
 button.la-hoi.chon { box-shadow: 0 0 0 4px #ffcf5c, 0 6px 14px rgb(30 17 8 / 0.5); }
 .la-hoi.trung .lh-hinh, .la-hoi.trung .lh-chu { filter: grayscale(0.75) brightness(0.72); }
-.la-hoi.lieu .lh-nhan { background: #f0862b; }
 .la-hoi.trung .lh-nhan { background: var(--do); color: #fff; }
 
 .ben-lat { grid-area: lat; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center; justify-items: center; }
@@ -95,8 +116,6 @@ button.la-hoi.chon { box-shadow: 0 0 0 4px #ffcf5c, 0 6px 14px rgb(30 17 8 / 0.5
 .la-lat.n4 { --w: min((100% - 27px) / 4, 47cqh); gap: 9px; }
 .la-lat.n4 .lh-chu { font-size: 13px; }
 .la-lat .la-hoi { animation: lat-ra 0.34s cubic-bezier(0.2, 0.8, 0.3, 1.1) backwards; }
-.la-lat.toi .la-hoi { box-shadow: 0 0 0 4px #e0483a, 0 6px 14px rgb(30 17 8 / 0.5); }
-.la-lat.cam-quat .la-hoi { box-shadow: 0 0 0 4px #ffcf5c, 0 6px 14px rgb(30 17 8 / 0.5); }
 @keyframes lat-ra { from { transform: rotateY(88deg) translateY(12px); } }
 .dong-le { grid-area: le; display: flex; align-items: center; gap: 14px; min-height: 42px; margin-bottom: 16px; color: #fff2d8; }
 .dong-le button { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; padding: 7px 14px 9px; border: 0; border-radius: 9px; background: #23140a; color: inherit; font-size: 16px; line-height: 1.25; text-align: left; }
@@ -110,8 +129,6 @@ button.la-hoi.chon { box-shadow: 0 0 0 4px #ffcf5c, 0 6px 14px rgb(30 17 8 / 0.5
 .thay-truoc .hinh-co { width: 36px; aspect-ratio: 1; padding: 2px; border-width: 2px; }
 .giap3 .loi-nhac { min-height: 2.7em; display: grid; place-content: center; padding: 8px 0; text-align: center; color: #fff2d8; font-size: 18px; line-height: 1.35; text-wrap: balance; }
 .giap3 .loi-nhac b { color: #ffe08a; }
-.giap3 .loi-nhac .nguy { padding: 3px 12px 5px; border-radius: 8px; background: #23140a; color: #ffb9a8; }
-.giap3 .loi-nhac .nguy b { color: #ff8a5c; }
 .giap3 .loi-nhac:has(b) { display: block; }
 
 .giap3 .nut-choi { grid-area: nut; display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; padding: 0; }
@@ -245,6 +262,34 @@ img.hinh-goi { object-fit: contain; }
 .mo-hoi .ghe img { position: static; width: 100%; border-radius: 0; box-shadow: none; animation: none; translate: 0; rotate: 0deg; }
 
 @media (max-width: 899px) {
+  /* Bảng điểm ba ô, menu gom vào một nút cạnh Lộc. */
+  .giap3 .phep { grid-template-columns: 58px auto 52px auto 48px; gap: 3px; }
+  .giap3 .phep > :not(.nhan) { display: grid; justify-items: center; gap: 0; padding: 3px 2px 6px; font-size: 12px; line-height: 1; outline: 2px solid var(--muc); }
+  .giap3 .phep b { font-size: 23px; line-height: 1.1; }
+  .giap3 .phep .dai b { font-size: 16px; line-height: 1.55; }
+  .giap3 .phep .nhan { font-size: 15px; }
+  .giap3 .o-diem { padding-inline: 10px; }
+  .giap3 .o-diem p { white-space: nowrap; font-size: 14px; }
+  .giap3 .o-diem b { font-size: clamp(17px, 5.2vw, 23px); }
+  .giap3 .o-diem span { font-size: clamp(13px, 3.6vw, 15px); }
+  .o-diem i { display: none; }
+  .giap3 .o-so { grid-template-columns: auto auto; gap: 0; }
+  .giap3 .o-so .o-loc { padding: 0 9px; }
+  .giap3 .nut-menu { display: grid; place-items: center; width: 46px; padding: 0; border: 0; border-left: 1.5px solid #54301a; background: none; }
+  .nut-menu svg { width: 27px; height: 27px; }
+  .giap3 .nut-menu[aria-expanded="true"] { background: #54301a; }
+  .man-menu { display: block; position: fixed; inset: 0; z-index: 38; }
+  .giap3.ban-lon { position: relative; }
+  .giap3 .ben nav { display: none; }
+  .giap3 .ben nav.mo { position: absolute; grid-area: loc; z-index: 40; top: calc(100% + 6px); right: 8px; width: 190px; display: grid; grid-template-columns: 1fr; gap: 0; padding: 6px; border: 2px solid var(--muc); border-radius: 11px; background: var(--be-nhat); box-shadow: 0 5px 0 var(--muc), 0 12px 24px rgb(30 17 8 / 0.5); }
+  .giap3 .ben nav.mo button { min-height: 46px; padding: 0 12px; border-radius: 0; color: var(--muc); font-size: 17px; text-align: left; }
+  .giap3 .ben nav.mo button + button { border-top: 1.5px solid rgb(54 32 15 / 0.2); }
+  /* Lúc chọn lệ hội: nhân vật xếp chồng nhỏ ở góc tranh, không chiếm hàng nào. */
+  .giap3.pha-hoi .chieu { grid-area: san; place-self: start end; z-index: 8; --w: 44px !important; margin: 10px 10px 0 0; padding: 0; background: none; }
+  .giap3.pha-hoi .khach { gap: 0; }
+  .giap3.pha-hoi .khach > .cho-la + .cho-la { margin-left: -20px; }
+  .giap3.pha-hoi :is(.o-trong, .tich-dang, .dang-tich) { display: none; }
+  .giap3.pha-hoi .chieu .bong { left: auto; right: 0; top: calc(100% + 8px); width: calc(100vw - 20px); }
   .giap3 .chieu { --w: min(calc((100vw - 60px) / 5), 10.5dvh, 92px); padding-bottom: 16px; }
   .giap3 .khach { gap: 9px; }
   .giap3:is(.pha-choi, .pha-goi, .pha-hoi) .chieu { --w: min(calc((100vw - 60px) / 5), 7.4dvh, 92px); padding-top: 7px; }
@@ -264,7 +309,7 @@ img.hinh-goi { object-fit: contain; }
   .ghe.noi-doc::after { top: calc(100% + var(--k) / 2 - 8px); left: calc(50% - 8px); }
   .dong-le, .giap3 .so-con { display: none; }
   .giap3 .le-gon { display: block; padding: 0; border: 0; background: none; color: #ffcf5c; font: inherit; text-align: left; }
-  .giap3 .o-tinh h2 { font-size: 19px; }
+  .giap3 .o-tinh h2 { font-size: 17px; }
   .giap3 .le-toi { display: inline; }
   .thay-truoc .hinh-co { width: 24px; border-width: 1px; }
   .duoi-cong { gap: 6px; }
@@ -272,8 +317,7 @@ img.hinh-goi { object-fit: contain; }
   .ghe.ngoi-roi .ghe-mat { border-width: 2px; }
   .ghe .noi b { font-size: 16px; padding: 1px 6px 3px; }
   .hoan-ho { font-size: 25px; padding: 9px 18px 13px; }
-  .hoan-ho.tron { font-size: 27px; }
-  .ben-lat { height: 148px; grid-template-rows: minmax(0, 1fr) 24px; }
+    .ben-lat { height: 148px; grid-template-rows: minmax(0, 1fr) 24px; }
   .giap3 .loi-nhac { min-height: 0; height: 24px; padding: 3px 0 0; font-size: 14px; line-height: 21px; white-space: nowrap; }
   .la-lat, .la-lat.n4 { height: 100%; align-items: end; gap: 9px; }
   .la-lat.n4 { gap: 6px; }
@@ -365,4 +409,15 @@ img.hinh-goi { object-fit: contain; }
   .giap3 .loi-nhac { height: 20px; padding: 0; }
   .la-lat .la-hoi { height: 98px; }
   .la-lat .lh-hinh { height: 40%; }
+}
+
+.to.mau-hang { color: #a86400; }
+
+/* Máy tính màn thấp: gom chữ lại để thấy đủ ba lệ hội. */
+@media (min-width: 900px) and (max-height: 780px) {
+  .vh-mota { display: none; }
+  .vh-chu { gap: 9px; padding-block: 14px; font-size: 16px; }
+  .vh-chu h2 { font-size: clamp(32px, 3.6vw, 48px); }
+  .chon-le button { padding: 8px 11px 11px; font-size: 15px; }
+  .chon-le button > b { font-size: 19px; }
 }

@@ -1,80 +1,75 @@
 /** Máy chơi thử Giáp 3, dùng để đo độ khó và dò lỗi luật. Máy không nhìn trộm con sắp tới cổng. */
-import { gheCho, giaThat, laTheoId, lam, mocThang, ngoiDuoc, nguyCo, nhinSan, soQuat, vanMoi, viSaoKhong, dungDuocQuat, dayGhe, type HanhDong, type Van } from "../lib/giap3/van-choi.ts";
-import { HANG_GHE } from "../lib/giap3/du-lieu.ts";
-import { KHACH, LE, banCungTich, type LeId } from "../lib/giap3/khach.ts";
+import { cachVao, conGo, conGoi, giaThat, laTheoId, lam, mocThang, vaoDuoc, vanMoi, viSaoKhong, type HanhDong, type Van } from "../lib/giap3/van-choi.ts";
+import { DUONG } from "../lib/giap3/du-lieu.ts";
+import { KHACH, banCungTich, type LeId } from "../lib/giap3/khach.ts";
 
 /**
- * "bua": gọi bừa, dừng bừa, mua bừa. "moi": người mới, chọn con bừa nhưng biết nhìn cổng để dừng.
- * "kha": tính trước hai con đang thấy ngoài cổng, chọn lệ hội hợp chiếu, để dành tiền có chừng mực.
+ * "bua": gọi bừa, gỡ bừa, mua bừa. "moi": người mới, thấy hàng đủ ngay thì lấy, còn lại chọn bừa.
+ * "kha": tính các hàng sắp đủ và màu áo, gỡ con thừa để tìm con còn thiếu, để dành tiền có chừng mực.
  */
 export type Kieu = "bua" | "moi" | "kha";
 
 const diemChot = (v: Van) => (v.luot.thuTu.length ? lam(v, { t: "chot" }).ket!.diem : 0);
 
-/** Sân này đáng giá bao nhiêu: điểm nếu Chốt ngay, cộng tiềm năng của hàng sắp kín và lệ hội. */
+/** Sân này đáng giá bao nhiêu: điểm nếu Chốt ngay, nhân với tiềm năng của các hàng sắp đủ. */
 function giaTri(v: Van): number {
-  const l = v.luot;
-  const dem = HANG_GHE.map((h) => h.filter((x) => l.ghe[x] !== undefined).length);
-  const som = Math.max(0, 1 - l.thuTu.length / 9);
-  const s = nhinSan(v);
-  const huong: Partial<Record<LeId, number>> = { "ruoc-co": s.soMau / 5, "ao-dong": s.nhieuMau / 4, "bon-goc": [1, 4, 9, 12].filter((x) => l.ghe[x] !== undefined).length / 4, "dong-vui": 0.3 };
-  let nhan = 1 + 0.12 * dem.filter((n) => n === 3).length + 0.05 * dem.filter((n) => n === 2).length;
-  nhan *= 1 + 0.35 * (huong[v.le!] ?? 0) * (LE[v.le!].chot?.(s, { ma: 0, id: "", tich: 0, gia: 0 }) ? 0 : 1);
-  return (diemChot(v) + 60) * nhan * (1 + som * (l.ga / 60 + (l.giuNha ? 0.05 : 0))) + 40 * l.meo + 60 * v.loc;
+  const con = conGoi(v) + conGo(v);
+  let hy = 0;
+  for (const d of DUONG) {
+    const la = d.ghe.filter((x) => v.luot.ghe[x] !== undefined).map((x) => laTheoId(v, v.luot.ghe[x]).mau);
+    const thieu = d.ghe.length - la.length;
+    if (!la.length || !thieu || thieu > con || d.ghe.some((x) => v.gheGay.includes(x))) continue;
+    const motMau = new Set(la).size === 1 && la.length > 1;
+    hy += (d.loai === "ngang" ? 1.3 : 1) * (motMau ? 1.9 : 1) * (thieu === 1 ? 0.3 : thieu === 2 ? 0.08 : 0.03) * Math.min(1, con / (3 * thieu));
+  }
+  return (diemChot(v) + 40) * (1 + hy * 1.6) + 40 * v.loc;
 }
 
-function chonCon(v: Van): number {
-  const ds = ngoiDuoc(v);
-  if (ds.length === 1) return ds[0];
-  const quy = (id: number) => {
-    const a = lam(v, { t: "ngoi", la: id });
-    if (a.ket!.giua) a.van = a.ket!.giua;
-    const kep = [giaTri(a.van)];
-    for (const x of ds) {
-      if (x === id || !a.van.luot.cong.includes(x) || gheCho(a.van, laTheoId(a.van, x)) === undefined) continue;
-      const b = lam(a.van, { t: "ngoi", la: x }).van;
-      if (b.pha === "choi" && b.luot.thuTu.length) kep.push(giaTri(b));
+/** Cách đi tốt nhất trong các bước thấy được: gọi một con, hoặc gỡ một con rồi gọi. */
+function nuocKha(v: Van): HanhDong {
+  const goi = (x: Van): [HanhDong, number][] => vaoDuoc(x).map((la) => {
+    const the = cachVao(x, laTheoId(x, la))!.the;
+    return [{ t: "ngoi", la } as HanhDong, giaTri(lam(x, { t: "ngoi", la }).van) * (the ? 0.93 : 1)];
+  });
+  const nay = giaTri(v);
+  const ds = goi(v);
+  if (conGo(v) && !conGoi(v)) {
+    for (const ghe of v.luot.thuTu) {
+      const sau = lam(v, { t: "go", ghe }).van;
+      const tot = Math.max(0, ...goi(sau).map((x) => x[1]));
+      if (tot) ds.push([{ t: "go", ghe }, tot * 0.97]);
     }
-    // Để dành Ngọ tới khi cổng đã có con trùng.
-    const trung = v.luot.cong.length - ds.length;
-    return (Math.max(...kep) + 0.4 * kep[0] - (laTheoId(v, id).so === 7 && !trung ? 0.25 * kep[0] : 0)) * (1 - nguyCo(v, id));
-  };
-  return ds.map((id) => [id, quy(id)] as const).sort((a, b) => b[1] - a[1])[0][0];
+  }
+  const tot = ds.sort((a, b) => b[1] - a[1])[0];
+  // Còn lượt gỡ mà không dùng thì cũng mất, nên chịu kém đi một chút để đổi cổng tìm con khác.
+  if (!tot || (!conGoi(v) && tot[1] < nay * 0.8)) return { t: "chot" };
+  return tot[0];
 }
 
-function buocMay(v: Van, kieu: Kieu, rnd: () => number): HanhDong {
+export function buocMay(v: Van, kieu: Kieu, rnd: () => number): HanhDong {
   const boc = <T>(a: T[]) => a[Math.floor(rnd() * a.length)];
   switch (v.pha) {
     case "hoi": {
       if (kieu !== "kha") return { t: "vaoHoi", le: boc(v.leBay) };
-      const hang: LeId[] = ["dong-vui", "ao-dong", "ruoc-co", "danh-du", "dau-vat", "rong-ran", "bon-goc", "keo-co"];
+      const hang: LeId[] = ["dong-vui", "keo-co", "ruoc-co", "danh-du", "rong-ran", "ao-dong", "bon-goc", "dau-vat"];
       return { t: "vaoHoi", le: [...v.leBay].sort((a, b) => hang.indexOf(a) - hang.indexOf(b))[0] };
     }
     case "tongKet": return { t: "nhanThuong" };
     case "choi": {
       const l = v.luot;
-      const duoc = ngoiDuoc(v);
-      const trung = l.cong.filter((id) => !duoc.includes(id));
-      if (!l.thuTu.length) return { t: "ngoi", la: kieu === "kha" ? chonCon(v) : boc(duoc) };
-      if (dayGhe(v)) return { t: "chot" };
-      if (kieu === "bua") return rnd() < 0.15 ? { t: "chot" } : duoc.length ? { t: "ngoi", la: boc(duoc) } : { t: "quat", la: boc(l.cong) };
-      const diem = l.luc * l.khi;
-      const thieu = mocThang(v) - v.diem;
-      if ((kieu === "kha" ? diemChot(v) : diem) >= thieu) return { t: "chot" };
-      if (!duoc.length) return v.conLuot > 1 && soQuat(v) === 1 && l.thuTu.length > 6 ? { t: "chot" } : { t: "quat", la: trung[0] };
+      if (l.thuTu.length && diemChot(v) >= mocThang(v) - v.diem) return { t: "chot" };
+      if (kieu === "kha") return nuocKha(v);
+      const duoc = vaoDuoc(v);
+      const trong = duoc.filter((la) => !cachVao(v, laTheoId(v, la))!.the);
       if (kieu === "moi") {
-        const la = boc(duoc);
-        return nguyCo(v, la) > 0.35 ? { t: "chot" } : { t: "ngoi", la };
+        const du = trong.find((la) => lam(v, { t: "ngoi", la }).van.luot.hang > l.hang);
+        if (du !== undefined) return { t: "ngoi", la: du };
       }
-      const la = chonCon(v);
-      const p = nguyCo(v, la);
-      if (v.conLuot > 1 && p) {
-        const sau = lam(v, { t: "ngoi", la });
-        const duocThem = sau.ket!.giua ? lam({ ...sau.ket!.giua, pha: "choi" }, { t: "chot" }).ket!.diem : diemChot(sau.van);
-        const nay = diemChot(v);
-        if ((1 - p) * duocThem * 1.15 + (l.giuNha ? p * nay * 0.5 : 0) < nay) return { t: "chot" };
-      }
-      return { t: "ngoi", la };
+      if (trong.length) return { t: "ngoi", la: boc(trong) };
+      if (!conGo(v)) return { t: "chot" };
+      if (kieu === "bua") return duoc.length && rnd() < 0.5 ? { t: "ngoi", la: boc(duoc) } : { t: "go", ghe: boc(l.thuTu) };
+      const thua = l.thuTu.filter((ghe) => lam(v, { t: "go", ghe }).van.luot.hang === l.hang);
+      return thua.length ? { t: "go", ghe: boc(thua) } : { t: "chot" };
     }
     case "cho": {
       const c = v.cho!;

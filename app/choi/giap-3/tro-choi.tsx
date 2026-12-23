@@ -2,32 +2,35 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { CON_GIAP, HOA as HOA_1, tenChi } from "../../../lib/giap/du-lieu.ts";
-import { CHON_TOI_DA, CON, DS_MAU, GOI, HANG_GHE, HOA, HOI, LUAT, SO, TEN_MAU, TEN_MUA, TEN_THANG, hangCua, type Hoa3, type Mau } from "../../../lib/giap3/du-lieu.ts";
+import { CHON_TOI_DA, CON, DS_MAU, GOI, HANG_GHE, HOA, HOI, LUAT, SO, TEN_HANG, TEN_MAU, TEN_MUA, TEN_THANG, cotCua, hangCua, type Hoa3, type Mau } from "../../../lib/giap3/du-lieu.ts";
 import { DS_KHACH, DS_TICH, KHACH, LE, TICH, tichCo, type KhachId } from "../../../lib/giap3/khach.ts";
 import {
-  chuThem, dayGhe, dungDuocQuat, gheCho, giaBanLai, giaDoiHang, giaThat, keCungMau, laThayTruoc, laTheoId, lam, luatNay, mocThang, ngoiDuoc, nguyCo, nhinSan, soLuot, soQuat, vanMoi, viSaoKhong,
-  type HanhDong, type Ket, type Van,
+  cachVao, chuThem, conGo, conGoi, gheCho, giaBanLai, giaDoiHang, giaThat, hangDu, keCungMau, laThayTruoc, laTheoId, lam, luatNay, mocThang, nhinSan, soLuot, vaoDuoc, vanMoi, viSaoKhong,
+  type Buoc, type HangDu, type HanhDong, type Ket, type Van,
 } from "../../../lib/giap3/van-choi.ts";
 import { datAmThanh, keuChon, keuThang, keuThua, keuTien, not, trong } from "../am-thanh.ts";
 import { useBanMoi } from "../ban-moi.ts";
 import { ChonBo } from "../chon-bo.tsx";
 import { HinhLoc } from "../hinh.tsx";
 import { tranhCua } from "../kho-tranh.ts";
-import { itChuyenDong, useSoChay } from "../nhip.ts";
+import { useSoChay } from "../nhip.ts";
 import { useTaiAnh } from "../tai-anh.ts";
 import { ToMau } from "../giap-4/the.tsx";
 import { Noi, TheHoa, anh, datTranh, type KhoTranh } from "../the-bai.tsx";
 import { HinhGoi3, HinhQuat, LaHoi, TheKhach3, anhKhach, hinhCon, moTaLa, nen, nenMau, tenLa } from "./la-hoi.tsx";
 import { SO_TRONG, ghiSo, hatNgay, homNay, type So } from "./so-hoi.ts";
 
-const KHOA = "giap3-van-2";
-const KHOA_NGAY = "giap3-van-ngay-2";
+const KHOA = "giap3-van-3";
+const KHOA_NGAY = "giap3-van-ngay-3";
 const KHOA_CAI = "giap3-cai-dat";
 const KHOA_SO = "giap3-so";
 /** Nhịp diễn, tính bằng mili giây. */
-const NHIP = { buoc: 330, hang: 850, tich: 1300, tron: 1500, khach: 520, tong: 1000, tan: 2100 };
+const NHIP = { buoc: 330, hang: 800, tich: 1300, khach: 520, tong: 1000 };
 
-const so = (n: number) => (n >= 1e9 ? `${(n / 1e9).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} tỷ` : n.toLocaleString("vi-VN"));
+const so = (n: number) => {
+  const gon = (chia: number, ten: string) => `${(n / chia).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} ${ten}`;
+  return n >= 1e9 ? gon(1e9, "tỷ") : n >= 1e6 ? gon(1e6, "triệu") : n.toLocaleString("vi-VN");
+};
 
 /** `van` là bàn hiện trong lúc diễn, `sau` là ván thật sau đó. */
 type Dien = { ket: Ket; i: number; truoc: Van; sau: Van };
@@ -74,7 +77,7 @@ export default function TroChoi({ tranh }: { tranh: KhoTranh }) {
   const docCu = useCallback(() => {
     const thuong = doc<Van>(KHOA);
     const ngay = doc<Van>(KHOA_NGAY);
-    setCu({ thuong: thuong?.phienBan === 2 ? thuong : undefined, ngay: ngay?.phienBan === 2 && ngay.ngay === homNay() ? ngay : undefined });
+    setCu({ thuong: thuong?.phienBan === 3 ? thuong : undefined, ngay: ngay?.phienBan === 3 && ngay.ngay === homNay() ? ngay : undefined });
   }, []);
   useEffect(() => {
     docCu();
@@ -128,19 +131,17 @@ export default function TroChoi({ tranh }: { tranh: KhoTranh }) {
     setSoHoi((s) => ghiSo(s, van, r.van));
     if (h.t !== "xepKhach") setSoi(undefined);
     if (r.ket) {
-      // Cổng kẹt ngay sau khi con cuối ngồi vào: dừng ở sân lúc đó để người chơi thấy vì sao tan.
       setDien({ ket: r.ket, i: 0, truoc: van, sau: r.van });
-      if (r.ket.loai !== "chot") {
-        const nay = r.ket.giua ?? r.van;
-        setVan(nay);
-        trong(nay.luot.thuTu.length);
+      if (r.ket.loai === "ngoi") {
+        setVan(r.van);
+        trong(r.van.luot.thuTu.length);
       }
       return true;
     }
     setDien(undefined);
     if (["mua", "muaGoi", "banKhach", "nhanThuong", "sangNam"].includes(h.t)) keuTien();
     if (h.t === "vaoHoi") [0, 0.16, 0.32, 0.4, 0.48].forEach((t, i) => trong(i, t));
-    if (h.t === "quat") trong(van.luot.thuTu.length, 0, 0.2);
+    if (h.t === "go") trong(van.luot.thuTu.length, 0, 0.2);
     if (["lamLa", "anCo", "themLa"].includes(h.t)) [3, 5, 7].forEach((b, i) => not(b, i * 0.07));
     setVan(r.van);
     return true;
@@ -153,9 +154,8 @@ export default function TroChoi({ tranh }: { tranh: KhoTranh }) {
     const b = ket.buoc[i];
     if (b) {
       if (b.loai === "hang" || b.loai === "tich") [0, 2, 4, 5, 7].forEach((n, j) => not(n + 5, j * 0.05));
-      else if (b.loai === "tron") [0, 2, 4, 5, 7, 9, 10, 12].forEach((n, j) => not(n + 3, j * 0.08, 0.6));
       else not(Math.min(14, (ket.loai === "ngoi" ? sau.luot.thuTu.length : 4) + i));
-      const lau = b.loai === "hang" ? NHIP.hang : b.loai === "tich" ? NHIP.tich : b.loai === "tron" ? NHIP.tron : ket.loai === "ngoi" ? NHIP.buoc : NHIP.khach;
+      const lau = b.loai === "hang" ? NHIP.hang : b.loai === "tich" ? NHIP.tich : ket.loai === "ngoi" ? NHIP.buoc : NHIP.khach;
       const t = setTimeout(() => setDien({ ...dien, i: i + 1 }), lau);
       return () => clearTimeout(t);
     }
@@ -163,21 +163,14 @@ export default function TroChoi({ tranh }: { tranh: KhoTranh }) {
       const t = setTimeout(() => setDien(undefined), 300);
       return () => clearTimeout(t);
     }
-    const tan = ket.loai === "tan";
-    const t0 = setTimeout(() => {
-      if (tan || sau.pha === "thua") keuThua();
-      else if (sau.pha !== "choi") keuThang();
-      else not(9, 0, 0.6);
-      if (tan && !itChuyenDong()) navigator.vibrate?.([60, 40, 120]);
-    }, tan ? 420 : 0);
+    if (sau.pha === "thua") keuThua();
+    else if (sau.pha !== "choi") keuThang();
+    else not(9, 0, 0.6);
     const t = setTimeout(() => {
       setVan(sau);
       setDien(undefined);
-    }, ket.loai === "chot" ? NHIP.tong + (sau.pha === "choi" ? 350 : 900) : NHIP.tan);
-    return () => {
-      clearTimeout(t0);
-      clearTimeout(t);
-    };
+    }, NHIP.tong + (sau.pha === "choi" ? 350 : 900));
+    return () => clearTimeout(t);
   }, [dien]);
 
   const daTai = useTaiAnh(sanSang, [...anhCan(), ...(cu.thuong ? anhTrenBan(cu.thuong) : [])], anhSau());
@@ -194,7 +187,7 @@ export default function TroChoi({ tranh }: { tranh: KhoTranh }) {
   if (daTai < 1 && !voNgay) return <DangBay phan={daTai} voNgay={() => setVoNgay(true)} />;
 
   return (
-    <main className={`giap giap3 ban-lon pha-${van.pha}${dien?.ket.loai === "tan" && !dien.ket.buoc[dien.i] ? " dang-tan" : ""}`}>
+    <main className={`giap giap3 ban-lon pha-${van.pha}`}>
       <Chieu van={van} dien={dien} khoa={khoa} soi={soi} setSoi={setSoi} gui={gui} />
       <div className="san" key={van.pha}>
         {van.pha === "hoi" && <VaoHoi van={van} gui={gui} />}
@@ -269,25 +262,31 @@ function ManMo({ cu, soHoi, vanMoi: moi, vanNgay, tiep, moSo, moLuat }: {
 
 const SoChay = ({ tu, den, lau }: { tu: number; den: number; lau: number }) => <>{so(useSoChay(tu, den, lau))}</>;
 
-/** Lực, Khí đang hiện: theo bước đang diễn, hoặc số của lượt lúc nghỉ. */
-function soDangHien(van: Van, dien?: Dien) {
-  if (van.pha !== "choi") return { luc: 0, khi: 0, truoc: undefined };
-  if (!dien) return { luc: van.luot.luc, khi: van.luot.khi, truoc: undefined };
+/** Lực, Khí, Hàng đang hiện: theo bước đang diễn, hoặc số của lượt lúc nghỉ. */
+type BaSo = Pick<Buoc, "luc" | "khi" | "hang">;
+function soDangHien(van: Van, dien?: Dien): { nay: BaSo; truoc?: BaSo } {
+  if (van.pha !== "choi") return { nay: { luc: 0, khi: 0, hang: 1 } };
+  if (!dien) return { nay: van.luot };
   const { ket, i, truoc } = dien;
-  const goc = { luc: truoc.luot.luc, khi: truoc.luot.khi };
-  const nay = ket.buoc[Math.min(i, ket.buoc.length - 1)] ?? goc;
-  return { luc: nay.luc, khi: nay.khi, truoc: ket.buoc[i] ? ket.buoc[i - 1] ?? goc : undefined };
+  return { nay: ket.buoc[Math.min(i, ket.buoc.length - 1)] ?? truoc.luot, truoc: ket.buoc[i] && (ket.buoc[i - 1] ?? truoc.luot) };
 }
 
 function BangBen({ van, dien, nhan, moBang, tieng, doiTieng }: { van: Van; dien?: Dien; nhan: (s: string) => void; moBang: (l: Mo) => void; tieng: boolean; doiTieng: () => void }) {
   const banMoi = useBanMoi();
   const choi = van.pha === "choi";
   const xong = !!dien && dien.ket.loai !== "ngoi" && dien.i >= dien.ket.buoc.length;
-  const { luc, khi, truoc } = soDangHien(van, dien);
+  const [menu, setMenu] = useState(false);
+  const { nay: { luc, khi, hang }, truoc } = soDangHien(van, dien);
   const moc = mocThang(van);
   const diem = choi || van.pha === "tongKet" ? van.diem + (xong ? dien.ket.diem : 0) : 0;
   const luat = choi ? luatNay(van) : undefined;
   const buoc = dien?.ket.buoc[Math.min(dien.i, dien.ket.buoc.length - 1)];
+  useEffect(() => {
+    if (!menu) return;
+    const phim = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("keydown", phim);
+    return () => document.removeEventListener("keydown", phim);
+  }, [menu]);
   const co = (n: number) => (so(n).length > 5 ? "dai" : "");
   const soCon = choi ? van.luot.thuTu.length : 0;
   // Điện thoại không đủ chỗ cho dòng lệ hội trên sân nên ghi ở đây.
@@ -303,15 +302,15 @@ function BangBen({ van, dien, nhan, moBang, tieng, doiTieng }: { van: Van; dien?
         </span>
       </div>
       <div className="o-diem">
-        <p><b><SoChay tu={xong ? van.diem : diem} den={diem} lau={NHIP.tong} /></b> <span>/ {so(moc)} điểm</span></p>
+        <p><b><SoChay tu={xong ? van.diem : diem} den={diem} lau={NHIP.tong} /></b> <span>/ {so(moc)}<i> điểm</i></span></p>
         <div className="moc" role="progressbar" aria-label="Điểm của hội" aria-valuenow={diem} aria-valuemin={0} aria-valuemax={moc}><i style={{ transform: `scaleX(${Math.min(1, diem / moc)})` }} /></div>
       </div>
       {luat && <div className="o-luat"><p><b>{LUAT[luat].ten}.</b> {LUAT[luat].mota}</p></div>}
       <div className="o-tinh" aria-live="polite">
         <h2>
-          {xong ? <span className="diem-luot">{dien.ket.diem ? `= ${so(dien.ket.diem)}` : "Mất trắng"}</span> : (
+          {xong ? <span className="diem-luot">{`= ${so(dien.ket.diem)}`}</span> : (
             <>
-              <span className="so-con">{soCon ? `${soCon} con trong hội` : "Lực × Khí"}</span>
+              <span className="so-con">{soCon ? `${soCon} con trong hội` : "Lực × Khí × Hàng"}</span>
               {le && <button type="button" className="le-gon" onClick={() => nhan(`${le.ten}. ${le.mota}`)}>{le.ten}</button>}
             </>
           )}
@@ -321,16 +320,20 @@ function BangBen({ van, dien, nhan, moBang, tieng, doiTieng }: { van: Van; dien?
           <span className={`o-luc ${co(luc)}`} key={`l${luc}`}><b><SoChay tu={truoc?.luc ?? luc} den={luc} lau={220} /></b>Lực</span>
           <span className="nhan">×</span>
           <span className={`o-khi ${co(khi)}`} key={`k${khi}`}><b><SoChay tu={truoc?.khi ?? khi} den={khi} lau={220} /></b>Khí</span>
+          <span className="nhan">×</span>
+          <span className={`o-hang ${co(hang)}`} key={`h${hang}`}><b><SoChay tu={truoc?.hang ?? hang} den={hang} lau={220} /></b>Hàng</span>
         </div>
-        <p className={`o-bang${xong ? " xong" : ""}`}>{(xong || soCon > 0) && <>= <b><SoChay tu={xong ? 0 : luc * khi} den={xong ? dien.ket.diem : luc * khi} lau={NHIP.tong} /></b></>}</p>
+        <p className={`o-bang${xong ? " xong" : ""}`}>{(xong || soCon > 0) && <>= <b><SoChay tu={xong ? 0 : luc * khi * hang} den={xong ? dien.ket.diem : luc * khi * hang} lau={NHIP.tong} /></b></>}</p>
       </div>
       <div className="o-so">
         <p><b>{choi ? van.conLuot : "–"}</b>lượt còn</p>
-        <p><b>{choi ? buoc?.quat ?? soQuat(van) : "–"}</b>Quạt</p>
+        <p><b>{choi ? conGoi(van) : "–"}</b>còn gọi</p>
         <p className="o-loc"><b><HinhLoc />{dien?.ket.loai === "ngoi" ? buoc?.loc ?? van.loc : van.loc}</b><span>Lộc</span></p>
+        <button type="button" className="nut-menu" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.800" strokeLinecap="round"><path d="M4 6.500h16M4 12h16M4 17.500h16" /></svg></button>
       </div>
       {banMoi && <button className="ban-moi" onClick={() => location.reload()}>Game có bản mới, bấm để tải lại</button>}
-      <nav>
+      {menu && <div className="man-menu" onClick={() => setMenu(false)} />}
+      <nav className={menu ? "mo" : ""} onClick={() => setMenu(false)}>
         <button onClick={() => moBang("bo")}>Bộ bài</button>
         <button onClick={() => moBang("luat")}>Cách chơi</button>
         <button onClick={() => moBang("so")}>Sổ hội</button>
@@ -373,79 +376,112 @@ function VaoHoi({ van, gui }: { van: Van; gui: Gui }) {
 }
 const MA_THANG = ["thang-gieng", "thang-hai", "thang-ba", "thang-tu", "thang-nam", "thang-sau", "thang-bay", "thang-tam", "thang-chin", "thang-muoi", "thang-mot", "thang-chap"];
 
-// ---------- Sân hội: 12 ghế, xấp bài và hai lá đang lật ----------
+// ---------- Sân hội: 12 ghế và các con chờ ngoài cổng ----------
 
-function Ghe({ so: s, la, lop = "", chu, cap = 0, kieu }: { so: number; la?: { so: number; mau: Mau }; lop?: string; chu?: string; cap?: number; kieu?: CSSProperties }) {
-  return (
-    <span className={`ghe${la ? " ngoi-roi" : ""} ${lop}`} style={{ ...kieu, ...(la && { "--nen": `url("${nenMau(la.mau)}")` }) } as CSSProperties} role="img" aria-label={`Ghế ${tenChi(s)}${la ? `, ${tenLa(la)} đang ngồi` : ", còn trống"}`}>
+function Ghe({ so: s, la, lop = "", chu, cap = 0, nhan, bam }: { so: number; la?: { so: number; mau: Mau }; lop?: string; chu?: string; cap?: number; nhan?: string; bam?: () => void }) {
+  const chung = {
+    className: `ghe${la ? " ngoi-roi" : ""} ${lop}`,
+    style: la && ({ "--nen": `url("${nenMau(la.mau)}")` } as CSSProperties),
+    "aria-label": `Ghế ${tenChi(s)}${la ? `, ${tenLa(la)} đang ngồi` : ", còn trống"}`,
+  };
+  const trong = (
+    <>
       <span className="ghe-la">
         <span className="ghe-mat"><img src={hinhCon(la?.so ?? s)} alt="" draggable={false} /></span>
         <b>{tenChi(la?.so ?? s)}{cap > 0 && <i>{cap + 1}</i>}</b>
       </span>
       {chu && <Noi chu={chu} />}
-    </span>
+      {nhan && <span className="lh-nhan">{nhan}</span>}
+    </>
+  );
+  return bam ? <button type="button" {...chung} onClick={bam}>{trong}</button> : <span role="img" {...chung}>{trong}</span>;
+}
+
+/** Nối các con trong mỗi hàng đã đủ. Chỉ vẽ ở khe giữa hai ghế để không che hình. */
+function DuongNoi({ hang }: { hang: HangDu[] }) {
+  const tam = (g: number) => [cotCua(g) * 100 + 50, hangCua(g) * 100 + 50];
+  return (
+    <svg className="duong-noi" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+      {hang.flatMap((d) => d.ghe.slice(1).map((g, i) => {
+        const [x1, y1] = tam(d.ghe[i]);
+        const [x2, y2] = tam(g);
+        const o = (a: number, b: number, t: number) => a + (b - a) * t;
+        // Đường đi xuống thì bắt đầu sát mép ghế, để không che bảng tên ở đáy.
+        const tu = y1 === y2 ? 0.38 : 0.48;
+        const net = `M${o(x1, x2, tu)} ${o(y1, y2, tu)}L${o(x1, x2, 0.62)} ${o(y1, y2, 0.62)}`;
+        return <g key={`${d.ghe.join()}.${g}`} className={d.motMau ? "mot-mau" : ""}><path className="vien" d={net} /><path d={net} /></g>;
+      }))}
+    </svg>
   );
 }
 
 function SanHoi({ van, dien, khoa, gui, nhan, moiVao }: { van: Van; dien?: Dien; khoa: boolean; gui: Gui; nhan: (s: string) => void; moiVao: boolean }) {
   const l = van.luot;
   const buoc = dien?.ket.buoc[dien.i];
-  const xong = khoa && !buoc;
-  const tan = dien?.ket.loai === "tan" || dien?.ket.loai === "cuoi";
-  const duoc = ngoiDuoc(van);
-  const day = dayGhe(van);
-  const quat = dungDuocQuat(van);
-  const lieu = (id: number) => (khoa ? 0 : nguyCo(van, id));
-  const p = duoc.length ? Math.min(...duoc.map(lieu)) : 0;
-  const ket = !duoc.length && !day;
-  const diem = l.luc * l.khi;
+  const duoc = vaoDuoc(van);
+  const go = conGo(van);
+  const goi = conGoi(van);
+  const hang = hangDu(van);
+  const trongHang = new Set(hang.flatMap((d) => d.ghe));
+  const diem = l.luc * l.khi * l.hang;
   const du = l.thuTu.length > 0 && diem >= mocThang(van) - van.diem;
   const thay = laThayTruoc(van);
   const le = LE[van.le!];
   const s = nhinSan(van);
-  const con = (g: number) => HANG_GHE[hangCua(g)].filter((x) => l.ghe[x] !== undefined).length;
-  // Đang cầm Quạt thì bấm vào con nào là đuổi con đó. Cổng kẹt hẳn thì Quạt tự được cầm sẵn.
+  // Bấm nút Gỡ rồi bấm con muốn gỡ, hoặc bấm thẳng vào con đó hai lần.
   const [cam, setCam] = useState(false);
-  const dangQuat = !khoa && quat && (cam || ket);
-  const bamCon = (id: number) => {
-    if (dangQuat) {
-      if (gui({ t: "quat", la: id })) setCam(false);
-    } else gui({ t: "ngoi", la: id });
+  const [nham, setNham] = useState<number>();
+  const dangGo = !khoa && go > 0 && cam;
+  const chonGo = !khoa && nham !== undefined && l.ghe[nham] !== undefined ? nham : undefined;
+  const thoi = () => {
+    setCam(false);
+    setNham(undefined);
+  };
+  const bamGhe = (g: number) => {
+    if (dangGo || chonGo === g) {
+      gui({ t: "go", ghe: g });
+      thoi();
+    } else if (!go) nhan("Hết lần gỡ trong lượt này");
+    else setNham(g);
+  };
+  const goiCon = (id: number) => {
+    gui({ t: "ngoi", la: id });
+    thoi();
   };
   const chot = () => {
-    if (gui({ t: "chot" })) setCam(false);
+    if (gui({ t: "chot" })) thoi();
   };
 
-  // Bàn phím: 1 2 3 để gọi con ngoài cổng, Q để cầm Quạt, Enter để Chốt.
+  // Bàn phím: 1 2 3 để gọi con ngoài cổng, G để gỡ, Enter để Chốt.
   useEffect(() => {
     const phim = (e: KeyboardEvent) => {
       if (e.repeat || document.querySelector("dialog[open]") || ((e.target as Element).closest?.("button, a") && e.key === "Enter")) return;
       const id = l.cong[Number(e.key) - 1];
       if (e.key === "Enter") chot();
-      else if (e.key.toLowerCase() === "q" && quat) setCam(!cam);
-      else if (id !== undefined) bamCon(id);
+      else if (e.key === "Escape") thoi();
+      else if (e.key.toLowerCase() === "g" && go && l.thuTu.length) setCam(!cam);
+      else if (id !== undefined) goiCon(id);
     };
     document.addEventListener("keydown", phim);
     return () => document.removeEventListener("keydown", phim);
   });
 
-  const vua = van.vuaRoi;
   const loiNhac = (): ReactNode => {
     if (khoa) return null;
-    if (day) return <>Hết ghế trống. <b>Chốt</b> thôi!</>;
-    if (ket) return <>Cổng kẹt! <b>Quạt</b> hoặc <b>Chốt</b>.</>;
-    if (dangQuat) return "Bấm con muốn đuổi khỏi cổng.";
-    if (du) return <>Đã đủ điểm qua hội.{p > 0 && ` Gọi nữa thì có thể tan hội.`}</>;
-    if (p > 0) return <span className="nguy">Gọi con nào cũng <b>có thể tan hội</b>!</span>;
+    if (dangGo) return "Bấm con muốn gỡ khỏi sân.";
+    if (chonGo) return <>Bấm lần nữa để <b>gỡ {tenChi(laTheoId(van, l.ghe[chonGo]).so)}</b>.</>;
+    if (du) return <>Đủ điểm qua hội rồi, <b>Chốt</b> thôi!</>;
     if (!l.thuTu.length) {
-      if (vua) return vua.loai === "tan" ? <>Lượt trước tan hội{vua.diem ? `, giữ được ${so(vua.diem)} điểm.` : ", mất trắng."}</> : <>Lượt trước được <b>{so(vua.diem)}</b> điểm.</>;
-      return moiVao ? "Bấm một con để gọi vào ghế của nó." : "Gọi con đầu tiên.";
+      if (van.vuaRoi) return <>Lượt trước: {van.vuaRoi.soHang} hàng, <b>{so(van.vuaRoi.diem)}</b> điểm.</>;
+      return moiVao ? "Bấm một con để gọi vào ghế của nó." : <>Gọi được <b>{goi} con</b>.</>;
     }
-    if (moiVao && l.thuTu.length < 3) return "Gọi một con thì con đứng sát bên cũng đổi.";
-    if (duoc.length === 1 && quat) return "Chỉ còn 1 con vào được, vẫn có Quạt đỡ.";
-    return duoc.length < l.cong.length ? `Cổng đang kẹt ${l.cong.length - duoc.length} trên ${l.cong.length} chỗ.` : null;
+    if (!goi) return go ? <>Đủ con rồi. <b>Gỡ</b> để đổi, hoặc <b>Chốt</b>.</> : <>Hết lượt gọi. <b>Chốt</b> thôi!</>;
+    if (!duoc.length) return <>Không con nào vào được. <b>Chốt</b> thôi!</>;
+    if (moiVao && l.thuTu.length < 3) return "Xếp đủ hàng dọc, xéo, ngang để nhân điểm.";
+    return <>Còn gọi được <b>{goi} con</b>.</>;
   };
-  const tenBuoc = buoc && { hang: "Kinh! Kín hàng", tron: "Trọn mười hai con giáp!", luat: LUAT[luatNay(van) ?? "gio"].ten, tich: buoc.tich && TICH[buoc.tich].ten, le: le.ten, la: "", khach: "" }[buoc.loai];
+  const hangNay = buoc?.loai === "hang" ? hang.find((d) => d.ghe.join() === buoc.ghe!.join()) : undefined;
+  const tenBuoc = buoc && { hang: hangNay && `${TEN_HANG[hangNay.loai]}${hangNay.motMau ? " một màu!" : "!"}`, luat: LUAT[luatNay(van) ?? "gio"].ten, tich: buoc.tich && TICH[buoc.tich].ten, le: le.ten, la: "", khach: "" }[buoc.loai];
 
   return (
     <section className="san-hoi">
@@ -454,34 +490,39 @@ function SanHoi({ van, dien, khoa, gui, nhan, moiVao }: { van: Van; dien?: Dien;
           <b>{le.ten}</b><span className="le-mota">{le.mota}</span>{l.thuTu.length > 0 && le.toi && <i>{le.toi(s)}</i>}
         </button>
       </div>
-      <div className="ban-ghe">
+      <div className={`ban-ghe${dangGo ? " cam-go" : ""}`}>
         {HANG_GHE.flat().map((g) => {
           const id = l.ghe[g];
           const la = id === undefined ? undefined : laTheoId(van, id);
           const nay = !!buoc?.ghe?.includes(g);
           const ke = keCungMau(van, g);
           const lop = [
-            van.gheGay.includes(g) && "gay", !la && !khoa && duoc.some((x) => gheCho(van, laTheoId(van, x)) === g) && "cho-ngoi",
-            dien && dien.ket.loai !== "chot" && l.thuTu.at(-1) === g && "vua-ngoi", nay && (buoc!.loai === "la" ? "nay" : "an-mung"), la && con(g) === 4 && "kin",
+            van.gheGay.includes(g) && "gay", !la && !khoa && goi > 0 && duoc.some((x) => gheCho(van, laTheoId(van, x)) === g) && "cho-ngoi",
+            dien?.ket.loai === "ngoi" && l.thuTu.at(-1) === g && "vua-ngoi", nay && (buoc!.loai === "la" ? "nay" : "an-mung"), trongHang.has(g) && "kin", chonGo === g && "sap-go",
             ke.includes(g + 1) && "noi-ngang", ke.includes(g + 4) && "noi-doc",
           ].filter(Boolean).join(" ");
-          return <Ghe key={g} so={g} la={la} lop={lop} cap={la && luatNay(van) !== "co" ? van.cap[la.so] : 0} chu={nay && buoc!.loai === "la" && buoc!.ghe![0] === g ? buoc!.chu : undefined} kieu={{ "--tt": l.thuTu.indexOf(g) } as CSSProperties} />;
+          return (
+            <Ghe
+              key={g} so={g} la={la} lop={lop} cap={la && luatNay(van) !== "co" ? van.cap[la.so] : 0} chu={nay && buoc!.loai === "la" ? buoc!.chu : undefined}
+              nhan={chonGo === g ? "Gỡ?" : undefined} bam={la && !khoa ? () => bamGhe(g) : undefined}
+            />
+          );
         })}
-        {tenBuoc && (buoc!.loai !== "le" || dien!.ket.loai !== "ngoi") && <p className={`hoan-ho ${buoc!.loai}`} key={dien!.i}><span>{tenBuoc}</span><b>{buoc!.chu}</b></p>}
-        {xong && dien!.ket.loai === "tan" && <p className="hoan-ho tan"><span>Tan hội!</span><b>{dien!.ket.diem ? `Tuất giữ được ${so(dien!.ket.diem)} điểm` : "Mất điểm lượt này"}</b></p>}
-        {xong && dien!.ket.loai === "cuoi" && <p className="hoan-ho"><span>Chú Cuội chối: chưa tan!</span><b>{so(dien!.ket.diem)} điểm</b></p>}
+        <DuongNoi hang={hang} />
+        {tenBuoc && (buoc!.loai !== "le" || dien!.ket.loai !== "ngoi") && <p className={`hoan-ho ${buoc!.loai}${hangNay?.motMau ? " mot-mau" : ""}`} key={dien!.i}><span>{tenBuoc}</span><b>{buoc!.chu}</b></p>}
       </div>
 
       <div className="ben-lat">
-        <div className={`la-lat n${l.cong.length}${tan && xong ? " toi" : ""}${dangQuat ? " cam-quat" : ""}`} role="group" aria-label="Ngoài cổng">
+        <div className={`la-lat n${l.cong.length}`} role="group" aria-label="Ngoài cổng">
           {l.cong.map((id) => {
             const x = laTheoId(van, id);
-            const g = gheCho(van, x);
-            const r = lieu(id);
+            const cach = cachVao(van, x);
+            const trung = gheCho(van, x) === undefined;
             return (
               <LaHoi
-                key={`${id}.${van.daLuot}`} la={x} cap={van.cap[x.so]} ran={10 + van.ran} lop={g === undefined ? "trung" : r >= 0.2 ? "lieu" : ""} nhan={g === undefined ? "Trùng" : r >= 0.005 ? `Tan ${phanTram(r)}` : g !== x.so ? `Ghế ${tenChi(g)}` : undefined}
-                bam={khoa ? undefined : () => bamCon(id)} tat={g === undefined && !dangQuat}
+                key={`${id}.${van.daLuot}`} la={x} cap={van.cap[x.so]} ran={10 + van.ran} lop={cach ? (cach.the ? "the-cho" : "") : "trung"}
+                nhan={cach?.the ? "Thế, 1 gỡ" : trung ? "Trùng" : cach && cach.ghe !== x.so ? `Ghế ${tenChi(cach.ghe)}` : undefined}
+                bam={khoa ? undefined : () => goiCon(id)} tat={!cach}
               />
             );
           })}
@@ -493,13 +534,12 @@ function SanHoi({ van, dien, khoa, gui, nhan, moiVao }: { van: Van; dien?: Dien;
       </div>
 
       <div className="nut-choi">
-        <button className={`nut quat${dangQuat ? " goi" : ""}`} aria-pressed={dangQuat} disabled={khoa || !quat || day} onClick={() => setCam(!cam)}><HinhQuat />{cam && !ket ? "Thôi" : "Quạt"}<small>{luatNay(van) === "gio" ? "bị khóa" : `còn ${soQuat(van)}`}</small></button>
-        <button className={`nut chot${du ? " du" : ""}`} disabled={khoa || !l.thuTu.length} onClick={chot}>Chốt<small>{l.thuTu.length ? (du ? "qua hội!" : `giữ ${so(diem)} điểm`) : "giữ điểm"}</small></button>
+        <button className={`nut quat${dangGo ? " goi" : ""}`} aria-pressed={dangGo} disabled={khoa || !go || !l.thuTu.length} onClick={() => { setCam(!cam); setNham(undefined); }}><HinhQuat />{dangGo ? "Thôi" : "Gỡ"}<small>còn {go} lần</small></button>
+        <button className={`nut chot${du ? " du" : ""}`} disabled={khoa || !l.thuTu.length} onClick={chot}>Chốt<small>{l.thuTu.length ? (du ? "qua hội!" : `${so(diem)} điểm`) : "lấy điểm"}</small></button>
       </div>
     </section>
   );
 }
-const phanTram = (p: number) => `${Math.max(1, Math.min(99, Math.round(p * 100)))}%`;
 
 // ---------- Chiếu: 5 nhân vật dân gian ----------
 
@@ -780,7 +820,7 @@ function KetVan({ van, soHoi, choiLai, veDau, gui }: { van: Van; soHoi: So; choi
         <dl>
           <div><dt>Số hội đã qua</dt><dd>{t.soHoi}</dd></div>
           <div><dt>Lượt cao điểm nhất{kyLuc && ", kỷ lục mới"}</dt><dd>{so(t.luotCao)}</dd></div>
-          <div><dt>Đông nhất</dt><dd>{t.dongNhat} con</dd></div>
+          <div><dt>Nhiều hàng nhất trong một lượt</dt><dd>{t.nhieuHang} hàng</dd></div>
         </dl>
         <div className="nut-hang">
           {thang && <button className="nut do" onClick={() => gui({ t: "sangNam" })}>Chơi tiếp sang năm {van.nam + 2}</button>}
@@ -843,7 +883,7 @@ function BangSo({ s }: { s: So }) {
         <div><dt>Số lần đón Giao Thừa</dt><dd>{s.thang}</dd></div>
         <div><dt>Nhiều hội nhất trong một ván</dt><dd>{s.xaNhat}</dd></div>
         <div><dt>Lượt cao điểm nhất</dt><dd>{so(s.luotCao)}</dd></div>
-        <div><dt>Đông nhất trong một lượt</dt><dd>{s.dongNhat} con</dd></div>
+        <div><dt>Nhiều hàng nhất trong một lượt</dt><dd>{s.nhieuHang} hàng</dd></div>
       </dl>
       <h3>Nhân vật đã mời, {s.gap.length} trên {DS_KHACH.length}</h3>
       <div className="luoi so-khach">
@@ -865,22 +905,26 @@ function BangSo({ s }: { s: So }) {
 function Luat() {
   return (
     <div className="luat">
-      <p>Làng mở hội, mời đủ mười hai con giáp. Mỗi con có <b>đúng một ghế</b>.</p>
+      <p>Mời các con giáp vào sân hội. Mỗi con có <b>đúng một ghế</b>, xếp sao cho đủ nhiều hàng.</p>
+      <p className="cong-thuc"><b className="luc">Lực</b> × <b className="khi">Khí</b> × <b className="hang">Hàng</b> = điểm</p>
       <ol>
-        <li><b>Gọi:</b> luôn có 3 con khác nhau đứng chờ ngoài cổng. Bấm một con để nó vào ghế, trổ tài và cho điểm. <b>Con đứng sát bên nó cũng đổi thành con khác</b>, chỉ con ở xa đứng yên. Gọi con ở mép thì giữ được con ở mép kia, gọi con ở giữa thì đổi hết cổng.</li>
-        <li><b>Coi chừng kẹt cổng:</b> con nào đã có ghế rồi mà tới nữa là con trùng, nó đứng chắn một chỗ. Ba chỗ đều bị chắn thì <b>tan hội</b>, mất điểm của lượt. Khi có nguy cơ, phần trăm tan hội ghi sẵn trên từng con.</li>
-        <li><b>Quạt:</b> đuổi một con bất kỳ khỏi cổng để con khác tới.</li>
-        <li><b>Chốt:</b> dừng lúc nào cũng được để giữ điểm. <b>Điểm = Lực × Khí.</b></li>
+        <li><b>Gọi {SO.goi} con mỗi lượt.</b> Bấm một con ngoài cổng để nó vào ghế, trổ tài, cho Lực và Khí. Con đứng sát bên nó cũng đổi thành con khác, chỉ con ở xa đứng yên.</li>
+        <li><b>Gỡ được {SO.go} lần mỗi lượt.</b> Bấm hai lần vào con đang ngồi để gỡ nó ra, rồi gọi con khác. Con trùng ngoài cổng thì bấm vào là thế chỗ con cũ, cũng tốn 1 lần gỡ. Gỡ con nào thì mất phần con đó góp.</li>
+        <li><b>Chốt</b> để lấy điểm. Đủ điểm trong {SO.luot} lượt là qua hội. Một ván có 12 hội từ tháng Giêng tới Giao Thừa.</li>
       </ol>
-      <p>Đủ điểm trong {SO.luot} lượt là qua hội. Một ván có 12 hội từ tháng Giêng tới Giao Thừa.</p>
-      <h3>Ba cách tăng Khí</h3>
+      <h3>Hàng nhân điểm</h3>
       <ul>
-        <li><b>Cùng màu ngồi sát nhau</b> (trái, phải, trên, dưới): mỗi con sát bên cho <ToMau chu={`+${SO.khiKe} Khí`} />. Có năm màu áo: {DS_MAU.map((m) => TEN_MAU[m]).join(", ")}.</li>
-        <li><b>Kín hàng ngang</b> 4 ghế: <ToMau chu={`×${SO.nhanHang} Khí`} />, giống như kêu “Kinh!” trong lô tô. Đủ cả 12 con thì thêm <ToMau chu={`×${SO.nhanTron} Khí`} /> nữa.</li>
+        <li><b>Hàng dọc</b> 3 con hoặc <b>hàng xéo</b> 3 con: <ToMau chu={`×${SO.nhanHang.doc} Hàng`} />.</li>
+        <li><b>Hàng ngang</b> 4 con: <ToMau chu={`×${SO.nhanHang.ngang} Hàng`} />.</li>
+        <li><b>Cả hàng cùng màu áo:</b> nhân thêm <ToMau chu={`×${SO.nhanMotMau} Hàng`} /> nữa.</li>
+        <li>Các hàng nhân với nhau. Một con có thể nằm trong nhiều hàng, nên {SO.goi} con xếp khéo được tới 4 hàng.</li>
+      </ul>
+      <p><b>Ví dụ:</b> bạn có 200 Lực, 20 Khí, đủ 1 hàng dọc và 1 hàng ngang. Hàng là {SO.nhanHang.doc} × {SO.nhanHang.ngang} = {SO.nhanHang.doc * SO.nhanHang.ngang}, được 200 × 20 × {SO.nhanHang.doc * SO.nhanHang.ngang} = {so(4000 * SO.nhanHang.doc * SO.nhanHang.ngang)} điểm. Nếu hàng dọc đó cùng một màu thì được {so(4000 * SO.nhanHang.doc * SO.nhanHang.ngang * SO.nhanMotMau)} điểm.</p>
+      <h3>Tăng thêm Khí</h3>
+      <ul>
+        <li><b>Cùng màu ngồi sát nhau</b> (trái, phải, trên, dưới): mỗi cặp cho <ToMau chu={`+${SO.khiKe} Khí`} />. Có năm màu áo: {DS_MAU.map((m) => TEN_MAU[m]).join(", ")}.</li>
         <li><b>Lệ hội:</b> đầu mỗi tháng bạn chọn 1 trong 3 lệ để nhắm tới.</li>
       </ul>
-      <h3>Mẹo</h3>
-      <p>Thứ tự rất quan trọng: Dậu nên vào sớm, Thìn nên vào muộn, Thân nên vào ngay sau con mạnh, còn Ngọ để dành khi cổng vừa có con trùng vừa có con bạn muốn giữ.</p>
       <h3>Tài của mười hai con</h3>
       <ul className="tai-con">
         {CON_GIAP.map((c, i) => <li key={c.chi}><span className="hinh-co" style={nen(DS_MAU[i % 5])}><img src={hinhCon(i + 1)} alt="" /></span><p><b>{c.chi}, {CON[i + 1].biet.toLowerCase()}.</b> <ToMau chu={CON[i + 1].tai} /></p></li>)}
@@ -888,7 +932,7 @@ function Luat() {
       <h3>Đi chợ</h3>
       <p>Có {DS_KHACH.length} nhân vật dân gian, tối đa {SO.choChieu} người ngồi trên chiếu, giúp suốt ván. Đủ người của một tích xưa, ví dụ Ngưu Lang và Chức Nữ, thì mỗi lần Chốt được thưởng lớn. Cỗ làm một con lên cấp. Hoa gắn lên lá, hũ nhuộm đổi màu áo, tiễn khách thì bỏ bớt lá.</p>
       <p>Tháng Ba, Sáu, Chín và Chạp là hội lớn, có thêm một trở ngại báo trước từ đầu mùa.</p>
-      <p className="phu">Chơi bằng bàn phím: 1, 2, 3 để gọi con ngoài cổng, Q để cầm Quạt, Enter để Chốt.</p>
+      <p className="phu">Chơi bằng bàn phím: 1, 2, 3 để gọi con ngoài cổng, G để gỡ, Enter để Chốt.</p>
     </div>
   );
 }
