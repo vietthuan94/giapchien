@@ -117,14 +117,15 @@ export function chamDiem(v: Van, danh: La[], ghi = true): KetQua {
   const daDanh = v.comboDaDanh.includes(combo);
   v.soLan[combo] = (v.soLan[combo] ?? 0) + 1;
   const cam = (l: La) => g === 5 && mangMau(l, v.hanhCam!, luat.nhuom);
+  const ngoi = v.khach.filter((k) => !biTat(v, k)).map((k) => ({ k, m: chep(v.khach, k, (x) => biTat(v, x)) }));
   const s: S = {
     v, danh, an: an.filter((l) => !cam(l)), tay: v.tay.filter((id) => !ids.has(id)).map((id) => theo.get(id)!), combo, chua,
     dem: v.man === 2, dau: lanDau, cuoi: v.conDanh === 1, daDanh,
     la: (l, h) => mangMau(l, h, luat.nhuom),
+    lan: (l) => 1 + (l.hoa === "lan" ? 1 : 0) + ngoi.reduce((n, { m }) => n + ((m && KHACH[m.id].lap?.(l, s, m)) || 0), 0),
     xs: (p) => r() < p * (v.khach.some((k) => k.id === "lo-to") ? 2 : 1),
     ngau: r,
   };
-  const ngoi = v.khach.filter((k) => !biTat(v, k)).map((k) => ({ k, m: chep(v.khach, k, (x) => biTat(v, x)) }));
   for (const { k } of ngoi) KHACH[k.id].truoc?.(s, k);
 
   let { luc, khi } = gocBo(v, combo);
@@ -152,7 +153,7 @@ export function chamDiem(v: Van, danh: La[], ghi = true): KetQua {
   // Từng lá được tính, theo thứ tự đánh ra
   const chay: number[] = [];
   for (const l of s.an) {
-    const lan = 1 + (l.hoa === "lan" ? 1 : 0) + ngoi.reduce((n, { m }) => n + ((m && KHACH[m.id].lap?.(l, s, m)) || 0), 0);
+    const lan = s.lan(l);
     for (let i = 0; i < lan; i++) {
       const t: Them = { l: VAN.lucLa + l.cong, k: 0 };
       if (l.hoa === "sen") t.l! += SO_HOA.senLuc;

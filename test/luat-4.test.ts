@@ -57,6 +57,18 @@ test("đánh toàn Cặp Đôi trần không qua nổi màn đầu, một bộ 5
   assert.ok(diem("boBa", 3) + diem("songDoi", 4) >= VAN.moc[0], "người mới đánh một Bộ Ba và một Song Đôi là qua màn đầu");
 });
 
+test("thẻ nói 'mỗi lá' thì chạy riêng cho từng lá, kể cả lá được tính thêm lần nữa", () => {
+  const khi = (c: Combo) => COMBO[c].khi;
+  assert.equal(cham("5h 5t", ["rong-tien"]).khi, khi("capDoi") * 2 * 2, "hai Thìn là ×2 rồi ×2 nữa");
+  assert.equal(cham("5h 5t 5m", ["rong-tien"]).khi, khi("boBa") * 8);
+  assert.equal(cham("5h 3t 3m", ["rong-tien"]).khi, khi("capDoi"), "Thìn thừa không được tính thì không nhân");
+  const { v, ids } = ban("5h 5t", ["rong-tien"]);
+  const buoc = chamDiem(v, ids.map((id) => v.bo.find((l) => l.id === id)!)).buoc.filter((b) => b.loai === "khach");
+  assert.deepEqual(buoc.map((b) => b.chu), ["×2 Khí", "×2 Khí"], "người chơi thấy hai lần nhân");
+  assert.equal(cham("8h 8t", ["den-keo-quan", "bit-mat-bat-de"], "", { conDanh: 1 }).khi, khi("capDoi") + 2 * 4);
+  assert.equal(cham("9h 3k 9m 3t", ["khi-bat-chuoc"]).luc, COMBO.songDoi.luc + 10 * (1 + 3 + 1 + 2), "3k đứng giữa hai Thân thì tính 3 lần");
+});
+
 test("khách tính từ trái sang phải, thứ tự đổi kết quả", () => {
   assert.equal(cham("1h 1k", ["cu-do", "loan-phuong"]).khi, (DOI.khi + 4) * 2);
   assert.equal(cham("1h 1k", ["loan-phuong", "cu-do"]).khi, DOI.khi * 2 + 4);
