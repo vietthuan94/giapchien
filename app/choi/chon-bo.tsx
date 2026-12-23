@@ -1,4 +1,4 @@
-import Link from "next/link";
+import type { MouseEvent } from "react";
 import { anh } from "./kho-tranh.ts";
 
 const BO = [
@@ -8,15 +8,23 @@ const BO = [
   { so: 4, duong: "/choi/giap-4", ten: "Giáp 4", mota: "Sâu nhất: 130 khách, 20 tích xưa, 8 bộ bài. Mỗi ván một lối chơi khác.", con: 3, nen: "thuy" },
 ];
 
+// Tải lại hẳn trang khi đổi bộ. Dùng <Link> thì CSS của bộ vừa rời vẫn còn trong trang
+// và đè lên bộ mới, vì các bộ có tên lớp trùng nhau.
+function doiBo(e: MouseEvent<HTMLAnchorElement>) {
+  if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  location.replace(e.currentTarget.href);
+}
+
 /** Các bộ chơi ở màn mở đầu. Bấm vào bộ khác thì sang trang của bộ đó. */
 export function ChonBo({ dang }: { dang: 1 | 2 | 3 | 4 }) {
   return (
     <nav className="chon-bo" aria-label="Chọn bộ">
       {BO.map((b) => (
-        <Link key={b.so} href={b.duong} replace aria-current={b.so === dang ? "page" : undefined}>
+        <a key={b.so} href={b.duong} onClick={doiBo} aria-current={b.so === dang ? "page" : undefined}>
           <span className="bo-hinh" style={{ backgroundImage: `url("${anh(`khung/nen/${b.nen}.webp`)}")` }}><img src={anh(`con/${b.con}.webp`)} alt="" /></span>
           <span><b>{b.ten}</b><span className="mo-ta-bo-choi">{b.mota}</span></span>
-        </Link>
+        </a>
       ))}
     </nav>
   );
