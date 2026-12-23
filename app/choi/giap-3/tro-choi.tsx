@@ -378,8 +378,10 @@ const MA_THANG = ["thang-gieng", "thang-hai", "thang-ba", "thang-tu", "thang-nam
 function Ghe({ so: s, la, lop = "", chu, cap = 0, kieu }: { so: number; la?: { so: number; mau: Mau }; lop?: string; chu?: string; cap?: number; kieu?: CSSProperties }) {
   return (
     <span className={`ghe${la ? " ngoi-roi" : ""} ${lop}`} style={{ ...kieu, ...(la && { "--nen": `url("${nenMau(la.mau)}")` }) } as CSSProperties} role="img" aria-label={`Ghế ${tenChi(s)}${la ? `, ${tenLa(la)} đang ngồi` : ", còn trống"}`}>
-      <span className="ghe-mat"><img src={hinhCon(la?.so ?? s)} alt="" draggable={false} /></span>
-      <b>{tenChi(la?.so ?? s)}{cap > 0 && <i>{cap + 1}</i>}</b>
+      <span className="ghe-la">
+        <span className="ghe-mat"><img src={hinhCon(la?.so ?? s)} alt="" draggable={false} /></span>
+        <b>{tenChi(la?.so ?? s)}{cap > 0 && <i>{cap + 1}</i>}</b>
+      </span>
       {chu && <Noi chu={chu} />}
     </span>
   );
