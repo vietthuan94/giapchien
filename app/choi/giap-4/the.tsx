@@ -1,11 +1,12 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent } from "react";
-import { CHAT, COMBO, HOA, NHOM_NHI_HOP, NHOM_TAM_HOP, PHEP, TEN_HANG, TEN_HANH, tenChi, type Chat, type Combo, type Hanh, type PhepId } from "../../../lib/giap4/du-lieu.ts";
+import { CHAT, COMBO, HOA, NHOM_NHI_HOP, NHOM_TAM_HOP, PHEP, TEN_HANH, tenChi, type Chat, type Combo, type Hanh, type HoaId, type PhepId } from "../../../lib/giap4/du-lieu.ts";
 import { KHACH } from "../../../lib/giap4/khach.ts";
 import type { Dau } from "../../../lib/giap4/goi-y.ts";
 import type { La } from "../../../lib/giap4/van-choi.ts";
 import { HinhHoa } from "../hinh.tsx";
 import { tranhCua } from "../kho-tranh.ts";
 import { anh, anhCon } from "../the-bai.tsx";
+import { KhungLa } from "./khung-la.tsx";
 
 const anHinh = (e: SyntheticEvent<HTMLImageElement>) => void (e.currentTarget.style.visibility = "hidden");
 export const tenLa = (l: La) => `${tenChi(l.so)} ${TEN_HANH[l.hanh]}`;
@@ -63,13 +64,8 @@ export function LaGiap({ la, lop = "", thu, dau, bam, giu, chu, tat, chon, kieu 
   const mota = la.up ? "Lá úp" : `${tenLa(la)}${la.hoa ? `, ${HOA[la.hoa].ten}: ${HOA[la.hoa].mota}` : ""}${la.cong ? `, thêm ${la.cong} Lực` : ""}`;
   const trong = la.up ? <img className="lung" src={anh("khung/mat-sau.webp")} alt="" draggable={false} /> : (
     <>
-      <span className={`mat h-${la.hanh}`} style={{ backgroundImage: `url("${anhNen(la.hanh)}")` }}>
-        <img src={anhCon(la.so)} alt="" decoding="sync" draggable={false} />
-      </span>
-      <span className="thu-tu">{la.so}</span>
-      <span className="ten-la"><b>{tenChi(la.so)}</b><i>{TEN_HANH[la.hanh]}</i></span>
+      <KhungLa nen={anhNen(la.hanh)} hinh={{ href: anhCon(la.so), kieu: "vua" }} so={la.so} ten={tenChi(la.so)} phu={TEN_HANH[la.hanh]} cong={la.cong} />
       {la.hoa && <span className="dau-hoa"><HinhHoa id={la.hoa} /></span>}
-      {la.cong > 0 && <span className="cong-luc">+{la.cong}</span>}
     </>
   );
   const ten = `la-bai la-giap ${lop}${chon ? " chon" : ""}`;
@@ -95,32 +91,29 @@ export const HinhBo = ({ c }: { c: Combo }) => (
 export const tranhRieng = (id: string) => tranhCua(`giap-4/${id}`) ?? tranhCua(`chuc-nang/${id}`);
 export const muon = (tam: string) => (tam.startsWith("con/") ? anh(`${tam}.webp`) : tranhCua(tam) ? anh(tranhCua(tam)!) : undefined);
 
-export function The({ khung, id, tam, ten, goc, chat, children }: { khung: string; id?: string; tam?: string; ten: string; goc?: ReactNode; chat?: Chat; children?: ReactNode }) {
+export function The({ khung, id, tam, ten, cham, chat, children }: { khung: string; id?: string; tam?: string; ten: string; cham?: number; chat?: Chat; children?: ReactNode }) {
   const rieng = id ? tranhRieng(id) : undefined;
   const m = !rieng && tam ? muon(tam) : undefined;
+  const hinh = rieng ? { href: anh(rieng), kieu: "kin" as const } : m ? { href: m, kieu: tam!.startsWith("nap-am/") ? ("tron" as const) : ("vua" as const) } : undefined;
   return (
-    <span className={`the-khung the-4${goc ? "" : " day"}${chat ? ` chat-${chat}` : ""}`} role="img" aria-label={ten}>
-      <img src={anh(`khung/${khung}.webp`)} alt="" decoding="sync" onError={anHinh} draggable={false} />
-      {rieng && <img className="tranh" src={anh(rieng)} alt="" decoding="sync" onError={anHinh} draggable={false} />}
-      {m && <span className={`ve${tam!.startsWith("nap-am/") ? " tron" : ""}`}><img src={m} alt="" onError={anHinh} draggable={false} /></span>}
+    <span className={`the-khung the-4${chat ? ` chat-${chat}` : ""}`} role="img" aria-label={ten}>
+      <KhungLa nen={anh(`khung/${khung}.webp`)} hinh={hinh} cham={cham} ten={ten} />
       {children && <span className="ve">{children}</span>}
-      {goc && <span className="goc">{goc}</span>}
       {chat && <span className="anh-chat" />}
-      <span className="ten-the">{ten}</span>
     </span>
   );
 }
-/** Dấu bậc hiếm ở góc thẻ. Bốn dấu xếp thành hai hàng cho vừa ô góc. */
-export const Cham = ({ n, ten }: { n: number; ten?: string }) => <span className={`cham c${n}`} title={ten}>{n === 4 ? <>◆◆<br />◆◆</> : "◆".repeat(n)}</span>;
+/** Số dấu bậc hiếm ở góc thẻ. */
 export const SO_CHAM = { thuong: 1, quy: 2, hiem: 3, than: 4 };
 export function TheKhach({ id, chat }: { id: string; chat?: Chat }) {
   const k = KHACH[id];
-  return <The khung={k.hang === "than" ? "thai-cuc" : k.hang} id={id} tam={k.tam} ten={k.ten} chat={chat} goc={<Cham n={SO_CHAM[k.hang]} ten={TEN_HANG[k.hang]} />} />;
+  return <The khung={k.hang === "than" ? "thai-cuc" : k.hang} id={id} tam={k.tam} ten={k.ten} chat={chat} cham={SO_CHAM[k.hang]} />;
 }
 export const TheUp = () => (
   <span className="the-khung the-4 the-up" role="img" aria-label="Khách chưa gặp"><img src={anh("khung/mat-sau.webp")} alt="" draggable={false} /></span>
 );
 export const TheSach = ({ c }: { c: Combo }) => <The khung="thuy" ten={COMBO[c].ten}><HinhBo c={c} /></The>;
+export const TheHoa4 = ({ id }: { id: HoaId }) => <The khung="hoa-sac" ten={HOA[id].ten}><HinhHoa id={id} /></The>;
 export const ThePhep = ({ id }: { id: PhepId }) => <The khung="moc" id={id} tam={PHEP[id].tam} ten={PHEP[id].ten} />;
 export const TenChat = ({ chat }: { chat: Chat }) => <><b className={`ten-chat c-${chat}`}>{CHAT[chat].ten}.</b> <ToMau chu={CHAT[chat].mota} /></>;
 
