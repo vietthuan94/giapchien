@@ -1,0 +1,249 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import { chamDiem, chamThu, gocBo, nhanBo } from "../lib/giap4/cham-diem.ts";
+import { DS_BO_BAI, DS_PHEP, NAP_AM, PHEP, type Combo, type Hanh } from "../lib/giap4/du-lieu.ts";
+import { DS_KHACH, DS_TICH, KHACH, TICH, tichCo } from "../lib/giap4/khach.ts";
+import { giaBanLai, lam, laTheoId, mocHienTai, vanMoi, viSaoKhong, type La, type Van } from "../lib/giap4/van-choi.ts";
+import { choiHet } from "./may-choi-4.ts";
+
+const H: Record<string, Hanh> = { h: "hoa", k: "kim", o: "tho", t: "thuy", m: "moc" };
+/** "3h 4k" thành lá Hổ Hỏa và Mèo Kim. */
+const la = (chu: string): La[] => chu.split(" ").map((x, i) => ({ id: 1000 + i, so: parseInt(x), hanh: H[x.at(-1)!], cong: 0 }));
+const bo = (chu: string, luat = {}) => nhanBo(la(chu), luat).combo;
+
+/** Ván đang ở giữa một màn, trên tay có đúng các lá này. */
+function ban(danh: string, khach: string[] = [], giu = "", doi: Partial<Van> = {}): { v: Van; ids: number[] } {
+  const v = lam(vanMoi(5), { t: "vaoMan" }).van;
+  const d = la(danh);
+  const g = giu ? la(giu).map((l) => ({ ...l, id: l.id + 100 })) : [];
+  v.bo.push(...d, ...g);
+  v.tay = [...d, ...g].map((l) => l.id);
+  v.khach = khach.map((id, i) => ({ ma: 500 + i, id, tich: KHACH[id].tich0 ?? 0, gia: 6 }));
+  Object.assign(v, { lanThu: 1, conDanh: 3, loc: 10 }, doi);
+  return { v, ids: d.map((l) => l.id) };
+}
+const cham = (...a: Parameters<typeof ban>) => { const { v, ids } = ban(...a); return chamThu(v, ids); };
+
+test("nhận đúng 12 bộ", () => {
+  const ds: [string, Combo][] = [
+    ["1h 3k 6m", "docHanh"], ["1h 1k 6m", "capDoi"], ["1h 1k 6m 6t 9o", "songDoi"], ["4h 4k 4m", "boBa"],
+    ["11h 12k 1m 2t 3o", "rongRan"], ["1h 4h 6h 9h 11h", "dongHanh"], ["2h 2k 2m 7h 7t", "doanVien"], ["2h 2k 2m 2t", "tuQuy"],
+    ["3h 4h 5h 6h 7h", "thangLong"], ["2h 2k 2m 2t 2o", "nguQuy"], ["2h 2h 2h 7h 7h", "hoiLang"], ["2h 2h 2h 2h 2h", "nguLinh"],
+  ];
+  for (const [chu, c] of ds) assert.equal(bo(chu), c, chu);
+  assert.equal(bo("3h 4h 5k 6h"), "docHanh", "4 lá chưa thành Rồng Rắn");
+  assert.equal(bo("3h 4h 5k 6h", { bon: true }), "rongRan");
+  assert.equal(bo("1h 3k 4m 6t 7o"), "docHanh");
+  assert.equal(bo("1h 3k 4m 6t 7o", { nhay: true }), "rongRan");
+  assert.equal(bo("1h 4o 6h 9o 11h", { nhuom: true }), "dongHanh");
+  const cuc = la("1h 4h 6h 9h 11k");
+  cuc[4].hoa = "cuc";
+  assert.equal(nhanBo(cuc).combo, "dongHanh");
+});
+
+test("điểm = (Lực gốc + 10 mỗi lá) × Khí, lá thừa không tính", () => {
+  assert.equal(cham("1h 1k 6m").diem, (10 + 20) * 2);
+  assert.equal(cham("2h 2k 2m 7h 7t").diem, (45 + 50) * 5);
+  assert.equal(cham("1h 1k 6m", ["thach-sanh"]).diem, (10 + 30) * 2);
+});
+
+test("khách tính từ trái sang phải, thứ tự đổi kết quả", () => {
+  assert.equal(cham("1h 1k", ["cu-do", "loan-phuong"]).khi, (2 + 4) * 2);
+  assert.equal(cham("1h 1k", ["loan-phuong", "cu-do"]).khi, 2 * 2 + 4);
+});
+
+test("Lý Thông chép người bên phải, Hóa Thân chép người đầu chiếu, không lặp vô tận", () => {
+  assert.equal(cham("1h 1k", ["ly-thong", "loan-phuong"]).khi, 2 * 2 * 2);
+  assert.equal(cham("1h 1k", ["loan-phuong", "hoa-than"]).khi, 2 * 2 * 2);
+  assert.equal(cham("1h 1k", ["hoa-than", "ly-thong", "hoa-than"]).khi, 2);
+});
+
+test("chép khách nuôi dần thì dùng chung số, không nuôi gấp đôi", () => {
+  const { v, ids } = ban("1h 2h 3h 5k", ["ly-thong", "banh-chung"]);
+  const k = chamDiem(v, ids.map((id) => laTheoId(v, id)));
+  assert.equal(v.khach[1].tich, 10);
+  assert.equal(k.luc, 5 + 10 + 10 + 10);
+});
+
+test("tính thêm lần: Cờ Lau, Khỉ Bắt Chước, hoa Lan", () => {
+  assert.equal(cham("1h 1k", ["co-lau"]).luc, 10 + 30 + 10);
+  assert.equal(cham("3h 9k 3m", ["khi-bat-chuoc"]).luc, 10 + 20 * 2);
+  const { v, ids } = ban("1h 1k");
+  laTheoId(v, ids[0]).hoa = "lan";
+  assert.equal(chamThu(v, ids).luc, 10 + 30);
+});
+
+test("khách nhìn lá trên tay và khách đổi luật", () => {
+  assert.equal(cham("1h 1k", ["meo-treo-cau"], "4h 4k 7m").khi, 5.12);
+  assert.equal(cham("1h 1k", ["trong-com", "meo-treo-cau"], "4h").khi, 5.12);
+  assert.equal(cham("1h 1k", ["to-tom"], "4h 7h").khi, 6);
+  assert.equal(cham("1h 1k", ["to-tom"], "4h 7k").khi, 2);
+});
+
+test("mọi tích xưa nhắc tới khách có thật, ngồi vừa chiếu, và được thưởng", () => {
+  for (const t of DS_TICH) {
+    for (const id of TICH[t].can) assert.ok(KHACH[id] && !KHACH[id].an, `${t}: ${id}`);
+    assert.ok(tichCo(TICH[t].can.map((id) => ({ id }))).includes(t));
+    const k = (() => { const { v, ids } = ban("1h 1k", TICH[t].can); return chamDiem(v, ids.map((id) => laTheoId(v, id))); })();
+    assert.ok(k.buoc.some((b) => b.loai === "tich" && b.tich === t), t);
+  }
+});
+
+test("từng khách chạy được qua đủ mọi lúc trong ván, trùng tên thì không có", () => {
+  assert.equal(new Set(DS_KHACH.map((id) => KHACH[id].ten)).size, DS_KHACH.length);
+  for (const id of DS_KHACH) {
+    for (const danh of ["1h", "5h 5k", "3h 4h 5h 6h 7h", "9t 9m 2t 2k 8o"]) {
+      const { v, ids } = ban(danh, [id, "cu-do"], "4k 11h 12t", { man: 2, gac: 6, diem: 0 });
+      const k = lam(v, { t: "danh", la: ids });
+      assert.equal(k.loi, undefined, id);
+      assert.ok(Number.isFinite(k.ketQua!.diem) && k.ketQua!.diem > 0, `${id}: ${k.ketQua!.diem}`);
+      const d = lam(v, { t: "doi", la: v.tay.slice(0, 1) });
+      assert.equal(d.loi, undefined, id);
+    }
+    const { v, ids } = ban("5h 5k", [id, "cu-do"], "4k 11h 12t", { diem: 1e9 });
+    let w = lam(v, { t: "danh", la: ids }).van;
+    assert.equal(w.pha, "tongKet", id);
+    w = lam(w, { t: "nhanThuong" }).van;
+    assert.ok(Number.isFinite(w.loc), id);
+    w = lam(lam(w, { t: "roiCho" }).van, { t: "vaoMan" }).van;
+    assert.equal(w.pha, "choi", id);
+    for (const k of w.khach) assert.ok(typeof (KHACH[k.id].dang?.(k, w) ?? "") === "string", id);
+  }
+});
+
+test("khách không làm gì khi chấm điểm thì phải có tác dụng khác, không có thẻ rỗng", () => {
+  // Những khách này có tác dụng viết ngay trong luật, không nằm trong móc.
+  const trongLuat = ["thach-sanh", "trong-com", "coc-kien-troi", "but", "tho-nhuom", "cau-khi", "ba-cho-vay", "ba-ban-nuoc", "lo-to", "ly-thong", "hoa-than", "xoay-can-khon", "le-loi", "lieu-hanh"];
+  for (const id of DS_KHACH) {
+    const { ten, hang, mota, tam, tich0, dang, an, ...moc } = KHACH[id];
+    assert.ok(Object.keys(moc).length > 0 || trongLuat.includes(id), id);
+  }
+});
+
+test("khách có tác dụng nằm trong luật", () => {
+  const { v, ids } = ban("5h 5k", ["coc-kien-troi"], "", { conDanh: 1, diem: 200 });
+  const c = lam(v, { t: "danh", la: ids }).van;
+  assert.equal(c.pha, "tongKet");
+  assert.equal(c.khach.length, 0);
+  const b = ban("5h 5k", ["but"], "", { diem: 1e6 });
+  assert.equal(lam(b.v, { t: "danh", la: b.ids }).van.bo.filter((l) => l.hoa).length, 1);
+  const g = ban("5h 5k", ["le-loi"], "", { man: 2, gac: 15 });
+  assert.deepEqual(gocBo(g.v, "capDoi"), { luc: 10, khi: 2 });
+  const l = ban("5h 5k", ["cu-do", "lieu-hanh"], "", { man: 2, gac: 6, diem: 1e6 });
+  assert.deepEqual(lam(l.v, { t: "danh", la: l.ids }).van.khach.map((k) => k.chat), [undefined, undefined, "via"]);
+});
+
+test("Cá Chép đủ 15 lá Thủy thì hóa rồng", () => {
+  const { v, ids } = ban("1t 3t 5t 8t 10t", ["ca-chep"]);
+  v.khach[0].tich = 10;
+  assert.equal(lam(v, { t: "danh", la: ids }).van.khach[0].id, "ca-hoa-rong");
+});
+
+test("Khuôn Gỗ in thêm lá, Hoa Phượng cháy mất, bộ bài và tay luôn khớp nhau", () => {
+  const a = ban("5h", ["khuon-go"], "4k", { lanThu: 0 });
+  const n = a.v.bo.length;
+  const s = lam(a.v, { t: "danh", la: a.ids }).van;
+  assert.equal(s.bo.length, n + 1);
+  assert.ok(s.tay.every((id) => laTheoId(s, id)));
+  for (let hat = 0; hat < 30; hat++) {
+    const { v, ids } = ban("5h 5k", [], "4k", { rng: hat });
+    v.bo.find((l) => l.id === ids[0])!.hoa = "phuong";
+    const w = lam(v, { t: "danh", la: ids }).van;
+    assert.ok([...w.tay, ...w.phe, ...w.rut].every((id) => laTheoId(w, id)));
+  }
+});
+
+test("người gác đêm", () => {
+  const m = { man: 2 };
+  assert.equal(cham("1h 1k", ["cu-do", "loan-phuong"], "", { ...m, gac: 3 }).khi, 4, "Hổ khóa người đầu chiếu");
+  assert.equal(cham("1h 1k", [], "", { ...m, gac: 5, hanhCam: "hoa" }).luc, 20, "Rồng phong ấn màu Hỏa");
+  assert.equal(cham("1h 1k", [], "", { ...m, gac: 10, lanThu: 0 }).diem, 30, "Gà cho nửa điểm");
+  const n = ban("1h 1k", [], "", { ...m, gac: 7 });
+  assert.match(viSaoKhong(n.v, { t: "danh", la: n.ids })!, /đủ 5 lá/);
+  assert.equal(viSaoKhong({ ...n.v, khach: [{ ma: 1, id: "le-loi", tich: 0, gia: 9 }] }, { t: "danh", la: n.ids }), undefined);
+});
+
+test("phép và hoa dùng ngay trên 8 lá, xong thì quay lại chợ", () => {
+  const cho = () => {
+    let { v } = ban("5h 5k", ["cu-do"], "", { diem: 1e6 });
+    v = lam(lam(v, { t: "danh", la: v.tay }).van, { t: "nhanThuong" }).van;
+    v.loc = 99;
+    return v;
+  };
+  for (const id of DS_PHEP) {
+    const v = cho();
+    v.cho!.mon[0] = { ma: 9000, loai: "phep", id, gia: 3 };
+    const r = lam(v, { t: "mua", ma: 9000 });
+    assert.equal(r.loi, undefined, id);
+    if (r.van.pha !== "phep") { assert.equal(r.van.pha, "cho", id); continue; }
+    assert.equal(r.van.phep!.la.length, 8);
+    const x = lam(r.van, { t: "lamPhep", la: r.van.phep!.la.slice(0, Math.min(r.van.phep!.chon, 3)) });
+    assert.equal(x.loi, undefined, id);
+    assert.equal(x.van.pha, "cho", id);
+  }
+  const v = cho();
+  v.cho!.goi[0] = { ma: 9001, id: "hoa-lon", gia: 5 };
+  let g = lam(v, { t: "muaGoi", ma: 9001 }).van;
+  for (let i = 0; i < 2; i++) {
+    g = lam(g, { t: "chonGoi", ma: g.goi!.mon[0].ma }).van;
+    assert.equal(g.pha, "phep");
+    g = lam(g, { t: "lamPhep", la: g.phep!.la.slice(0, 2) }).van;
+  }
+  assert.equal(g.pha, "cho");
+  assert.equal(g.bo.filter((l) => l.hoa).length, 4);
+});
+
+test("mỗi chặng một nạp âm, mua rồi thì ô để trống", () => {
+  let { v } = ban("5h 5k", [], "", { diem: 1e6 });
+  v = lam(lam(v, { t: "danh", la: v.tay }).van, { t: "nhanThuong" }).van;
+  v.loc = 50;
+  v = lam(v, { t: "muaNapAm" }).van;
+  assert.equal(v.napAm.length, 1);
+  v = lam(lam(v, { t: "roiCho" }).van, { t: "vaoMan" }).van;
+  v.diem = 1e6;
+  v = lam(lam(v, { t: "danh", la: v.tay.slice(0, 1) }).van, { t: "nhanThuong" }).van;
+  assert.equal(v.cho!.napAm!.ban, true);
+  for (const n of Object.values(NAP_AM)) assert.ok(!/undefined|NaN|ăn điểm/.test(n.mota), n.mota);
+});
+
+test("bán khách được nửa giá, Thằng Bờm lớn lên", () => {
+  const { v } = ban("1h", ["thang-bom", "cu-do"]);
+  const s = lam(v, { t: "banKhach", ma: 501 }).van;
+  assert.equal(s.loc, 10 + giaBanLai(v.khach[1]));
+  assert.equal(s.khach[0].tich, 4);
+});
+
+test("cùng hạt giống thì cùng ván, ván cũ không bị sửa", () => {
+  const a = vanMoi(42);
+  const chup = JSON.stringify(a);
+  const b = lam(a, { t: "vaoMan" }).van;
+  assert.equal(JSON.stringify(a), chup);
+  assert.equal(JSON.stringify(lam(vanMoi(42), { t: "vaoMan" }).van), JSON.stringify(b));
+});
+
+test("máy chơi trọn ván với cả 8 bộ bài mà không kẹt", () => {
+  for (const b of DS_BO_BAI) {
+    const v = choiHet(77, b, 5);
+    assert.ok(["thua", "thang"].includes(v.pha));
+    assert.ok(mocHienTai(v) > 0);
+  }
+});
+
+test("thắng rồi đi tiếp được sang chặng 9", () => {
+  const { v, ids } = ban("5h 5k", [], "", { chang: 7, man: 2, gac: 13, diem: 1e9 });
+  let w = lam(v, { t: "danh", la: ids }).van;
+  assert.equal(w.pha, "thang");
+  w = lam(lam(lam(w, { t: "choiTiep" }).van, { t: "nhanThuong" }).van, { t: "roiCho" }).van;
+  assert.equal(w.chang, 8);
+  assert.ok(mocHienTai(w) > 80000);
+});
+
+test("khách và phép nào chưa có tranh thì có hình mượn, và có prompt để vẽ", () => {
+  const prompt = readFileSync("tranh/PROMPT-GIAP-4.md", "utf8");
+  for (const [id, x] of [...Object.entries(KHACH), ...Object.entries(PHEP)]) {
+    if (existsSync(`public/tranh/chuc-nang/${id}.png`)) continue;
+    assert.ok(x.tam && ["webp", "png"].some((d) => existsSync(`public/${x.tam!.startsWith("con/") ? "" : "tranh/"}${x.tam}.${d}`)), `${id}: ${x.tam}`);
+    assert.ok(prompt.includes(`giap-4/${id}.webp`), id);
+  }
+});
