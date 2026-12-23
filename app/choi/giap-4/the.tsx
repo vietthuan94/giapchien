@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent } from "react";
-import { CHAT, COMBO, HOA, PHEP, TEN_HANG, TEN_HANH, tenChi, type Chat, type Combo, type Hanh, type PhepId } from "../../../lib/giap4/du-lieu.ts";
+import { CHAT, COMBO, HOA, NHOM_NHI_HOP, NHOM_TAM_HOP, PHEP, TEN_HANG, TEN_HANH, tenChi, type Chat, type Combo, type Hanh, type PhepId } from "../../../lib/giap4/du-lieu.ts";
 import { KHACH } from "../../../lib/giap4/khach.ts";
+import type { Dau } from "../../../lib/giap4/goi-y.ts";
 import type { La } from "../../../lib/giap4/van-choi.ts";
 import { HinhHoa } from "../hinh.tsx";
 import { tranhCua } from "../kho-tranh.ts";
@@ -8,6 +9,8 @@ import { anh, anhCon } from "../the-bai.tsx";
 
 const anHinh = (e: SyntheticEvent<HTMLImageElement>) => void (e.currentTarget.style.visibility = "hidden");
 export const tenLa = (l: La) => `${tenChi(l.so)} ${TEN_HANH[l.hanh]}`;
+const anhDau = (loai: Dau["loai"], nhom: number[]) => anh(`khung/dau/${loai}-${Math.min(...nhom)}.webp`);
+export const DauHop = ({ loai, nhom, mo }: Dau) => <img className={`dau-hop${mo ? " mo" : ""}`} src={anhDau(loai, nhom)} alt={`${loai === "nhi" ? "Nhị Hợp" : "Tam Hợp"} ${nhom.map(tenChi).join(" ")}`} draggable={false} />;
 const anhNen = (h: Hanh) => anh(`khung/nen/${h}.webp`);
 
 // ---------- Chữ có màu ----------
@@ -53,8 +56,8 @@ function useGiu(onGiu?: () => void, onClick?: () => void) {
 }
 
 /** Số nhỏ ở góc chỉ là thứ tự 12 con giáp, để xếp Rồng Rắn, không dùng tính điểm. */
-export function LaGiap({ la, lop = "", thu, bam, giu, chu, tat, chon, kieu }: {
-  la: La; lop?: string; thu?: number; chu?: string; tat?: boolean; chon?: boolean; bam?: () => void; giu?: () => void; kieu?: CSSProperties;
+export function LaGiap({ la, lop = "", thu, dau, bam, giu, chu, tat, chon, kieu }: {
+  la: La; lop?: string; thu?: number; dau?: Dau[]; chu?: string; tat?: boolean; chon?: boolean; bam?: () => void; giu?: () => void; kieu?: CSSProperties;
 }) {
   const xuLy = useGiu(giu, bam);
   const mota = la.up ? "Lá úp" : `${tenLa(la)}${la.hoa ? `, ${HOA[la.hoa].ten}: ${HOA[la.hoa].mota}` : ""}${la.cong ? `, thêm ${la.cong} Lực` : ""}`;
@@ -73,7 +76,7 @@ export function LaGiap({ la, lop = "", thu, bam, giu, chu, tat, chon, kieu }: {
   return (
     <span className="cho-la" style={kieu}>
       {bam ? <button type="button" className={ten} aria-label={mota} aria-pressed={!!chon} disabled={tat} {...xuLy}>{trong}</button> : <span className={ten} role="img" aria-label={mota} title={mota}>{trong}</span>}
-      {thu ? <span className="thu-chon">{thu}</span> : null}
+      {dau ? <span className={`ds-dau${chon ? " khop" : ""}`}>{dau.map((d) => <DauHop key={d.loai} {...d} />)}</span> : thu ? <span className="thu-chon">{thu}</span> : null}
       {chu && <Noi chu={chu} />}
     </span>
   );
@@ -123,6 +126,7 @@ export const TenChat = ({ chat }: { chat: Chat }) => <><b className={`ten-chat c
 
 /** Ảnh cần có ngay khi vào bàn. */
 export const anhCan = () => [
+  ...NHOM_NHI_HOP.map((n) => anhDau("nhi", n)), ...NHOM_TAM_HOP.map((n) => anhDau("tam", n)),
   ...Array.from({ length: 12 }, (_, i) => anhCon(i + 1)),
   ...["hoa", "kim", "tho", "thuy", "moc"].flatMap((h) => [anh(`khung/nen/${h}.webp`)]),
   ...["mat-sau", "thuong", "quy", "hiem", "thai-cuc", "hoa-sac", "thuy", "moc"].map((k) => anh(`khung/${k}.webp`)),

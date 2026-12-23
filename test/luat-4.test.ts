@@ -1,3 +1,4 @@
+import { dauHop } from "../lib/giap4/goi-y.ts";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -331,4 +332,20 @@ test("khách và phép nào chưa có tranh thì có hình mượn, và có prom
     assert.ok(x.tam && ["webp", "png"].some((d) => existsSync(`public/${x.tam!.startsWith("con/") ? "" : "tranh/"}${x.tam}.${d}`)), `${id}: ${x.tam}`);
     assert.ok(prompt.includes(`giap-4/${id}.webp`), id);
   }
+});
+
+test("ký hiệu hợp nằm trên lá còn thiếu, đủ cặp thì chuyển sang lá đang chọn", () => {
+  // Tí, Sửu, Sửu, Tí, Thìn, Thân
+  const tay = [1, 2, 2, 1, 5, 9].map((so, id) => ({ id, so }));
+  const xem = (chon: number[], an = chon, gom: number[] = []) =>
+    Object.fromEntries([...dauHop(tay, chon, new Set(an), gom)].map(([id, ds]) => [id, ds.map((d) => d.loai + (d.mo ? "-mo" : "")).join(" ")]));
+  assert.deepEqual(xem([]), {});
+  assert.deepEqual(xem([0]), { 1: "nhi", 2: "nhi", 4: "tam", 5: "tam" });
+  // Đủ Tí Sửu: Sửu kia và Tí kia đều tắt. Lá đang chọn hiện ký hiệu, mờ khi chưa cùng được tính.
+  assert.deepEqual(xem([0, 1], [1]), { 0: "nhi-mo", 1: "nhi-mo", 4: "tam", 5: "tam" });
+  assert.deepEqual(xem([0, 1, 2, 3]), { 0: "nhi", 1: "nhi", 2: "nhi", 3: "nhi", 4: "tam", 5: "tam" });
+  // Con đã gom từ lần đánh trước cũng kể vào Tam Hợp; nhóm đã đủ thì thôi nhắc.
+  assert.deepEqual(xem([0], [0], [5]), { 1: "nhi", 2: "nhi", 5: "tam" });
+  assert.deepEqual(xem([0, 5], [0, 5], [5]), { 0: "tam", 1: "nhi", 2: "nhi", 5: "tam" });
+  assert.deepEqual(xem([0], [0], [1, 5, 9]), { 1: "nhi", 2: "nhi" });
 });
