@@ -310,6 +310,10 @@ function moGoi(v: Van, id: GoiId) {
     if (ngau(v) < (congNapAm(v, "tui") ? 1 : 0.55)) l.hoa = chon(v, DS_HOA);
     g.la.push(l);
   }
+  if (loai === "hoa" || loai === "phep") {
+    const la = bay8(v, (l) => loai === "phep" || !l.hoa).map((id) => laTheoId(v, id));
+    g.tay = la.sort((a, b) => a.so - b.so || HANH.indexOf(a.hanh) - HANH.indexOf(b.hanh)).map((l) => l.id);
+  }
   v.goi = g;
   v.pha = "goi";
 }
@@ -390,9 +394,18 @@ function traTien(v: Van, n: number) {
 export type HanhDong =
   | { t: "vaoMan" } | { t: "boQua" } | { t: "danh"; la: number[] } | { t: "doi"; la: number[] } | { t: "xepTay"; la: number[] }
   | { t: "nhanThuong" } | { t: "mua"; ma: number } | { t: "muaNapAm" } | { t: "muaGoi"; ma: number } | { t: "doiHang" } | { t: "roiCho" }
-  | { t: "chonGoi"; ma: number } | { t: "boGoi" } | { t: "lamPhep"; la: number[] } | { t: "boPhep" }
+  | { t: "chonGoi"; ma: number; la?: number[] } | { t: "boGoi" } | { t: "lamPhep"; la: number[] } | { t: "boPhep" }
   | { t: "banKhach"; ma: number } | { t: "xepKhach"; ma: number[] } | { t: "choiTiep" };
 
+/** Món này đặt lên tối đa mấy lá bài. Không có thì dùng ngay, không cần chọn lá. */
+export const soLaDat = (m: Mon): number | undefined => (m.loai === "hoa" ? HOA_MOI_GOI : m.loai === "phep" ? PHEP[m.id].chon : undefined);
+function vuongLa(v: Van, id: PhepId | HoaId, chon: number, ds: number[], la: number[]): string | undefined {
+  if (la.length < 1) return "Chọn ít nhất 1 lá";
+  if (la.length > chon) return `Chỉ đặt được lên ${chon} lá`;
+  if (new Set(la).size !== la.length || la.some((x) => !ds.includes(x))) return "Không có lá này";
+  if (id === "dong-loai" && la.length < 2) return "Chọn ít nhất 2 lá";
+  if (id === "hoa-vang" && v.bo.length - la.length < 10) return "Bộ bài phải còn ít nhất 10 lá";
+}
 /** Vì sao phép hoặc khách này chưa dùng được, dùng chung cho chợ và gói. */
 function vuongMon(v: Van, m: Mon): string | undefined {
   if (m.loai === "khach" && m.chat !== "via" && choTrong(v) < 1) return "Chiếu hết chỗ, bán bớt 1 khách";
@@ -428,10 +441,11 @@ export function viSaoKhong(v: Van, h: HanhDong): string | undefined {
     case "boGoi": return canPha("goi");
     case "chonGoi": {
       const m = v.goi?.mon.find((x) => x.ma === h.ma);
-      return canPha("goi") ?? (m ? vuongMon(v, m) : v.goi!.la.some((l) => l.id === h.ma) ? undefined : "Không có lá này");
+      const dat = m && v.goi?.tay ? soLaDat(m) : undefined;
+      return canPha("goi") ?? (m ? vuongMon(v, m) ?? (dat ? vuongLa(v, m.id as PhepId | HoaId, dat, v.goi!.tay!, h.la ?? []) : undefined) : v.goi!.la.some((l) => l.id === h.ma) ? undefined : "Không có lá này");
     }
     case "lamPhep":
-      return canPha("phep") ?? (h.la.length < 1 ? "Chọn ít nhất 1 lá" : h.la.length > v.phep!.chon ? `Chọn tối đa ${v.phep!.chon} lá` : h.la.some((x) => !v.phep!.la.includes(x)) ? "Không có lá này" : v.phep!.id === "dong-loai" && h.la.length < 2 ? "Chọn ít nhất 2 lá" : v.phep!.id === "hoa-vang" && v.bo.length - h.la.length < 10 ? "Bộ bài phải còn ít nhất 10 lá" : undefined);
+      return canPha("phep") ?? vuongLa(v, v.phep!.id, v.phep!.chon, v.phep!.la, h.la);
     case "boPhep": return canPha("phep");
     case "banKhach": return v.pha === "thua" || v.pha === "thang" ? "Ván đã xong" : v.khach.some((k) => k.ma === h.ma) ? undefined : "Không có khách này";
     case "xepKhach": return h.ma.length === v.khach.length && v.khach.every((k) => h.ma.includes(k.ma)) ? undefined : "Không xếp được";
@@ -503,7 +517,15 @@ export function lam(cu: Van, h: HanhDong): { van: Van; ketQua?: KetQua; loi?: st
       const m = g.mon.find((x) => x.ma === h.ma);
       g.con--;
       g.mon = g.mon.filter((x) => x.ma !== h.ma);
-      if (m) nhanMon(v, m);
+      if (m) {
+        nhanMon(v, m);
+        // Gói Hoa, Gói Phép: lá đã chọn sẵn nên đặt lên luôn, không qua màn chọn lá.
+        if (g.tay && v.phep) {
+          v.phep.la = g.tay;
+          lamPhep(v, h.la!);
+          g.tay = g.tay.filter((id) => v.bo.some((l) => l.id === id));
+        }
+      }
       else {
         v.bo.push(g.la.find((l) => l.id === h.ma)!);
         g.la = g.la.filter((l) => l.id !== h.ma);
