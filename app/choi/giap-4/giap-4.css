@@ -129,8 +129,17 @@
 .goi-dat-dau { text-align: center; }
 .goi-dat h2 { font-size: clamp(24px, 2.6vw, 36px); line-height: 1.1; }
 .goi-dat .tam-la { --w: min((79vw - 130px) / 8, 17dvh, 124px); padding-top: 12px; }
-.goi-dat .vua-dat { animation: vua-dat 0.5s ease-out; }
-.goi-dat .bay-mat { opacity: 0; scale: 0.7; transition: opacity 0.4s, scale 0.4s; }
+.tam-la .vua-dat { animation: vua-dat 0.5s ease-out; }
+.tam-la .bay-mat { opacity: 0.3; scale: 0.82; filter: grayscale(1); transition: opacity 0.4s, scale 0.4s; }
+.tam-la .ngoai-cuoc, .mon-dat .ngoai-cuoc { opacity: 0.55; transition: opacity 0.3s; }
+.o-la { position: relative; }
+.tam-la { scroll-margin-top: 90px; }
+.tam-la .cho-la + .cho-la { position: absolute; left: 28%; top: 3%; z-index: 2; }
+.tam-la .la-chep { animation: vua-dat 0.5s ease-out; }
+.goi-dat > .nut.do { position: sticky; bottom: 8px; z-index: 3; }
+.phep-xong { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.phep-xong .ds-the { --w: clamp(84px, 24dvh, 130px); display: flex; justify-content: center; gap: 14px; }
+.phep-xong p { max-width: 34em; }
 @keyframes vua-dat { 40% { transform: scale(1.12) rotate(-2deg); } }
 .mon-dat { width: 100%; display: grid; grid-template-columns: repeat(var(--mon), minmax(0, 260px)); justify-content: center; gap: 12px; }
 .mon-dat .hang { --w: clamp(62px, 6vw, 84px); gap: 11px; padding: 10px; background: var(--be-nhat); color: var(--muc); cursor: pointer; align-items: start; }
@@ -238,7 +247,7 @@
   .mon-dat .hang h3 small { display: inline; margin-left: 7px; }
   .mon-dat .hang p { font-size: 14px; line-height: 1.2; }
   .mon-dat .dang-dat { transform: none; }
-  .goi-dat > .nut.nhe { min-height: 36px; padding: 4px 14px 6px; font-size: 15px; }
+  .goi-dat > .nut { min-height: 36px; padding: 4px 14px 6px; font-size: 15px; }
 }
 @media (max-width: 899px) and (min-height: 501px), (max-width: 899px) and (orientation: portrait) { .mo-dau-4 { grid-template: auto auto / 1fr; overflow: auto; } .mo-dau-4 .mo-chu { grid-row: 1; overflow: visible; padding: 18px 16px; } .chon-bai { border-left: 0; border-top: 5px solid var(--muc); padding: 18px 16px 28px; overflow: visible; } }
 @media (max-width: 760px) and (min-height: 501px), (max-width: 760px) and (orientation: portrait) {
@@ -431,7 +440,7 @@ html:has(.giap4) { background: #36200f; }
   .giap4 .hang .dong-tich:not(.gan) { display: none; }
   .giap4 .hang .dong-tich.gan { padding: 3px 6px; }
   .giap4 .goi-dat { position: relative; justify-items: start; }
-  .giap4 .goi-dat > .nut.nhe { position: absolute; top: 4px; right: calc(8px + var(--le-phai)); min-height: 34px; padding: 2px 12px 4px; font-size: 13px !important; }
+  .giap4 .goi-dat > .nut { position: absolute; top: 4px; bottom: auto; right: calc(8px + var(--le-phai)); min-height: 34px; padding: 2px 12px 4px; font-size: 13px !important; }
 
   .giap4 .goi-dat { padding: 5px calc(8px + var(--le-phai)) 6px 8px; gap: 5px; align-content: start; }
   .giap4 .goi-dat-dau { display: flex; align-items: baseline; gap: 10px; }
