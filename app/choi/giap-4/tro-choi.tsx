@@ -5,7 +5,7 @@ import {
   BAC, BO_BAI, CHAT, COMBO, COMBO_KIN, DS_BAC, DS_BO_BAI, DS_CHAT, DS_COMBO, DS_HOA, DS_NAP_AM, DS_PHEP, GAC, GIA_NAP_AM, GOI, HANH, HOA, NAP_AM, NHOM_NHI_HOP, NHOM_TAM_HOP, PHEP,
   QUA, TEN_HANG, TEN_HANH, TEN_MAN, VAN, nhiHopVoi, so, tenChi, type Bac, type BoBaiId, type Combo, type GoiId, type Hang,
 } from "../../../lib/giap4/du-lieu.ts";
-import { DS_KHACH, DS_TICH, KHACH, TICH, choChieu, nhomDu, tichCo, type Them, type TichId } from "../../../lib/giap4/khach.ts";
+import { DS_KHACH, DS_TICH, KHACH, TICH, choChieu, tichCo, type Them, type TichId } from "../../../lib/giap4/khach.ts";
 import { biTat, gacMan, gocBo, luatBo, nhanBo, type Buoc, type KetQua } from "../../../lib/giap4/cham-diem.ts";
 import {
   comboLo, giaBanLai, giaDoiHang, giaThat, lam, laTheoId, mocHienTai, mocMan, vanMoi, soLaDat, viSaoKhong, type HanhDong, type La, type Mon, type Van,
@@ -18,7 +18,8 @@ import { useBanMoi } from "../ban-moi.ts";
 import { ChonBo } from "../chon-bo.tsx";
 import { useTaiAnh } from "../tai-anh.ts";
 import { hatNgay, homNay } from "../giap-3/so-hoi.ts";
-import { HinhBo, LaGiap, Noi, TenChat, TheKhach, ThePhep, TheSach, TheUp, ToMau, anhCan, anhSau, tenLa } from "./the.tsx";
+import { DauHop, HinhBo, LaGiap, Noi, TenChat, TheKhach, ThePhep, TheSach, TheUp, ToMau, anhCan, anhSau, tenLa } from "./the.tsx";
+import { dauHop } from "../../../lib/giap4/goi-y.ts";
 import { SO_TRONG, bacMo, daMo, ghiSo, type So } from "./so-choi.ts";
 
 const KHOA = "giap4-van";
@@ -191,7 +192,7 @@ export default function TroChoi({ tranh = {} }: { tranh?: KhoTranh }) {
 
   return (
     <main className={`giap giap4 ban-lon pha-${van.pha}${quaMoc ? " qua-moc" : ""}`} style={{ "--lau": `${1 / cai.toc}s` } as CSSProperties}>
-      <Chieu van={van} dien={dien} tinh={tinh} soi={soi} setSoi={setSoi} gui={gui} />
+      <Chieu van={van} dien={dien} tinh={tinh} soi={soi} setSoi={setSoi} gui={gui} moNapAm={() => setMo("napAm")} />
       <div className="san">
         {van.pha === "chonMan" && <ChonMan van={van} gui={gui} />}
         {van.pha === "choi" && <BanChoi van={van} dien={dien} setDien={setDien} tinh={tinh} chon={chon} setChon={setChon} gui={gui} nhan={nhan} cai={cai} xepLai={xepLai} moBo={() => setMo("bo")} />}
@@ -352,7 +353,7 @@ function BangBen({ van, dien, tinh, moBang, cai, setCai }: { van: Van; dien?: Di
         </span>
       </div>
       <div className="o-diem">
-        <p><b><SoChay tu={xong ? van.diem : diem} den={diem} lau={700} /></b> <span>/ {so(moc)} điểm</span></p>
+        <p><b><SoChay tu={xong ? van.diem : diem} den={diem} lau={700} /></b> <span>/ {so(moc)}<span className="phu-ngang"> điểm</span></span></p>
         <div className="moc" role="progressbar" aria-label="Điểm của màn" aria-valuenow={diem} aria-valuemin={0} aria-valuemax={moc}><i style={{ transform: `scaleX(${Math.min(1, diem / moc)})` }} /></div>
       </div>
       {van.pha === "choi" && van.man === 2 && (
@@ -378,11 +379,7 @@ function BangBen({ van, dien, tinh, moBang, cai, setCai }: { van: Van; dien?: Di
         <p><b>{van.pha === "choi" ? van.conDoi : "–"}</b>lần đổi</p>
         <p className="o-loc"><b><HinhLoc />{loc}</b><span>Lộc</span></p>
       </div>
-      {van.napAm.length > 0 && (
-        <button type="button" className={`ds-nap-am${buoc?.loai === "napAm" && !xong ? " nay" : ""}`} onClick={() => moBang("napAm")} aria-label={`Xem ${van.napAm.length} nạp âm đã mua`}>
-          {van.napAm.map((id) => <span key={id} title={`${NAP_AM[id].ten}: ${NAP_AM[id].mota}`}><HinhNapAm id={id} /></span>)}
-        </button>
-      )}
+      <DayNapAm van={van} nay={buoc?.loai === "napAm" && !xong} mo={() => moBang("napAm")} />
       {banMoi && <button className="ban-moi" onClick={() => location.reload()}>Game có bản mới, bấm để tải lại</button>}
       <nav>
         <ChongBai van={van} mo={() => moBang("bo")} />
@@ -397,6 +394,14 @@ function BangBen({ van, dien, tinh, moBang, cai, setCai }: { van: Van; dien?: Di
     </aside>
   );
 }
+
+/** Có hai bản trong trang: ở bảng điểm, và cạnh hàng khách khi cầm ngang điện thoại. Mỗi lúc chỉ hiện một. */
+const DayNapAm = ({ van, nay, mo, lop = "" }: { van: Van; nay: boolean; mo: () => void; lop?: string }) =>
+  van.napAm.length > 0 && (
+    <button type="button" className={`ds-nap-am${lop}${nay ? " nay" : ""}`} onClick={mo} aria-label={`Xem ${van.napAm.length} nạp âm đã mua`}>
+      {van.napAm.map((id) => <span key={id} title={`${NAP_AM[id].ten}: ${NAP_AM[id].mota}`}><HinhNapAm id={id} /></span>)}
+    </button>
+  );
 
 function ChongBai({ van, mo }: { van: Van; mo: () => void }) {
   const con = van.pha === "choi" ? van.rut.length : van.bo.length;
@@ -457,6 +462,7 @@ function BanChoi({ van, dien, setDien, tinh, chon, setChon, gui, nhan, cai, xepL
     else setChon([...chon, id]);
     keuChon();
   };
+  const dau = dien ? new Map<number, never>() : dauHop(tay.map(({ l }) => l), chon, tinh.an, van.gom);
   const [giu, setGiu] = useState<number>();
   useEffect(() => {
     if (giu === undefined) return;
@@ -469,7 +475,7 @@ function BanChoi({ van, dien, setDien, tinh, chon, setChon, gui, nhan, cai, xepL
 
   return (
     <section className="ban-choi">
-      <GomTamHop van={van} dien={dien} xong={xong} la={dien ? undefined : chon.map((id) => laTheoId(van, id)).filter((l) => l && !l.up).at(-1)} />
+      <GomTamHop van={van} dien={dien} xong={xong} cho={!dien && [...dau.values()].flat().some((d) => d.mo && d.loai === "nhi")} />
       <div className="mat-ban" onClick={() => dien && !xong && setDien({ ...dien, i: dien.kq.buoc.length })}>
         <div className="danh-ra">
           {dien?.la.map((l) => {
@@ -486,7 +492,7 @@ function BanChoi({ van, dien, setDien, tinh, chon, setChon, gui, nhan, cai, xepL
         {tay.map(({ l, i }) => {
           const nay = !xong && buoc?.loai === "tay" && buoc.ma === l.id;
           const thu = chon.indexOf(l.id) + 1;
-          return <LaGiap key={l.id} la={l} kieu={{ "--i": i, zIndex: i } as CSSProperties} chon={thu > 0} thu={thu && !dien ? thu : undefined} lop={`chia${nay ? " nay" : ""}${thu && !tinh.coUp && !tinh.an.has(l.id) ? " thua" : ""}`} chu={nay ? buoc.chu : undefined} bam={() => bam(l.id)} giu={() => setGiu(l.id)} tat={!!dien} />;
+          return <LaGiap key={l.id} la={l} kieu={{ "--i": i, zIndex: i } as CSSProperties} chon={thu > 0} thu={thu && !dien ? thu : undefined} dau={dau.get(l.id)} lop={`chia${nay ? " nay" : ""}${thu && !tinh.coUp && !tinh.an.has(l.id) ? " thua" : ""}`} chu={nay ? buoc.chu : undefined} bam={() => bam(l.id)} giu={() => setGiu(l.id)} tat={!!dien} />;
         })}
       </div>
       <div className="nut-choi">
@@ -502,29 +508,27 @@ function BanChoi({ van, dien, setDien, tinh, chon, setChon, gui, nhan, cai, xepL
 }
 
 const chuNhom = (n: number[]) => n.map(tenChi).join(" ");
-/** Con này hợp với con nào. Chỉ hiện cho lá người chơi vừa bấm, không chỉ sẵn lá nào trên tay. */
+/** Con này hợp với con nào, hiện khi nhấn giữ một lá. */
 const chuHop = (so: number) => {
   const tam = NHOM_TAM_HOP.find((n) => n.includes(so))!.filter((x) => x !== so);
   return <><b>{tenChi(so)}</b> Nhị Hợp với <b>{tenChi(nhiHopVoi(so))}</b>, Tam Hợp cùng <b>{tam.map(tenChi).join(", ")}</b></>;
 };
 
-/** Hàng 12 con chia bốn nhóm Tam Hợp: con nào đã được tính trong màn thì sáng lên. */
-function GomTamHop({ van, dien, xong, la }: { van: Van; dien?: Dien; xong: boolean; la?: La }) {
-  // Đang chấm điểm thì từng con sáng lên đúng lúc lá của nó được tính.
+/** Các nhóm Tam Hợp đang gom dở hoặc đã đủ trong màn. Chưa gom con nào thì không hiện gì. */
+function GomTamHop({ van, dien, xong, cho }: { van: Van; dien?: Dien; xong: boolean; cho: boolean }) {
+  // Đang chấm điểm thì từng con được ghi đúng lúc lá của nó được tính.
   const vua = dien ? (xong ? dien.kq.buoc : dien.kq.buoc.slice(0, dien.i + 1)).flatMap((b) => (b.loai === "la" ? [dien.la.find((l) => l.id === b.ma)!.so] : [])) : [];
   const gom = [...(van.gom ?? []), ...vua];
-  const du = nhomDu(gom);
   return (
     <div className={`gom${dien ? " nhuong" : ""}`}>
-      <ul aria-label="Tam Hợp đã gom trong màn này">
-        {NHOM_TAM_HOP.map((n, i) => (
-          <li key={i} className={du.includes(i) ? "du" : ""} aria-label={`${chuNhom(n)}: đã gom ${n.filter((c) => gom.includes(c)).length} trên 3${du.includes(i) ? `, nhân ${VAN.tamHop} Khí` : ""}`}>
-            {n.map((c) => <span key={c} className={gom.includes(c) ? "co" : ""}><img src={anhCon(c)} alt="" draggable={false} />{tenChi(c)}</span>)}
-            {du.includes(i) && <b className="nhan-gom">×{VAN.tamHop}</b>}
-          </li>
-        ))}
-      </ul>
-      <p>{la ? chuHop(la.so) : <>Gom đủ 3 con một nhóm: ×{VAN.tamHop} Khí cho các lần đánh sau</>}</p>
+      {cho ? <p>Nhị Hợp chỉ chạy khi cả hai con cùng được tính</p> : (
+        <ul aria-label="Tam Hợp đã gom trong màn này">
+          {NHOM_TAM_HOP.filter((n) => n.some((c) => gom.includes(c))).map((n) => {
+            const thieu = n.filter((c) => !gom.includes(c));
+            return <li key={n[0]} className={thieu.length ? "" : "du"}><DauHop loai="tam" nhom={n} />{thieu.length ? <span>còn <b>{chuNhom(thieu)}</b></span> : <b>×{VAN.tamHop} Khí</b>}</li>;
+          })}
+        </ul>
+      )}
     </div>
   );
 }
@@ -542,7 +546,7 @@ const XemLa = ({ la }: { la: La }) => (
 
 type Keo = { ma: number; tu: number; den: number; dx: number; dy: number; buoc: number };
 
-function Chieu({ van, dien, tinh, soi, setSoi, gui }: { van: Van; dien?: Dien; tinh: Tinh; soi?: number; setSoi: (s?: number) => void; gui: (h: HanhDong) => boolean }) {
+function Chieu({ van, dien, tinh, soi, setSoi, gui, moNapAm }: { moNapAm: () => void; van: Van; dien?: Dien; tinh: Tinh; soi?: number; setSoi: (s?: number) => void; gui: (h: HanhDong) => boolean }) {
   const buoc = dien && !tinh.xong ? tinh.buoc : undefined;
   const [keo, setKeo] = useState<Keo>();
   const cam = useRef<{ ma: number; i: number; x: number; y: number; buoc: number }>(undefined);
@@ -628,8 +632,9 @@ function Chieu({ van, dien, tinh, soi, setSoi, gui }: { van: Van; dien?: Dien; t
         })}
         {Array.from({ length: Math.max(0, cho - ngoi) }, (_, i) => <span key={`t${i}`} className="o-trong" />)}
       </div>
+      <DayNapAm van={van} nay={buoc?.loai === "napAm"} mo={moNapAm} lop=" nap-ngang" />
       <p className="nhan-o">
-        Chiếu {ngoi}/{cho}
+        <span><span className="chu-chieu">Chiếu </span>{ngoi}/{cho}</span>
         {tich.map((t) => <span key={t} className="nhan-tich" title={TICH[t].can.map((id) => KHACH[id].ten).join(", ")}>{TICH[t].ten} <b>{chuThem(TICH[t].them)}</b></span>)}
       </p>
     </section>
@@ -981,7 +986,7 @@ function Luat() {
       <p className="ds-hop">{NHOM_NHI_HOP.map((n) => <NhomCon key={n[0]} n={n} />)}</p>
       <p><b>Tam Hợp:</b> con nào đã được tính thì được ghi lại đến hết màn. Gom đủ 3 con một nhóm, một lần hay nhiều lần đánh đều được, thì từ lần đánh sau được <ToMau chu={`×${VAN.tamHop} Khí`} /> cho đến hết màn. Hai nhóm thì nhân hai lần.</p>
       <p className="ds-hop">{NHOM_TAM_HOP.map((n) => <NhomCon key={n[0]} n={n} />)}</p>
-      <p>Không cần học thuộc: trong màn, bấm vào một lá là thấy lá đó hợp với con nào.</p>
+      <p>Không cần học thuộc: trong màn, bấm vào một lá thì lá hợp với nó trên tay hiện dấu <b>tròn</b> (Nhị Hợp) hoặc <b>tam giác</b> (Tam Hợp). Đủ con thì dấu chuyển sang các lá đang chọn. Dấu còn mờ nghĩa là có con chưa được tính, cần ghép thành bộ lớn hơn.</p>
       <h3>Khách là linh hồn của ván</h3>
       <p>Có {DS_KHACH.length} khách, mỗi người một tài, chiếu chỉ có {VAN.choChieu} chỗ. Khách tính từ trái sang phải, nên hãy để người cộng Khí ngồi trước, người <ToMau chu="×2 Khí" /> ngồi sau. Kéo thả để đổi chỗ.</p>
       <p><b>Tích xưa:</b> khi đủ nhân vật của một truyện ngồi chung chiếu, ví dụ Sơn Tinh, Thủy Tinh và Mỵ Nương, bạn được thưởng thêm rất lớn. Có {DS_TICH.length} tích. Đã có một người trên chiếu thì người cùng tích dễ ra chợ hơn.</p>
