@@ -113,14 +113,14 @@
 .ke { font-style: italic; }
 
 /* ---------- Bảng ---------- */
-.bang-bo { list-style: none; margin: 0; padding: 0; display: grid; }
-.bang-bo li { display: grid; grid-template-columns: 170px 1fr auto; gap: 16px; align-items: center; padding: 9px 0; border-bottom: 1.5px solid rgb(43 26 18 / 0.2); }
-.bang-bo .hinh-bo { height: 56px; justify-content: flex-start; }
-.bang-bo .hinh-bo i { flex: 0 0 38px; }
-.bang-bo .hinh-bo i + i { margin-left: -5px; }
-.bang-bo h3 { font-size: 20px; line-height: 1.2; }
-.bang-bo h3 small { margin-left: 8px; font: 500 14px/1 var(--font-noi-dung), serif; }
-.bang-bo p { font-size: 15px; line-height: 1.3; }
+.bang-cac-bo { list-style: none; margin: 0; padding: 0; display: grid; }
+.bang-cac-bo li { display: grid; grid-template-columns: 170px 1fr auto; gap: 16px; align-items: center; padding: 9px 0; border-bottom: 1.5px solid rgb(43 26 18 / 0.2); }
+.bang-cac-bo .hinh-bo { height: 56px; justify-content: flex-start; }
+.bang-cac-bo .hinh-bo i { flex: 0 0 38px; }
+.bang-cac-bo .hinh-bo i + i { margin-left: -5px; }
+.bang-cac-bo h3 { font-size: 20px; line-height: 1.2; }
+.bang-cac-bo h3 small { margin-left: 8px; font: 500 14px/1 var(--font-noi-dung), serif; }
+.bang-cac-bo p { font-size: 15px; line-height: 1.3; }
 .goc-bo { display: flex; align-items: center; gap: 6px; }
 .goc-bo b { min-width: 48px; padding: 3px 8px 5px; border-radius: 7px; color: #fff; text-align: center; font-size: 20px; line-height: 1.1; }
 .goc-bo .mau-luc { background: var(--luc); }
@@ -175,10 +175,10 @@
   .giap4 .chieu .ten-the { font-size: max(8.5px, calc(var(--w) * 0.115)); min-height: 20%; }
   .giap4 .tay-bai .dau-hoa { bottom: 21%; }
   .thu-chon { left: 18%; }
-  .bang-bo li { grid-template-columns: 1fr auto; gap: 6px 10px; }
-  .bang-bo h3 small { display: block; margin: 2px 0; }
-  .bang-bo .hinh-bo { grid-column: 1 / -1; height: 44px; }
-  .bang-bo .hinh-bo i { flex-basis: 30px; }
+  .bang-cac-bo li { grid-template-columns: 1fr auto; gap: 6px 10px; }
+  .bang-cac-bo h3 small { display: block; margin: 2px 0; }
+  .bang-cac-bo .hinh-bo { grid-column: 1 / -1; height: 44px; }
+  .bang-cac-bo .hinh-bo i { flex-basis: 30px; }
   .tam-la { --w: min(21vw, 15dvh); grid-template-columns: repeat(4, var(--w)); gap: 16px 8px; }
   .dau-phep { font-size: 16px; }
 }

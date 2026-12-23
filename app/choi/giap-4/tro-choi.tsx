@@ -774,7 +774,7 @@ function BangCombo({ van }: { van?: Van }) {
   return (
     <>
       <p>Bộ đứng trên mạnh hơn bộ đứng dưới. Bài đánh ra tính theo bộ cao nhất mà nó có.</p>
-      <ul className="bang-bo">
+      <ul className="bang-cac-bo">
         {ds.map((c) => {
           const cap = van?.cap[c] ?? 0;
           const g = { luc: COMBO[c].luc + cap * COMBO[c].capLuc, khi: COMBO[c].khi + cap * COMBO[c].capKhi };
