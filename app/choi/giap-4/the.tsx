@@ -89,10 +89,10 @@ export const HinhBo = ({ c }: { c: Combo }) => (
 // ---------- Thẻ có khung ----------
 
 /** Tranh riêng của Giáp 4, rồi tới tranh cũ cùng tên. Chưa có thì mượn hình khác, đặt trong ô tròn. */
-const tranhRieng = (id: string) => tranhCua(`giap-4/${id}`) ?? tranhCua(`chuc-nang/${id}`);
-const muon = (tam: string) => (tam.startsWith("con/") ? anh(`${tam}.webp`) : tranhCua(tam) ? anh(tranhCua(tam)!) : undefined);
+export const tranhRieng = (id: string) => tranhCua(`giap-4/${id}`) ?? tranhCua(`chuc-nang/${id}`);
+export const muon = (tam: string) => (tam.startsWith("con/") ? anh(`${tam}.webp`) : tranhCua(tam) ? anh(tranhCua(tam)!) : undefined);
 
-function The({ khung, id, tam, ten, goc, chat, children }: { khung: string; id?: string; tam?: string; ten: string; goc?: ReactNode; chat?: Chat; children?: ReactNode }) {
+export function The({ khung, id, tam, ten, goc, chat, children }: { khung: string; id?: string; tam?: string; ten: string; goc?: ReactNode; chat?: Chat; children?: ReactNode }) {
   const rieng = id ? tranhRieng(id) : undefined;
   const m = !rieng && tam ? muon(tam) : undefined;
   return (
@@ -107,7 +107,7 @@ function The({ khung, id, tam, ten, goc, chat, children }: { khung: string; id?:
     </span>
   );
 }
-const SO_CHAM = { thuong: 1, quy: 2, hiem: 3, than: 4 };
+export const SO_CHAM = { thuong: 1, quy: 2, hiem: 3, than: 4 };
 export function TheKhach({ id, chat }: { id: string; chat?: Chat }) {
   const k = KHACH[id];
   return <The khung={k.hang === "than" ? "thai-cuc" : k.hang} id={id} tam={k.tam} ten={k.ten} chat={chat} goc={<span className="cham" title={TEN_HANG[k.hang]}>{"◆".repeat(SO_CHAM[k.hang])}</span>} />;

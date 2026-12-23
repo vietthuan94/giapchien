@@ -3,7 +3,7 @@ import { choiVan, type Kieu } from "./may-choi-3.ts";
 
 const soVan = Number(process.argv[2] ?? 200);
 const dau = Number(process.argv[3] ?? 1);
-for (const kieu of ["moi", "kha"] as Kieu[]) {
+for (const kieu of ["bua", "moi", "kha"] as Kieu[]) {
   const dung = Array(13).fill(0);
   const diem: number[][] = Array.from({ length: 12 }, () => []);
   let buoc = 0, tan = 0, luot = 0, dong = 0;
