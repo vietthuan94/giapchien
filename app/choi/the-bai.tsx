@@ -1,18 +1,15 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent } from "react";
-import { CHUC_NANG, HANH, HOA, LA_NGU_HANH, NHOM_NHI_HOP, NHOM_TAM_HOP, NHOM_TU_XUNG, TEN_HANG, TEN_HANH, tenChi, tenCon, type ChucNangId, type HoaId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
+import { CHUC_NANG, HANH, HOA, LA_NGU_HANH, TEN_HANG, TEN_HANH, tenChi, tenCon, type ChucNangId, type HoaId, type NguHanhId } from "../../lib/giap/du-lieu.ts";
 import { soCua, type La } from "../../lib/giap/cham-diem.ts";
+import { NHOM, type LoaiNhom } from "../../lib/giap/goi-y.ts";
 import { HinhChucNang, HinhHanh, HinhHoa } from "./hinh.tsx";
 import { anh, datGoc, datTranh, moiTranh, tranhCua, type KhoTranh } from "./kho-tranh.ts";
 
 export { anh, datGoc, datTranh, type KhoTranh };
 
-const NHOM = { nhi: NHOM_NHI_HOP, tam: NHOM_TAM_HOP, xung: NHOM_TU_XUNG };
-/** Ký hiệu cho biết lá này ghép được bộ gì với lá đang chọn. */
-export type GoiY = keyof typeof NHOM;
-
 /** Mỗi nhóm có ký hiệu màu riêng, cắt từ lá gốc; tệp mang số nhỏ nhất của nhóm. */
-const anhDau = (loai: GoiY, nhom: number[]) => anh(`khung/dau/${loai}-${Math.min(...nhom)}.webp`);
-export const DauNhom = ({ loai, so }: { loai: GoiY; so: number }) => (
+const anhDau = (loai: LoaiNhom, nhom: number[]) => anh(`khung/dau/${loai}-${Math.min(...nhom)}.webp`);
+export const DauNhom = ({ loai, so }: { loai: LoaiNhom; so: number }) => (
   <img className="dau-nhom" src={anhDau(loai, NHOM[loai].find((n) => n.includes(so))!)} alt="" width={96} height={96} draggable={false} />
 );
 
@@ -22,7 +19,7 @@ const anHinh = (e: SyntheticEvent<HTMLImageElement>) => void (e.currentTarget.st
 export const tenLa = (l: La) => `${tenChi(l.so)} ${TEN_HANH[l.hanh]}`;
 
 export function LaBai({ la, chon, goiY, bay, onClick, onGiu, chu, tat, kieu }: {
-  la: La; chon?: boolean; goiY?: GoiY[]; bay?: string; chu?: string; tat?: boolean; onClick?: () => void; onGiu?: () => void; kieu?: CSSProperties;
+  la: La; chon?: boolean; goiY?: LoaiNhom[]; bay?: string; chu?: string; tat?: boolean; onClick?: () => void; onGiu?: () => void; kieu?: CSSProperties;
 }) {
   // Nhấn giữ để xem lá. Buông tay sau khi giữ thì không tính là bấm chọn.
   const den = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -65,7 +62,7 @@ export function LaBai({ la, chon, goiY, bay, onClick, onGiu, chu, tat, kieu }: {
       {goiY?.length ? <span className="goi-y">{goiY.map((g) => <DauNhom key={g} loai={g} so={la.so} />)}</span> : null}
     </>
   );
-  const lop = `la-bai${chon ? " chon" : ""}${bay ? ` ${bay}` : ""}`;
+  const lop = `la-bai${chon ? " chon" : ""}${goiY?.length ? " ghep" : ""}${bay ? ` ${bay}` : ""}`;
   return (
     <span className="cho-la" style={kieu}>
       {onClick ? (
@@ -123,7 +120,7 @@ export const TheHoa = ({ id }: { id: HoaId }) => (
 export const anhCan = () => [
   ...HANH.flatMap((h) => Array.from({ length: 12 }, (_, i) => anh(`the/nho/${h}-${i + 1}.webp`))),
   ...["mat-sau", "thuong", "quy", "hiem", "hoa-sac", ...Object.keys(LA_NGU_HANH)].map((k) => anh(`khung/${k}.webp`)),
-  ...(Object.keys(NHOM) as GoiY[]).flatMap((loai) => NHOM[loai].map((n) => anhDau(loai, n))),
+  ...(Object.keys(NHOM) as LoaiNhom[]).flatMap((loai) => NHOM[loai].map((n) => anhDau(loai, n))),
 ];
 export const anhThe = (loai: "chucNang" | "nguHanh" | "hoa", id: string) => {
   const t = tranhCua(`${{ chucNang: "chuc-nang", nguHanh: "ngu-hanh", hoa: "hoa" }[loai]}/${id}`);
