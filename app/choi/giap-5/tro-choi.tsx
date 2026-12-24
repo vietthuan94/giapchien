@@ -785,11 +785,13 @@ function TongKet({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
 }
 
 const tenMon = (m: Mon) => (m.loai === "khach" ? KHACH[m.id].ten : m.loai === "sach" ? `Sách ${SACH[m.id].ten}` : m.loai === "phep" ? PHEP[m.id].ten : HOA[m.id].ten);
+/** Chữ mô tả dài cỡ nào, để ô hàng nhỏ biết mà thu chữ lại. */
+const doDai = (m: Mon) => (m.loai === "khach" ? KHACH[m.id].mota : m.loai === "sach" ? SACH[m.id].cap : m.loai === "phep" ? PHEP[m.id].mota : HOA[m.id].mota).length;
 const TheMon = ({ m }: { m: Mon }) => (m.loai === "khach" ? <TheKhach id={m.id} chat={m.chat} /> : m.loai === "sach" ? <TheSach c={m.id} /> : m.loai === "phep" ? <ThePhep id={m.id} /> : <TheHoa5 id={m.id} />);
 function MoTaMon({ m, van }: { m: Mon; van: Van }) {
   if (m.loai === "khach") return <MoTaKhach id={m.id} chat={m.chat} van={van} />;
   if (m.loai === "sach") {
-    return <p>{SACH[m.id].mota}. Lên cấp {(van.cap[m.id] ?? 0) + 2}: <ToMau chu={SACH[m.id].cap} />.</p>;
+    return <p><span className="y-sach">{SACH[m.id].mota}. </span>Lên cấp {(van.cap[m.id] ?? 0) + 2}: <ToMau chu={SACH[m.id].cap} />.</p>;
   }
   return <p><ToMau chu={m.loai === "phep" ? PHEP[m.id].mota : HOA[m.id].mota} /></p>;
 }
@@ -823,7 +825,7 @@ function Cho({ van, gui }: { van: Van; gui: (h: HanhDong) => void }) {
       </div>
       <div className="quay">
         {c.mon.map((m) => (
-          <HangBan key={m.ma} lop={`mon${quen(m) ? " quen" : ""}`} hinh={<TheMon m={m} />} ten={tenMon(m)} nhan={m.loai === "khach" ? TEN_HANG[KHACH[m.id].hang] : undefined} gia={giaThat(van, m.gia)} goc={m.gia} ban={m.ban} loi={viSaoKhong(van, { t: "mua", ma: m.ma })} mua={() => gui({ t: "mua", ma: m.ma })}>
+          <HangBan key={m.ma} lop={`mon${quen(m) ? " quen" : ""}${doDai(m) > 58 ? " dai" : ""}`} hinh={<TheMon m={m} />} ten={tenMon(m)} nhan={m.loai === "khach" ? TEN_HANG[KHACH[m.id].hang] : undefined} gia={giaThat(van, m.gia)} goc={m.gia} ban={m.ban} loi={viSaoKhong(van, { t: "mua", ma: m.ma })} mua={() => gui({ t: "mua", ma: m.ma })}>
             <MoTaMon m={m} van={van} />
           </HangBan>
         ))}
