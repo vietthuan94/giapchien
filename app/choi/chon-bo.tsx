@@ -5,6 +5,7 @@ const BO = [
   { so: 1, duong: "/choi", ten: "Giáp 1", mota: "Ghép bộ Nhị Hợp, Tam Hợp, Tứ Hành Xung và gom lá cùng hành.", con: 9, nen: "hoa" },
   { so: 3, duong: "/choi/giap-3", ten: "Giáp 3", mota: "Gọi 7 con vào ghế, đủ hàng dọc, xéo, ngang thì nhân điểm.", con: 1, nen: "kim" },
   { so: 4, duong: "/choi/giap-4", ten: "Giáp 4", mota: "Sâu nhất: 130 khách, 20 tích xưa, 8 bộ bài. Mỗi ván một lối chơi khác.", con: 3, nen: "thuy" },
+  { so: 5, duong: "/choi/giap-5", ten: "Giáp 5", mota: "Nhặt lá, hạ nhóm cùng dấu, tranh bài với con giáp ngồi đối diện.", con: 5, nen: "moc" },
 ];
 
 // Tải lại hẳn trang khi đổi bộ. Dùng <Link> thì CSS của bộ vừa rời vẫn còn trong trang
@@ -16,7 +17,7 @@ function doiBo(e: MouseEvent<HTMLAnchorElement>) {
 }
 
 /** Các bộ chơi ở màn mở đầu. Bấm vào bộ khác thì sang trang của bộ đó. */
-export function ChonBo({ dang }: { dang: 1 | 3 | 4 }) {
+export function ChonBo({ dang }: { dang: 1 | 3 | 4 | 5 }) {
   return (
     <nav className="chon-bo" aria-label="Chọn bộ">
       {BO.map((b) => (
