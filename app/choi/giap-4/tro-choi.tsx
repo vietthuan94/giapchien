@@ -412,7 +412,7 @@ function BangBen({ van, dien, tinh, moBang, cai, setCai }: { van: Van; dien?: Di
   );
 }
 
-/** Có hai bản trong trang: ở bảng điểm, và cạnh hàng khách khi cầm ngang điện thoại. Mỗi lúc chỉ hiện một. */
+/** Có hai bản trong trang: ở bảng điểm khi cầm dọc điện thoại, và cạnh hàng khách ở máy tính hay khi cầm ngang. Mỗi lúc chỉ hiện một. */
 const DayNapAm = ({ van, nay, mo, lop = "" }: { van: Van; nay: boolean; mo: () => void; lop?: string }) =>
   van.napAm.length > 0 && (
     <button type="button" className={`ds-nap-am${lop}${nay ? " nay" : ""}`} onClick={mo} aria-label={`Xem ${van.napAm.length} nạp âm đã mua`}>

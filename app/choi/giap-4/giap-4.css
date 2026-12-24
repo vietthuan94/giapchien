@@ -78,6 +78,17 @@
 .ds-dau { bottom: calc(100% - var(--w) * 0.07); display: flex; gap: 1px; animation: manh 0.24s ease-out; }
 .ds-dau.khop { bottom: calc(100% + var(--w) * 0.1); }
 .nap-ngang { display: none; }
+
+/* Máy tính: nạp âm nằm ở góc phải chiếu, ô vuông 3 cột 2 hàng, cao bằng thẻ khách. Cột phải luôn chừa sẵn chỗ nên mua thêm thì hàng khách không xê dịch. */
+@media (min-width: 900px) and (min-height: 501px) {
+  .giap4 .ben .ds-nap-am { display: none; }
+  .giap4 .chieu { --nap: 3; --w: min(7.6vw, 15dvh, (100vw - clamp(272px, 21vw, 350px) - 142px) / (var(--cot) + var(--nap) * 0.7), 132px); --o: calc((var(--w) * 1.4 - 6px) / 2); grid-template-columns: minmax(0, 1fr) auto minmax(calc((var(--o) + 6px) * var(--nap) - 6px), 1fr); column-gap: 14px; justify-content: stretch; }
+  .giap4 .chieu:has(.nap-ngang > :nth-child(7)) { --nap: 4; }
+  .giap4 .khach { grid-area: 1 / 2; }
+  .giap4 .nap-ngang { display: grid; grid-area: 1 / 3; justify-self: end; align-self: start; grid-template-columns: repeat(var(--nap), var(--o)); grid-auto-rows: var(--o); gap: 6px; }
+  .giap4 .nap-ngang > span { display: grid; place-items: center; padding: 3px; border-radius: 8px; background: rgb(43 20 8 / 0.16); }
+  .giap4 .chieu .nhan-o { grid-column: 1 / -1; }
+}
 .ds-hop { display: flex; flex-wrap: wrap; gap: 6px 8px; }
 .ds-hop span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 3px 5px; border-radius: 8px; background: var(--be); font-weight: 700; }
 .ds-hop img { width: 30px; height: 30px; object-fit: contain; }
